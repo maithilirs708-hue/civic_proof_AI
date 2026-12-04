@@ -31,7 +31,7 @@ import {
 } from "@/components/complaints/LocationSelector";
 
 const INITIAL_LOCATION: ComplaintLocation = buildComplaintLocation({
-  planningAreaSettlementId: "lpa-moodabidri-municipal",
+  planningAreaSettlementId: null,
   wardNumber: null,
   localityReferenceId: null,
   landmarkOrAddress: "",
@@ -51,9 +51,7 @@ export default function CitizenReportPage() {
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [categoryId, setCategoryId] = useState(
-    CIVIC_SERVICE_CATEGORIES[0]?.id ?? ""
-  );
+  const [categoryId, setCategoryId] = useState("");
   const [severity, setSeverity] = useState<ComplaintSeverity>("Moderate");
   const [photos, setPhotos] = useState<readonly UploadedPhotoItem[]>([]);
   const [location, setLocation] = useState<ComplaintLocation>(INITIAL_LOCATION);
@@ -114,7 +112,7 @@ export default function CitizenReportPage() {
   const handleStartAnother = () => {
     setTitle("");
     setDescription("");
-    setCategoryId(CIVIC_SERVICE_CATEGORIES[0]?.id ?? "");
+    setCategoryId("");
     setSeverity("Moderate");
     setPhotos([]);
     setLocation(INITIAL_LOCATION);
@@ -235,9 +233,11 @@ export default function CitizenReportPage() {
                   Please review the highlighted fields before submitting:
                 </p>
                 <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                  {Object.values(errors).map((err) => (
-                    <li key={err}>{err}</li>
-                  ))}
+                  {Object.entries(errors)
+                    .filter(([, error]) => error)
+                    .map(([field, error]) => (
+                      <li key={field}>{error}</li>
+                    ))}
                 </ul>
               </div>
             ) : null}
@@ -295,15 +295,36 @@ export default function CitizenReportPage() {
                     <select
                       id="complaint-category"
                       value={categoryId}
-                      onChange={(event) => setCategoryId(event.target.value)}
+                      onChange={(event) => {
+                        setCategoryId(event.target.value);
+                        if (errors.categoryId) {
+                          setErrors((prev) => ({
+                            ...prev,
+                            categoryId: undefined,
+                          }));
+                        }
+                      }}
+                      aria-invalid={Boolean(errors.categoryId)}
+                      aria-describedby={
+                        errors.categoryId ? "complaint-category-error" : undefined
+                      }
                       className="mt-1.5 h-10 w-full rounded-lg border border-border bg-ivory px-3 text-sm text-charcoal"
                     >
+                      <option value="">Select a civic service category</option>
                       {CIVIC_SERVICE_CATEGORIES.map((category) => (
                         <option key={category.id} value={category.id}>
                           {category.name}
                         </option>
                       ))}
                     </select>
+                    {errors.categoryId ? (
+                      <p
+                        id="complaint-category-error"
+                        className="mt-1 text-xs font-medium text-[var(--civic-danger-text)]"
+                      >
+                        {errors.categoryId}
+                      </p>
+                    ) : null}
                     {selectedCategory ? (
                       <p className="mt-1.5 text-xs text-slate-muted">
                         {selectedCategory.description} (Routes to{" "}

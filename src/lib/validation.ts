@@ -70,13 +70,12 @@ export function validateComplaintForm(
   const hasLocationDetail =
     location.wardNumber !== null ||
     location.localityReferenceId !== null ||
-    location.planningAreaSettlementId !== null ||
     location.coordinates !== null ||
     location.landmarkOrAddress.trim().length >= 4;
 
   if (!hasLocationDetail) {
     errors.location =
-      "Select a ward, historical locality, planning-area location, map pin, or enter a landmark.";
+      "Select a ward, historical locality, map pin, or enter a nearby landmark.";
   }
 
   return errors;

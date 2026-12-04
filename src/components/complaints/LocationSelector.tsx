@@ -106,16 +106,15 @@ export function LocationSelector({
 }) {
   const isPeripheralSettlement =
     value.planningAreaSettlementId !== null &&
-    value.planningAreaSettlementId !== "lpa-moodabidri-municipal";
+    value.planningAreaSettlementId !== "lpa-moodabidri-municipal" &&
+    value.planningAreaSettlementId !== "unsure-outside";
 
   const isOutsidePin =
     value.coordinates !== null &&
     distanceFromTownCenterKm(value.coordinates) > OUTSIDE_THRESHOLD_KM;
 
-  const isManualOutside =
-    value.jurisdictionStatus === "Jurisdiction verification required" &&
-    !isPeripheralSettlement &&
-    !isOutsidePin;
+  const isUncertainOutsideArea =
+    value.planningAreaSettlementId === "unsure-outside";
 
   const wardLocalities =
     value.wardNumber !== null
@@ -191,7 +190,7 @@ export function LocationSelector({
         localityReferenceId: value.localityReferenceId,
         landmarkOrAddress: value.landmarkOrAddress,
         coordinates: coords,
-        outsideManualFlag: isManualOutside,
+        outsideManualFlag: isUncertainOutsideArea,
       })
     );
   };
@@ -209,13 +208,12 @@ export function LocationSelector({
           <select
             id="location-area-scope"
             value={
-              isManualOutside
-                ? "unsure-outside"
-                : value.planningAreaSettlementId ?? "lpa-moodabidri-municipal"
+              value.planningAreaSettlementId ?? ""
             }
             onChange={(event) => handleScopeChange(event.target.value)}
             className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
           >
+            <option value="">Select an area if known</option>
             {MOODABIDRI_PLANNING_AREA_SETTLEMENTS.map((settlement) => (
               <option key={settlement.id} value={settlement.id}>
                 {settlement.name}
@@ -236,7 +234,9 @@ export function LocationSelector({
           </label>
           <select
             id="location-ward"
-            disabled={isPeripheralSettlement || isManualOutside}
+            disabled={
+              isPeripheralSettlement || isUncertainOutsideArea || isOutsidePin
+            }
             value={value.wardNumber !== null ? String(value.wardNumber) : ""}
             onChange={(event) => handleWardChange(event.target.value)}
             className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70"
@@ -261,7 +261,9 @@ export function LocationSelector({
           </label>
           <select
             id="location-locality"
-            disabled={isPeripheralSettlement || isManualOutside}
+            disabled={
+              isPeripheralSettlement || isUncertainOutsideArea || isOutsidePin
+            }
             value={value.localityReferenceId ?? ""}
             onChange={(event) => handleLocalityChange(event.target.value)}
             className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70"
@@ -301,7 +303,7 @@ export function LocationSelector({
                   localityReferenceId: value.localityReferenceId,
                   landmarkOrAddress: event.target.value,
                   coordinates: value.coordinates,
-                  outsideManualFlag: isManualOutside,
+                  outsideManualFlag: isUncertainOutsideArea,
                 })
               )
             }
@@ -320,9 +322,9 @@ export function LocationSelector({
           <div>
             <p className="font-semibold">{JURISDICTION_VERIFICATION_WARNING}</p>
             <p className="mt-0.5 text-charcoal">
-              This location appears outside verified Moodabidri TMC references or
-              within the wider Local Planning Area. It will not be automatically
-              assigned to a Moodabidri TMC ward.
+              This location is pending verification or may be outside the
+              verified Moodabidri TMC boundary. It will not be assigned to a
+              Moodabidri TMC ward until confirmed.
             </p>
           </div>
         </div>

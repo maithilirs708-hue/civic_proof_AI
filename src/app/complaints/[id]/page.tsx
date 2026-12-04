@@ -93,9 +93,12 @@ export default function ComplaintTrackingPage() {
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <div>
               <p className="font-semibold">{JURISDICTION_VERIFICATION_WARNING}</p>
-              <p className="mt-0.5 text-charcoal">
-                {complaint.location.jurisdictionMessage}
-              </p>
+              {complaint.location.jurisdictionMessage !==
+              JURISDICTION_VERIFICATION_WARNING ? (
+                <p className="mt-0.5 text-charcoal">
+                  {complaint.location.jurisdictionMessage}
+                </p>
+              ) : null}
             </div>
           </div>
         ) : null}
@@ -216,7 +219,9 @@ export default function ComplaintTrackingPage() {
                     <p className="font-semibold text-charcoal">
                       {complaint.location.localityDisplayLabel}
                     </p>
-                    {complaint.location.landmarkOrAddress ? (
+                    {complaint.location.landmarkOrAddress &&
+                    complaint.location.landmarkOrAddress !==
+                      complaint.location.localityDisplayLabel ? (
                       <p className="mt-0.5 text-slate-muted">
                         {complaint.location.landmarkOrAddress}
                       </p>
