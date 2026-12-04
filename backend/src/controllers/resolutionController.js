@@ -8,20 +8,34 @@ async function get(req, res) {
 
 async function submit(req, res) {
   const input = parse(submitResolutionSchema, req.body);
-  res.status(201).json({ data: await resolutions.submitResolution(req.params.id, input) });
+  const requestOrigin = `${req.protocol}://${req.get("host")}`;
+  res.status(201).json({
+    data: await resolutions.submitResolution(req.params.id, input, requestOrigin),
+  });
 }
 
 async function verify(req, res) {
   const input = parse(verifyResolutionSchema, req.body);
+  const requestOrigin = `${req.protocol}://${req.get("host")}`;
   res.json({
-    data: await resolutions.verifyResolution(req.params.id, req.params.resolutionId, input),
+    data: await resolutions.verifyResolution(
+      req.params.id,
+      req.params.resolutionId,
+      input,
+      requestOrigin
+    ),
   });
 }
 
 async function verifyPublic(req, res) {
   const input = parse(verifyResolutionSchema, req.body);
+  const requestOrigin = `${req.protocol}://${req.get("host")}`;
   res.json({
-    data: await resolutions.verifyLatestResolution(req.params.id, input),
+    data: await resolutions.verifyLatestResolution(
+      req.params.id,
+      input,
+      requestOrigin
+    ),
   });
 }
 
@@ -30,8 +44,13 @@ async function dispute(req, res) {
     require("../validators/complaintValidators").disputeResolutionSchema,
     req.body
   );
+  const requestOrigin = `${req.protocol}://${req.get("host")}`;
   res.json({
-    data: await resolutions.disputeResolution(req.params.id, input),
+    data: await resolutions.disputeResolution(
+      req.params.id,
+      input,
+      requestOrigin
+    ),
   });
 }
 

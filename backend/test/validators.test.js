@@ -38,4 +38,20 @@ test("complaint validator applies contract defaults and rejects coordinate overf
 test("citizen must provide feedback when requesting reopening", () => {
   assert.equal(verifyResolutionSchema.safeParse({ action: "reopen" }).success, false);
   assert.equal(verifyResolutionSchema.safeParse({ action: "confirm" }).success, true);
+  assert.equal(
+    verifyResolutionSchema.safeParse({
+      action: "reopen",
+      feedback: "The issue remains unresolved.",
+      supportingPhotoUrl: "/uploads/123e4567-e89b-42d3-a456-426614174000.jpg",
+    }).success,
+    true
+  );
+  assert.equal(
+    verifyResolutionSchema.safeParse({
+      action: "reopen",
+      feedback: "The issue remains unresolved.",
+      supportingPhotoUrl: "",
+    }).success,
+    false
+  );
 });

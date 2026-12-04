@@ -1,0 +1,709 @@
+{
+  "dataset": "CivicProof deterministic analysis synthetic QA v1",
+  "notes": "All locations and references are synthetic. Default photos are placeholder metadata only; no file is fetched or analyzed. Jurisdiction is unverified in every case.",
+  "defaults": {
+    "photoPresent": true,
+    "expectedMissingFields": ["jurisdiction"]
+  },
+  "cases": [
+    {
+      "id": "road-potholes",
+      "title": "Potholes on Main Street",
+      "description": "Several potholes damage the pavement and affect pedestrian access; this has been present since yesterday.",
+      "selectedCategoryId": "cat-roads-footpaths",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-roads-footpaths",
+        "severity": "Medium",
+        "urgencyDimensions": ["infrastructureDamage"]
+      }
+    },
+    {
+      "id": "road-broken-footpath",
+      "title": "Broken footpath kerb",
+      "description": "The footpath kerb is broken and affects pedestrian access since last night.",
+      "selectedCategoryId": "cat-roads-footpaths",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-roads-footpaths",
+        "severity": "Medium",
+        "urgencyDimensions": ["infrastructureDamage"]
+      }
+    },
+    {
+      "id": "road-speed-breaker-marking",
+      "title": "Faded speed breaker marking",
+      "description": "Markings on the speed breaker have faded and affect road users since last week.",
+      "selectedCategoryId": "cat-roads-footpaths",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-roads-footpaths",
+        "severity": "Low"
+      }
+    },
+    {
+      "id": "road-correct-miscategorization",
+      "title": "Pothole on the road",
+      "description": "A pothole has damaged the surface and affects pedestrians since yesterday.",
+      "selectedCategoryId": "cat-water-supply",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-roads-footpaths",
+        "alternativeCategoryId": "cat-water-supply",
+        "severity": "Medium",
+        "urgencyDimensions": ["infrastructureDamage"]
+      }
+    },
+    {
+      "id": "drain-blocked",
+      "title": "Blocked storm drain",
+      "description": "The stormwater drain is blocked and backs up onto the walkway since yesterday.",
+      "selectedCategoryId": "cat-drainage-stormwater",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-drainage-stormwater",
+        "severity": "Medium",
+        "urgencyDimensions": ["serviceDisruption"]
+      }
+    },
+    {
+      "id": "drain-severe-flooding",
+      "title": "Severe stormwater flooding",
+      "description": "Severe flooding covers the synthetic junction and affects pedestrian access since this morning.",
+      "selectedCategoryId": "cat-drainage-stormwater",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-drainage-stormwater",
+        "severity": "Critical",
+        "urgencyDimensions": ["publicSafetyRisk"]
+      }
+    },
+    {
+      "id": "drain-culvert-silt",
+      "title": "Silt in stormwater culvert",
+      "description": "Silt is filling the stormwater culvert and affects pedestrian access since yesterday.",
+      "selectedCategoryId": "cat-drainage-stormwater",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-drainage-stormwater",
+        "severity": "Medium"
+      }
+    },
+    {
+      "id": "drain-waterlogging",
+      "title": "Waterlogging after rain",
+      "description": "Waterlogging remains near the synthetic marker and affects pedestrian access since yesterday.",
+      "selectedCategoryId": "cat-drainage-stormwater",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-drainage-stormwater",
+        "severity": "Low"
+      }
+    },
+    {
+      "id": "waste-missed-collection",
+      "title": "Missed garbage collection",
+      "description": "Garbage collection was missed for two days and affects pedestrian access.",
+      "selectedCategoryId": "cat-solid-waste",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-solid-waste",
+        "severity": "Medium",
+        "urgencyDimensions": ["serviceDisruption"]
+      }
+    },
+    {
+      "id": "waste-litter",
+      "title": "Litter near synthetic marker",
+      "description": "Litter remains beside the walkway and affects pedestrian access since yesterday.",
+      "selectedCategoryId": "cat-solid-waste",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-solid-waste",
+        "severity": "Low"
+      }
+    },
+    {
+      "id": "waste-bin-overflow",
+      "title": "Overflow at public bin",
+      "description": "A public bin overflow is present since yesterday and affects pedestrian access.",
+      "selectedCategoryId": "cat-solid-waste",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-solid-waste",
+        "severity": "High",
+        "urgencyDimensions": ["serviceDisruption"]
+      }
+    },
+    {
+      "id": "waste-illegal-dumping",
+      "title": "Illegal dumping near synthetic marker",
+      "description": "Construction debris dumping is reported beside the synthetic marker since yesterday.",
+      "selectedCategoryId": "cat-solid-waste",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-solid-waste",
+        "severity": "Low",
+        "additionalMissingFields": ["impact"]
+      }
+    },
+    {
+      "id": "water-no-supply",
+      "title": "No water supply",
+      "description": "There is no water supply to several homes since this morning, affecting residents.",
+      "selectedCategoryId": "cat-water-supply",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-water-supply",
+        "severity": "High",
+        "urgencyDimensions": ["peoplePotentiallyAffected", "serviceDisruption"],
+        "affectedPeopleMentioned": "several homes"
+      }
+    },
+    {
+      "id": "water-pipe-leak",
+      "title": "Pipe leak at public water tap",
+      "description": "The water pipe is leaking and affects the walkway since yesterday.",
+      "selectedCategoryId": "cat-water-supply",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-water-supply",
+        "severity": "Medium",
+        "urgencyDimensions": ["infrastructureDamage"]
+      }
+    },
+    {
+      "id": "water-low-pressure",
+      "title": "Low pressure at public tap",
+      "description": "Low pressure continues during service hours and affects residents since yesterday.",
+      "selectedCategoryId": "cat-water-supply",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-water-supply",
+        "severity": "Medium"
+      }
+    },
+    {
+      "id": "water-loose-tap-handle",
+      "title": "Loose public tap handle",
+      "description": "The tap handle needs adjustment; water remains available since yesterday.",
+      "selectedCategoryId": "cat-water-supply",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-water-supply",
+        "severity": "Low",
+        "additionalMissingFields": ["impact"]
+      }
+    },
+    {
+      "id": "light-unlit",
+      "title": "Streetlight is unlit",
+      "description": "The street lamp has remained unlit after dusk and affects pedestrian access since yesterday.",
+      "selectedCategoryId": "cat-street-lighting",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-street-lighting",
+        "severity": "Medium",
+        "urgencyDimensions": ["serviceDisruption"]
+      }
+    },
+    {
+      "id": "light-flickering",
+      "title": "Streetlight flickering",
+      "description": "The lamp flickers intermittently and affects evening pedestrian access since yesterday.",
+      "selectedCategoryId": "cat-street-lighting",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-street-lighting",
+        "severity": "Medium"
+      }
+    },
+    {
+      "id": "light-sparking",
+      "title": "Streetlight junction box sparking",
+      "description": "The junction box is sparking near the street lamp and affects access since yesterday.",
+      "selectedCategoryId": "cat-street-lighting",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-street-lighting",
+        "severity": "High",
+        "urgencyDimensions": ["publicSafetyRisk"]
+      }
+    },
+    {
+      "id": "light-damaged-lamp-post",
+      "title": "Damaged lamp post",
+      "description": "The lamp post is damaged but remains standing and affects no access since yesterday.",
+      "selectedCategoryId": "cat-street-lighting",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-street-lighting",
+        "severity": "Medium",
+        "urgencyDimensions": ["infrastructureDamage"]
+      }
+    },
+    {
+      "id": "sanitation-broken-toilet",
+      "title": "Broken public toilet door",
+      "description": "The public toilet door is broken and limits access since yesterday.",
+      "selectedCategoryId": "cat-public-sanitation",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-public-sanitation",
+        "severity": "Medium",
+        "urgencyDimensions": ["infrastructureDamage"]
+      }
+    },
+    {
+      "id": "sanitation-sewage-leak",
+      "title": "Raw sewage leak near public toilet",
+      "description": "Raw sewage is leaking from the public toilet and affects pedestrian access since this morning.",
+      "selectedCategoryId": "cat-public-sanitation",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-public-sanitation",
+        "severity": "High",
+        "urgencyDimensions": ["environmentalRisk", "publicSafetyRisk"]
+      }
+    },
+    {
+      "id": "sanitation-cleaning",
+      "title": "Public toilet cleaning request",
+      "description": "Cleaning is requested at the public toilet; no spill or sewage leakage is present since yesterday.",
+      "selectedCategoryId": "cat-public-sanitation",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-public-sanitation",
+        "severity": "Low",
+        "additionalMissingFields": ["impact"]
+      }
+    },
+    {
+      "id": "sanitation-septic-overflow",
+      "title": "Septic system overflow",
+      "description": "The septic overflow reaches the walkway and creates an access concern since yesterday.",
+      "selectedCategoryId": "cat-public-sanitation",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-public-sanitation",
+        "severity": "High",
+        "urgencyDimensions": ["environmentalRisk", "publicSafetyRisk", "serviceDisruption"]
+      }
+    },
+    {
+      "id": "park-overgrown",
+      "title": "Overgrown public garden",
+      "description": "Grass is overgrown in the public garden and affects pedestrian access since yesterday.",
+      "selectedCategoryId": "cat-parks-public-spaces",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-parks-public-spaces",
+        "severity": "Low"
+      }
+    },
+    {
+      "id": "park-play-equipment",
+      "title": "Damaged playground equipment",
+      "description": "Broken playground equipment affects many children who use the play area since yesterday.",
+      "selectedCategoryId": "cat-parks-public-spaces",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-parks-public-spaces",
+        "severity": "High",
+        "urgencyDimensions": ["infrastructureDamage", "peoplePotentiallyAffected"],
+        "affectedPeopleMentioned": "many children"
+      }
+    },
+    {
+      "id": "park-broken-bench",
+      "title": "Broken bench in public park",
+      "description": "A bench in the public park is broken and needs repair since yesterday.",
+      "selectedCategoryId": "cat-parks-public-spaces",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-parks-public-spaces",
+        "severity": "Medium",
+        "urgencyDimensions": ["infrastructureDamage"],
+        "additionalMissingFields": ["impact"]
+      }
+    },
+    {
+      "id": "park-damaged-fence",
+      "title": "Damaged park fence",
+      "description": "A fence panel is damaged and affects the park boundary since yesterday.",
+      "selectedCategoryId": "cat-parks-public-spaces",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-parks-public-spaces",
+        "severity": "Medium",
+        "urgencyDimensions": ["infrastructureDamage"]
+      }
+    },
+    {
+      "id": "infrastructure-bus-shelter",
+      "title": "Damaged bus shelter railing",
+      "description": "The public bus shelter railing is damaged and affects access since yesterday.",
+      "selectedCategoryId": "cat-public-infrastructure",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-public-infrastructure",
+        "severity": "Medium",
+        "urgencyDimensions": ["infrastructureDamage"]
+      }
+    },
+    {
+      "id": "infrastructure-bridge-crack",
+      "title": "Cracked bridge railing",
+      "description": "A crack in the bridge railing is visible and affects pedestrian access since yesterday.",
+      "selectedCategoryId": "cat-public-infrastructure",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-public-infrastructure",
+        "severity": "Medium",
+        "urgencyDimensions": ["infrastructureDamage"]
+      }
+    },
+    {
+      "id": "infrastructure-live-wire",
+      "title": "Exposed live wire on public pole",
+      "description": "A live wire is exposed on the public pole and affects the walkway since this morning.",
+      "selectedCategoryId": "cat-public-infrastructure",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-public-infrastructure",
+        "severity": "Critical",
+        "urgencyDimensions": ["infrastructureDamage", "publicSafetyRisk"]
+      }
+    },
+    {
+      "id": "infrastructure-faded-sign",
+      "title": "Faded civic sign",
+      "description": "The civic sign is faded and needs replacement since yesterday.",
+      "selectedCategoryId": "cat-public-infrastructure",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-public-infrastructure",
+        "severity": "Low",
+        "additionalMissingFields": ["impact"]
+      }
+    },
+    {
+      "id": "infrastructure-collapsed-wall",
+      "title": "Collapsed retaining wall",
+      "description": "The retaining wall has collapsed near the synthetic marker and affects access since this morning.",
+      "selectedCategoryId": "cat-public-infrastructure",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-public-infrastructure",
+        "severity": "Critical",
+        "urgencyDimensions": ["infrastructureDamage", "publicSafetyRisk"]
+      }
+    },
+    {
+      "id": "other-event-noise",
+      "title": "Noise from municipal event",
+      "description": "Noise from a municipal event continues after 10 pm and affects rest since yesterday.",
+      "selectedCategoryId": "cat-other-civic-issues",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-other-civic-issues",
+        "severity": "Low"
+      }
+    },
+    {
+      "id": "other-stray-animal",
+      "title": "Stray dog near synthetic marker",
+      "description": "A stray dog is often seen near the synthetic marker; no incident is reported since yesterday.",
+      "selectedCategoryId": "cat-other-civic-issues",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-other-civic-issues",
+        "severity": "Low",
+        "additionalMissingFields": ["impact"]
+      }
+    },
+    {
+      "id": "other-parking-permit",
+      "title": "Parking permit information request",
+      "description": "A resident requests information about a parking permit and reports no damage since yesterday.",
+      "selectedCategoryId": "cat-other-civic-issues",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-other-civic-issues",
+        "severity": "Low"
+      }
+    },
+    {
+      "id": "other-community-notice",
+      "title": "Community notice board update",
+      "description": "A request to update a community notice board was submitted since yesterday.",
+      "selectedCategoryId": "cat-other-civic-issues",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-other-civic-issues",
+        "severity": "Medium",
+        "additionalMissingFields": ["impact"]
+      }
+    },
+    {
+      "id": "ambiguous-road-drain",
+      "title": "Road and drain issue",
+      "description": "Road and drain both need repair; no blockage is reported, affecting pedestrian access since yesterday.",
+      "selectedCategoryId": "cat-roads-footpaths",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-roads-footpaths",
+        "alternativeCategoryId": "cat-drainage-stormwater",
+        "severity": "Medium",
+        "urgencyDimensions": [],
+        "ambiguousCategory": true
+      }
+    },
+    {
+      "id": "ambiguous-light-power-line",
+      "title": "Street light and power line inspection",
+      "description": "A street light and power line need inspection, but no outage or damage is confirmed.",
+      "selectedCategoryId": "cat-public-infrastructure",
+      "reportedSeverity": "Moderate",
+      "expected": {
+        "categoryId": "cat-public-infrastructure",
+        "alternativeCategoryId": "cat-street-lighting",
+        "severity": "Medium",
+        "ambiguousCategory": true,
+        "additionalMissingFields": ["duration", "impact"]
+      }
+    },
+    {
+      "id": "missing-empty-report",
+      "title": "Issue",
+      "description": "Please help.",
+      "selectedCategoryId": "cat-roads-footpaths",
+      "reportedSeverity": "Low",
+      "photoPresent": false,
+      "landmarkOrAddress": "",
+      "expected": {
+        "categoryId": "cat-other-civic-issues",
+        "severity": "Low",
+        "additionalMissingFields": [
+          "exactLocation",
+          "nearbyLandmark",
+          "duration",
+          "impact",
+          "additionalDetails"
+        ]
+      }
+    },
+    {
+      "id": "missing-pothole-details",
+      "title": "Pothole report",
+      "description": "Pothole on road.",
+      "selectedCategoryId": "cat-roads-footpaths",
+      "reportedSeverity": "Low",
+      "photoPresent": false,
+      "landmarkOrAddress": "",
+      "expected": {
+        "categoryId": "cat-roads-footpaths",
+        "severity": "Medium",
+        "urgencyDimensions": ["infrastructureDamage"],
+        "additionalMissingFields": [
+          "exactLocation",
+          "nearbyLandmark",
+          "duration",
+          "impact",
+          "additionalDetails"
+        ]
+      }
+    },
+    {
+      "id": "false-high-school-is-location",
+      "title": "Pothole outside school gate",
+      "description": "A pothole is on the road by the school gate, present since yesterday; repair is requested.",
+      "selectedCategoryId": "cat-roads-footpaths",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-roads-footpaths",
+        "severity": "Medium",
+        "urgencyDimensions": ["infrastructureDamage"],
+        "highPriorityExpected": false
+      }
+    },
+    {
+      "id": "false-high-negated-hazard",
+      "title": "Road condition report",
+      "description": "The road is not unsafe and no hazard or injury has been reported since yesterday.",
+      "selectedCategoryId": "cat-roads-footpaths",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-roads-footpaths",
+        "severity": "Low",
+        "highPriorityExpected": false
+      }
+    },
+    {
+      "id": "false-critical-fire-station",
+      "title": "Pothole outside fire station",
+      "description": "A pothole outside the fire station affects pedestrian access since yesterday.",
+      "selectedCategoryId": "cat-roads-footpaths",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-roads-footpaths",
+        "severity": "Medium",
+        "urgencyDimensions": ["infrastructureDamage"],
+        "highPriorityExpected": false
+      }
+    },
+    {
+      "id": "false-high-routine-drain",
+      "title": "Routine drain maintenance",
+      "description": "The drain is not blocked; no flooding or sewage overflow is present. Routine cleaning is requested since yesterday.",
+      "selectedCategoryId": "cat-drainage-stormwater",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-drainage-stormwater",
+        "severity": "Low",
+        "highPriorityExpected": false
+      }
+    },
+    {
+      "id": "false-high-sewage-facility-sign",
+      "title": "Civic sign at sewage treatment plant",
+      "description": "The faded civic sign needs replacement, not a sewage repair; it affects pedestrian directions since yesterday.",
+      "selectedCategoryId": "cat-public-infrastructure",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-public-infrastructure",
+        "severity": "Low",
+        "highPriorityExpected": false
+      }
+    },
+    {
+      "id": "unsupported-negated-people-count",
+      "title": "Broken road repair request",
+      "description": "The broken road needs repair; not many residents are affected, and it has been open since yesterday.",
+      "selectedCategoryId": "cat-roads-footpaths",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-roads-footpaths",
+        "severity": "Medium",
+        "urgencyDimensions": ["infrastructureDamage"],
+        "affectedPeopleMentioned": null
+      }
+    },
+    {
+      "id": "reported-urgent-no-keyword",
+      "title": "Routine drain service request",
+      "description": "The drain needs routine maintenance and affects pedestrian access since yesterday.",
+      "selectedCategoryId": "cat-drainage-stormwater",
+      "reportedSeverity": "Urgent",
+      "expected": {
+        "categoryId": "cat-drainage-stormwater",
+        "severity": "Critical",
+        "urgencyDimensions": [],
+        "highPriorityExpected": true
+      }
+    },
+    {
+      "id": "urgency-explicit-many-people",
+      "title": "Damaged road across neighborhood",
+      "description": "A damaged road affects many residents since yesterday and creates access issues.",
+      "selectedCategoryId": "cat-roads-footpaths",
+      "reportedSeverity": "Low",
+      "expected": {
+        "categoryId": "cat-roads-footpaths",
+        "severity": "High",
+        "urgencyDimensions": ["infrastructureDamage", "peoplePotentiallyAffected"],
+        "affectedPeopleMentioned": "many residents",
+        "highPriorityExpected": true
+      }
+    },
+    {
+      "id": "related-pothole",
+      "title": "Pothole at synthetic junction",
+      "description": "A deep pothole blocks pedestrian access by the bus stop since yesterday.",
+      "selectedCategoryId": "cat-roads-footpaths",
+      "reportedSeverity": "Moderate",
+      "relatedCandidates": [
+        {
+          "id": "candidate-road-1",
+          "referenceNumber": "EVAL-ROAD-POTHOLE-1",
+          "title": "Deep pothole by the bus stop",
+          "description": "A pothole blocks the pedestrian path at the bus stop, reported since yesterday.",
+          "categoryId": "cat-roads-footpaths"
+        },
+        {
+          "id": "candidate-road-2",
+          "referenceNumber": "EVAL-ROAD-SIGN-2",
+          "title": "Faded street sign near synthetic marker",
+          "description": "A civic sign needs replacement since yesterday and affects pedestrian directions.",
+          "categoryId": "cat-roads-footpaths"
+        }
+      ],
+      "expected": {
+        "categoryId": "cat-roads-footpaths",
+        "severity": "High",
+        "urgencyDimensions": ["infrastructureDamage", "serviceDisruption"],
+        "relatedReferences": ["EVAL-ROAD-POTHOLE-1"]
+      }
+    },
+    {
+      "id": "unrelated-same-location",
+      "title": "Streetlight fuse replacement",
+      "description": "A streetlight fuse needs replacement and the lamp remains lit since yesterday.",
+      "selectedCategoryId": "cat-street-lighting",
+      "reportedSeverity": "Low",
+      "relatedCandidates": [
+        {
+          "id": "candidate-light-1",
+          "referenceNumber": "EVAL-LIGHT-OLD-1",
+          "title": "Streetlight pole number update",
+          "description": "The streetlight pole number needs an administrative update since yesterday.",
+          "categoryId": "cat-street-lighting"
+        }
+      ],
+      "expected": {
+        "categoryId": "cat-street-lighting",
+        "severity": "Low",
+        "additionalMissingFields": ["impact"],
+        "relatedReferences": []
+      }
+    },
+    {
+      "id": "related-water-outage",
+      "title": "Water supply interruption",
+      "description": "No water supply has reached several homes since this morning.",
+      "selectedCategoryId": "cat-water-supply",
+      "reportedSeverity": "Moderate",
+      "relatedCandidates": [
+        {
+          "id": "candidate-water-1",
+          "referenceNumber": "EVAL-WATER-OUTAGE-1",
+          "title": "No water in nearby homes",
+          "description": "A water supply interruption affects homes in the area since this morning.",
+          "categoryId": "cat-water-supply"
+        }
+      ],
+      "expected": {
+        "categoryId": "cat-water-supply",
+        "severity": "High",
+        "urgencyDimensions": ["peoplePotentiallyAffected", "serviceDisruption"],
+        "affectedPeopleMentioned": "several homes",
+        "relatedReferences": ["EVAL-WATER-OUTAGE-1"]
+      }
+    },
+    {
+      "id": "supporting-text-streetlight",
+      "title": "Civic maintenance request",
+      "description": "Please inspect the issue at the synthetic marker since yesterday.",
+      "selectedCategoryId": "cat-other-civic-issues",
+      "reportedSeverity": "Moderate",
+      "photoAlts": ["Streetlight pole is not working"],
+      "expected": {
+        "categoryId": "cat-street-lighting",
+        "alternativeCategoryId": "cat-other-civic-issues",
+        "severity": "Medium",
+        "urgencyDimensions": ["serviceDisruption"],
+        "additionalMissingFields": ["impact"]
+      }
+    }
+  ]
+}

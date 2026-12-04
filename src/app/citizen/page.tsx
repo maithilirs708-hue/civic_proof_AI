@@ -19,7 +19,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/States";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
 import { ComplaintCard } from "@/components/complaints/ComplaintCard";
 
 const STATUS_FILTERS: ReadonlyArray<"All" | ComplaintStatus> = [
@@ -40,6 +40,8 @@ export default function CitizenDashboardPage() {
     notifications,
     markNotificationRead,
     markAllNotificationsRead,
+    isLoading,
+    storageWarning,
   } = useDemoStore();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -157,7 +159,7 @@ export default function CitizenDashboardPage() {
 
           <Link
             href="/citizen/report"
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-forest px-4 text-sm font-semibold text-ivory transition-colors hover:bg-forest-hover"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-forest px-4 text-sm font-semibold text-ivory transition-colors hover:bg-forest-hover"
           >
             <FilePlus2 className="h-4 w-4" aria-hidden="true" />
             <span>Report a problem</span>
@@ -266,7 +268,7 @@ export default function CitizenDashboardPage() {
                     value={searchQuery}
                     onChange={(event) => setSearchQuery(event.target.value)}
                     placeholder="Search by reference ID, title, or Moodabidri locality..."
-                    className="h-10 w-full rounded-lg border border-border bg-ivory pl-9 pr-3 text-sm text-charcoal placeholder:text-slate-muted/70"
+                    className="h-11 w-full rounded-lg border border-border bg-ivory pl-9 pr-3 text-sm text-charcoal placeholder:text-slate-muted"
                   />
                 </div>
 
@@ -282,7 +284,7 @@ export default function CitizenDashboardPage() {
                         event.target.value as "All" | ComplaintStatus
                       )
                     }
-                    className="h-10 w-full rounded-lg border border-border bg-ivory px-3 text-sm text-charcoal sm:w-44"
+                    className="h-11 w-full rounded-lg border border-border bg-ivory px-3 text-sm text-charcoal sm:w-44"
                   >
                     {STATUS_FILTERS.map((status) => (
                       <option key={status} value={status}>
@@ -294,7 +296,14 @@ export default function CitizenDashboardPage() {
               </div>
             </Card>
 
-            {filteredComplaints.length === 0 ? (
+            {isLoading && complaints.length === 0 ? (
+              <LoadingState label="Loading your complaints…" />
+            ) : storageWarning && complaints.length === 0 ? (
+              <ErrorState
+                title="Your complaints could not be loaded"
+                description={storageWarning}
+              />
+            ) : filteredComplaints.length === 0 ? (
               <EmptyState
                 title="No matching complaints"
                 description={
@@ -306,7 +315,7 @@ export default function CitizenDashboardPage() {
                   complaints.length === 0 ? (
                     <Link
                       href="/citizen/report"
-                      className="inline-flex h-10 items-center gap-2 rounded-lg bg-forest px-4 text-sm font-medium text-ivory"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-forest px-4 text-sm font-medium text-ivory"
                     >
                       <FilePlus2 className="h-4 w-4" aria-hidden="true" />
                       <span>Report a problem</span>

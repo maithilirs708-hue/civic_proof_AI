@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MOODABIDRI_MUNICIPALITY } from "@/data/moodabidri";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 const PIN_ICON = L.divIcon({
   className: "civicproof-map-pin",
@@ -28,6 +29,7 @@ export default function LocationPickerMapInner({
   readonly interactive?: boolean;
   readonly heightClass?: string;
 }) {
+  const { language, t } = useInterfaceLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
@@ -84,22 +86,37 @@ export default function LocationPickerMapInner({
 
     if (coordinates) {
       const latLng: [number, number] = [coordinates.lat, coordinates.lng];
+      const markerLabel = t("location.mapPin");
       if (!markerRef.current) {
-        markerRef.current = L.marker(latLng, { icon: PIN_ICON }).addTo(map);
+        markerRef.current = L.marker(latLng, {
+          icon: PIN_ICON,
+          alt: markerLabel,
+          title: markerLabel,
+        }).addTo(map);
       } else {
         markerRef.current.setLatLng(latLng);
+        markerRef.current.options.alt = markerLabel;
+        markerRef.current.options.title = markerLabel;
+        markerRef.current.getElement()?.setAttribute("aria-label", markerLabel);
+        markerRef.current.getElement()?.setAttribute("title", markerLabel);
       }
       map.panTo(latLng, { animate: true });
     } else if (markerRef.current) {
       markerRef.current.remove();
       markerRef.current = null;
     }
-  }, [coordinates]);
+  }, [coordinates, t]);
 
   return (
     <div
       ref={containerRef}
-      aria-label="OpenStreetMap Moodabidri location map"
+      role={interactive ? "region" : "img"}
+      aria-label={
+        interactive
+          ? t("location.mapInteractive")
+          : t("location.mapStatic")
+      }
+      lang={language}
       className={`w-full overflow-hidden rounded-xl border border-border bg-surface-muted ${heightClass}`}
     />
   );

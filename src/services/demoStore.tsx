@@ -42,7 +42,8 @@ interface DemoStoreContextValue {
     analysisId: string,
     reviewStatus: HumanReviewStatus,
     note?: string,
-    officerCategoryOverrideId?: string | null
+    officerCategoryOverrideId?: string | null,
+    officerSeverityOverride?: import("@/types").AISeveritySuggestion | null
   ) => Promise<AIAnalysisResult | null>;
   readonly submitResolution: (
     input: SubmitResolutionInput
@@ -76,17 +77,9 @@ export function DemoStoreProvider({
       setStorageWarning(null);
       const complaintList = await apiClient.listComplaints();
       const [analyses, resolutionList, notificationList] = await Promise.all([
-        Promise.all(
-          complaintList.map((complaint) =>
-            apiClient.getAnalysis(complaint.id).catch(() => null)
-          )
-        ),
-        Promise.all(
-          complaintList.map((complaint) =>
-            apiClient.getResolution(complaint.id).catch(() => null)
-          )
-        ),
-        apiClient.getNotifications().catch(() => []),
+        Promise.all(complaintList.map((complaint) => apiClient.getAnalysis(complaint.id))),
+        Promise.all(complaintList.map((complaint) => apiClient.getResolution(complaint.id))),
+        apiClient.getNotifications(),
       ]);
       setComplaints(complaintList);
       setAiAnalyses(
@@ -145,12 +138,14 @@ export function DemoStoreProvider({
       analysisId: string,
       reviewStatus: HumanReviewStatus,
       note?: string,
-      officerCategoryOverrideId?: string | null
+      officerCategoryOverrideId?: string | null,
+      officerSeverityOverride?: import("@/types").AISeveritySuggestion | null
     ): Promise<AIAnalysisResult | null> => {
       const reviewed = await apiClient.reviewAnalysis(analysisId, {
         reviewStatus,
         note,
         officerCategoryOverrideId,
+        officerSeverityOverride,
       });
       await refresh();
       return reviewed;
@@ -180,7 +175,11 @@ export function DemoStoreProvider({
       const evidence = await apiClient.verifyResolution(
         input.complaintId,
         input.resolutionId,
-        { action: input.action, feedback: input.feedback }
+        {
+          action: input.action,
+          feedback: input.feedback,
+          supportingPhotoUrl: input.supportingPhotoUrl,
+        }
       );
       await refresh();
       return evidence;

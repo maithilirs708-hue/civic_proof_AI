@@ -6,6 +6,9 @@ const { upload } = require("../middleware/upload");
 const { asyncHandler } = require("../utils/asyncHandler");
 const { env } = require("../config/env");
 const mongoose = require("mongoose");
+const {
+  disableUnauthenticatedDemoRouteInProduction,
+} = require("../middleware/demoSecurity");
 
 const router = express.Router();
 router.get("/health", (_req, res) => {
@@ -19,16 +22,25 @@ router.get("/health", (_req, res) => {
   });
 });
 router.use("/complaints", complaints);
-router.get("/notifications", complaintController.notifications);
+router.get(
+  "/notifications",
+  disableUnauthenticatedDemoRouteInProduction,
+  complaintController.notifications
+);
 router.get("/analytics", asyncHandler(analyticsController.summary));
 router.get("/analytics/summary", asyncHandler(analyticsController.summary));
 router.get("/analytics/categories", asyncHandler(analyticsController.categories));
 router.get("/analytics/trends", asyncHandler(analyticsController.trends));
 router.get("/analytics/wards", asyncHandler(analyticsController.wards));
 router.get("/analytics/map", asyncHandler(analyticsController.map));
-router.patch("/analyses/:analysisId/review", asyncHandler(complaintController.reviewAnalysis));
+router.patch(
+  "/analyses/:analysisId/review",
+  disableUnauthenticatedDemoRouteInProduction,
+  asyncHandler(complaintController.reviewAnalysis)
+);
 router.post(
   "/uploads",
+  disableUnauthenticatedDemoRouteInProduction,
   upload.single("file"),
   (req, res, next) => {
     if (!req.file) {

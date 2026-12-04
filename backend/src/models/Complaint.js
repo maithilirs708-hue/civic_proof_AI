@@ -36,8 +36,20 @@ const timelineEventSchema = new mongoose.Schema(
       enum: ["Submitted", "Under Review", "Assigned", "In Progress", "Resolved", "Reopened"],
       required: true,
     },
+    previousStatus: {
+      type: String,
+      enum: ["Submitted", "Under Review", "Assigned", "In Progress", "Resolved", "Reopened"],
+      default: undefined,
+    },
     actorRole: { type: String, enum: ["Citizen", "Municipal Officer", "System"], required: true },
     actorLabel: { type: String, required: true },
+    actorId: { type: String, default: null },
+    actorIdentityStatus: {
+      type: String,
+      enum: ["Verified", "Unverified"],
+      default: "Unverified",
+      required: true,
+    },
     summary: { type: String, required: true },
   },
   { _id: false }

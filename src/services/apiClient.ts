@@ -82,6 +82,7 @@ export const apiClient = {
       reviewStatus: import("@/types").HumanReviewStatus;
       note?: string;
       officerCategoryOverrideId?: string | null;
+      officerSeverityOverride?: import("@/types").AISeveritySuggestion | null;
     }
   ) =>
     request<import("@/types").AIAnalysisResult>(
@@ -108,6 +109,7 @@ export const apiClient = {
     input: {
       action: "confirm" | "reopen";
       feedback?: string;
+      supportingPhotoUrl?: string;
     }
   ) =>
     request<import("@/types").ResolutionEvidence>(

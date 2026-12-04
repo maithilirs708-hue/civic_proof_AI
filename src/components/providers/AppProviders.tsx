@@ -3,6 +3,7 @@
 import React from "react";
 import { MotionConfig } from "motion/react";
 import { DemoStoreProvider } from "@/services/demoStore";
+import { InterfaceLanguageProvider } from "@/services/interfaceLanguage";
 
 export function AppProviders({
   children,
@@ -11,7 +12,9 @@ export function AppProviders({
 }) {
   return (
     <MotionConfig reducedMotion="user">
-      <DemoStoreProvider>{children}</DemoStoreProvider>
+      <InterfaceLanguageProvider>
+        <DemoStoreProvider>{children}</DemoStoreProvider>
+      </InterfaceLanguageProvider>
     </MotionConfig>
   );
 }

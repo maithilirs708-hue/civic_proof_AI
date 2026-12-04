@@ -22,7 +22,7 @@ The API listens on port `4000` by default. `npm run api:start` runs it without f
 
 ## Backend API
 
-All API responses use `{ "data": ... }`; errors use `{ "error": { "code", "message", "details?" }, "requestId" }`. Complaint and analysis response fields mirror `src/types/` and `src/services/contracts.ts`. The frontend's demo service contract is not wired to HTTP.
+All API responses use `{ "data": ... }`; errors use `{ "error": { "code", "message", "details?" }, "requestId" }`. Complaint and analysis response fields mirror `src/types/` and `src/services/contracts.ts`. The frontend client reads and updates backend analysis records.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ All API responses use `{ "data": ... }`; errors use `{ "error": { "code", "messa
 | POST | `/api/complaints/:id/remarks` | Add an officer timeline remark |
 | GET | `/api/complaints/:id/timeline` | Read complaint timeline |
 | GET | `/api/complaints/:id/analysis` | Read the complaint's advisory analysis |
-| PATCH | `/api/analyses/:analysisId/review` | Record an officer review and optional category override |
+| PATCH | `/api/analyses/:analysisId/review` | Record officer review and optional category/severity overrides |
 | GET, POST | `/api/complaints/:id/resolution` | Get or submit resolution evidence |
 | POST | `/api/complaints/:id/verify` | Citizen confirms the latest resolution |
 | POST | `/api/complaints/:id/dispute` | Citizen disputes the latest resolution |
@@ -44,7 +44,7 @@ All API responses use `{ "data": ... }`; errors use `{ "error": { "code", "messa
 | GET | `/api/analytics/summary`, `/categories`, `/trends`, `/wards`, `/map` | Filterable database-derived aggregates |
 | POST | `/api/uploads` | Multipart image upload (`file`, JPEG/PNG/WebP; 5 MiB default) |
 
-Complaint list filters include `status`, `categoryId`, `severity`, `wardNumber`, `search`, `limit` (maximum 200), and `skip`. Upload URLs are served under `/uploads/`. Resolution submissions are made through JSON using the uploaded photo URL. Use an authenticated API client before exposing this prototype beyond a trusted local environment.
+Complaint list filters include `status`, `categoryId`, `severity`, `wardNumber`, `search`, `limit` (maximum 200), and `skip`. Upload URLs are served under `/uploads/`. Resolution submissions are made through JSON using a photo URL returned by this API's upload endpoint. Resolution records preserve every original photo reference, archive earlier resolution submissions, and append timestamped officer/citizen actions; duplicate citizen responses are rejected atomically. Evidence references are checked against files stored by this API. Use an authenticated API client before exposing this prototype beyond a trusted local environment.
 
 ## Backend structure
 
@@ -55,6 +55,24 @@ Complaint list filters include `status`, `categoryId`, `severity`, `wardNumber`,
 - `backend/test/` holds Node's built-in test-runner unit and HTTP tests.
 
 Analysis is deterministic and advisory: it never calls an AI provider or inspects image contents. Suggestions require municipal officer review. Resolution checks flag missing/uncertain evidence and do not establish that work was performed. Ward/locality data are historical references; current boundaries and municipal jurisdiction are not verified.
+
+Resolution audit events include actor role, an unverified demo identity label, and no authenticated actor ID because this prototype has no authentication. Evidence files use unique upload names and are referenced in MongoDB, but there is no cryptographic signature, content hash, or tamper-proof storage. The database audit history is an application record, not proof against privileged modification.
+
+The backend fails closed with `503 AUTHENTICATION_NOT_CONFIGURED` for complaint-record reads, officer/citizen workflow mutations, notifications, and upload access when `NODE_ENV=production`. Local demo workflows remain available outside production. This is a deployment safeguard, not authentication: do not expose real complaint data or enable these operations in production until server-verified identity, role authorization, and citizen ownership checks are implemented.
+
+### Complaint analysis demo
+
+The backend `analysisService` is the single source of analysis. It uses deterministic keyword and text-overlap rules; it is not a trained model, and no LLM provider is configured. Category matching considers the title, description, location text, and supplied photo alternative text. The citizen-selected category is only a tie-breaker. Supported categories include an `Other civic issues` fallback.
+
+`GET /api/complaints/:id/analysis` and `POST /api/complaints/:id/analyze` keep the existing response fields and add `categoryConfidenceScore`, `alternativeCategoryId`, `alternativeCategoryConfidenceScore`, `severityConfidenceScore`, `urgencyIndicators`, `severityDimensions`, `missingInformation`, `clarificationQuestions`, `relatedComplaints`, and `explainability`. Scores are bounded rule indicators—not calibrated probabilities. Severity rules can highlight explicit safety, disruption, environmental, and time-sensitive wording, but cannot verify that a reported condition exists or estimate affected people unless the citizen states a number. The analysis review endpoint accepts separate `officerCategoryOverrideId` and `officerSeverityOverride` values without modifying the original suggestions.
+
+Related-complaint matching compares text, category, and location wording across up to the 100 most recent stored complaints and returns at most three matches above the heuristic threshold. Similarity is not proof of duplication; the system never merges complaints. Image pixels are not analyzed. Officers can save category and severity overrides separately; the original suggestions remain stored unchanged.
+
+### CivicPulse geographic analytics
+
+CivicPulse derives its location summaries from complaint records returned by the backend. It groups records only by an explicitly supplied historical locality reference, planning-area settlement identifier, or reported locality label; these groups do not create official locality assignments. Complaint records without valid supplied latitude/longitude remain in locality totals but are excluded from the map and spatial clustering.
+
+Potential hotspot groups use a simple 250 m proximity rule around an actual supplied complaint coordinate, require at least two records, and are visualized as count halos. The anchor is one of the source records, not a calculated coordinate; the grouping is a demonstration heuristic, not an official hotspot, geofence, or boundary. The map uses no ward polygons and does not infer a TMC or Local Planning Area assignment from coordinates. Stored jurisdiction statuses are shown as cautions; historical TMC references do not establish current ward boundaries, and a wider Local Planning Area settlement is not treated as inside Moodabidri TMC.
 
 ## Frontend integration
 

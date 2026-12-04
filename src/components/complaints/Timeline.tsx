@@ -1,6 +1,7 @@
 import React from "react";
 import { formatDateTime } from "@/lib/formatters";
 import type { TimelineEvent } from "@/types";
+import { Badge } from "@/components/ui/Badge";
 import { StatusBadge } from "./StatusBadge";
 
 export function Timeline({
@@ -33,6 +34,9 @@ export function Timeline({
                 <span className="text-xs font-medium text-charcoal">
                   {event.actorLabel} ({event.actorRole})
                 </span>
+                {event.actorIdentityStatus !== "Verified" ? (
+                  <Badge tone="warning">Identity unverified</Badge>
+                ) : null}
               </div>
               <time
                 dateTime={event.timestamp}
@@ -42,6 +46,11 @@ export function Timeline({
               </time>
             </div>
             <p className="mt-2 text-sm text-charcoal">{event.summary}</p>
+            {event.previousStatus ? (
+              <p className="mt-1 text-xs text-slate-muted">
+                Status changed: {event.previousStatus} → {event.status}
+              </p>
+            ) : null}
           </div>
         </li>
       ))}

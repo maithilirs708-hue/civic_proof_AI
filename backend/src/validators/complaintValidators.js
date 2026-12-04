@@ -69,6 +69,7 @@ const reviewSchema = z
     reviewStatus: z.enum(["Pending Officer Review", "Accepted by Officer", "Modified by Officer", "Dismissed by Officer"]),
     note: z.string().trim().max(1000).optional(),
     officerCategoryOverrideId: z.string().trim().min(1).max(100).nullable().optional(),
+    officerSeverityOverride: z.enum(["Low", "Medium", "High", "Critical"]).nullable().optional(),
   })
   .strict();
 
@@ -86,6 +87,7 @@ const verifyResolutionSchema = z
   .object({
     action: z.enum(["confirm", "reopen"]),
     feedback: z.string().trim().max(1000).optional(),
+    supportingPhotoUrl: z.string().trim().min(1).max(2048).optional(),
   })
   .strict()
   .superRefine((value, context) => {
@@ -101,7 +103,7 @@ const verifyResolutionSchema = z
 const disputeResolutionSchema = z
   .object({
     reason: z.string().trim().min(10).max(1000),
-    supportingPhotoUrl: z.string().trim().max(2048).optional(),
+    supportingPhotoUrl: z.string().trim().min(1).max(2048).optional(),
   })
   .strict();
 

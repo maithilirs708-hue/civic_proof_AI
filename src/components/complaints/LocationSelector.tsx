@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { MapPin, RotateCcw, ShieldAlert } from "lucide-react";
 import {
   JURISDICTION_VERIFICATION_WARNING,
@@ -16,6 +15,8 @@ import { evaluateJurisdiction } from "@/lib/jurisdiction";
 import type { ComplaintLocation } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { LocationPickerMap, type MapCoordinates } from "@/components/maps/LocationPickerMap";
+import { CoordinateInputFields } from "@/components/maps/CoordinateInputFields";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 function distanceFromTownCenterKm(coords: MapCoordinates): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
@@ -98,12 +99,15 @@ export function buildComplaintLocation(params: {
 export function LocationSelector({
   value,
   onChange,
+  onCoordinatesInvalidChange,
   error,
 }: {
   readonly value: ComplaintLocation;
   readonly onChange: (next: ComplaintLocation) => void;
+  readonly onCoordinatesInvalidChange?: (isInvalid: boolean) => void;
   readonly error?: string;
 }) {
+  const { language, t } = useInterfaceLanguage();
   const isPeripheralSettlement =
     value.planningAreaSettlementId !== null &&
     value.planningAreaSettlementId !== "lpa-moodabidri-municipal" &&
@@ -202,25 +206,27 @@ export function LocationSelector({
           <label
             htmlFor="location-area-scope"
             className="block text-sm font-medium text-charcoal"
+            lang={language}
           >
-            Area / Jurisdiction scope
+            <span lang={language}>{t("location.scope")}</span>
           </label>
           <select
             id="location-area-scope"
-            value={
-              value.planningAreaSettlementId ?? ""
-            }
+            lang={language}
+            value={value.planningAreaSettlementId ?? ""}
             onChange={(event) => handleScopeChange(event.target.value)}
-            className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
+            className="mt-1.5 h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
           >
-            <option value="">Select an area if known</option>
+            <option value="" lang={language}>{t("location.scopePlaceholder")}</option>
             {MOODABIDRI_PLANNING_AREA_SETTLEMENTS.map((settlement) => (
-              <option key={settlement.id} value={settlement.id}>
+              <option key={settlement.id} value={settlement.id} lang="en">
                 {settlement.name}
               </option>
             ))}
-            <option value="unsure-outside">
-              Unsure / Outside Moodabidri TMC area
+            <option value="unsure-outside" lang={language}>
+              {language === "kn"
+                ? "ಖಚಿತವಿಲ್ಲ / ಮೂಡುಬಿದಿರೆ TMC ಪ್ರದೇಶದ ಹೊರಗೆ"
+                : "Unsure / Outside Moodabidri TMC area"}
             </option>
           </select>
         </div>
@@ -229,22 +235,30 @@ export function LocationSelector({
           <label
             htmlFor="location-ward"
             className="block text-sm font-medium text-charcoal"
+            lang={language}
           >
-            Ward identifier (historical Census reference)
+            <span lang={language}>{t("location.ward")}</span>
           </label>
           <select
             id="location-ward"
+            lang={language}
             disabled={
               isPeripheralSettlement || isUncertainOutsideArea || isOutsidePin
             }
             value={value.wardNumber !== null ? String(value.wardNumber) : ""}
             onChange={(event) => handleWardChange(event.target.value)}
-            className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70"
+            className="mt-1.5 h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70"
           >
-            <option value="">Not sure / Leave ward unassigned</option>
+            <option value="" lang={language}>
+              {language === "kn"
+                ? "ಖಚಿತವಿಲ್ಲ / ವಾರ್ಡ್ ನಿಯೋಜಿಸದೆ ಬಿಡಿ"
+                : "Not sure / Leave ward unassigned"}
+            </option>
             {MOODABIDRI_WARDS.map((ward) => (
-              <option key={ward.wardNumber} value={ward.wardNumber}>
-                {ward.identifier} (boundary awaiting verification)
+              <option key={ward.wardNumber} value={ward.wardNumber} lang={language}>
+                {language === "kn"
+                  ? `${ward.identifier} (ಗಡಿ ಪರಿಶೀಲನೆ ಬಾಕಿ)`
+                  : `${ward.identifier} (boundary awaiting verification)`}
               </option>
             ))}
           </select>
@@ -256,31 +270,39 @@ export function LocationSelector({
           <label
             htmlFor="location-locality"
             className="block text-sm font-medium text-charcoal"
+            lang={language}
           >
-            Historical locality reference (optional)
+            <span lang={language}>{t("location.locality")}</span>
           </label>
           <select
             id="location-locality"
+            lang={language}
             disabled={
               isPeripheralSettlement || isUncertainOutsideArea || isOutsidePin
             }
             value={value.localityReferenceId ?? ""}
             onChange={(event) => handleLocalityChange(event.target.value)}
-            className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70"
+            className="mt-1.5 h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70"
           >
-            <option value="">
+            <option value="" lang={language}>
               {value.wardNumber !== null && wardLocalities.length === 0
-                ? `No historical locality reference supplied for Ward ${value.wardNumber}`
-                : "Select a historical locality reference (if applicable)"}
+                ? language === "kn"
+                  ? `${value.wardNumber}ನೇ ವಾರ್ಡ್‌ಗೆ ಹಿಂದಿನ ಸ್ಥಳದ ಉಲ್ಲೇಖ ಲಭ್ಯವಿಲ್ಲ`
+                  : `No historical locality reference supplied for Ward ${value.wardNumber}`
+                : language === "kn"
+                  ? "ಅನ್ವಯಿಸಿದರೆ ಹಿಂದಿನ ಸ್ಥಳದ ಉಲ್ಲೇಖ ಆಯ್ಕೆಮಾಡಿ"
+                  : "Select a historical locality reference (if applicable)"}
             </option>
             {wardLocalities.map((locality) => (
-              <option key={locality.id} value={locality.id}>
+              <option key={locality.id} value={locality.id} lang="en">
                 {locality.localityName} ({locality.wardIdentifier})
               </option>
             ))}
           </select>
-          <p className="mt-1 text-[11px] text-slate-muted">
-            Historical municipal works references only; not official ward names.
+          <p className="mt-1 text-[11px] text-slate-muted" lang={language}>
+            {language === "kn"
+              ? "ಇವು ಹಿಂದಿನ ಪುರಸಭೆ ಕಾಮಗಾರಿಗಳ ಉಲ್ಲೇಖಗಳು ಮಾತ್ರ; ಅಧಿಕೃತ ವಾರ್ಡ್ ಹೆಸರುಗಳಲ್ಲ."
+              : "Historical municipal works references only; not official ward names."}
           </p>
         </div>
 
@@ -288,12 +310,14 @@ export function LocationSelector({
           <label
             htmlFor="location-landmark"
             className="block text-sm font-medium text-charcoal"
+            lang={language}
           >
-            Street, cross, or nearby landmark
+            <span lang={language}>{t("location.landmark")}</span>
           </label>
           <input
             id="location-landmark"
             type="text"
+            lang={language}
             value={value.landmarkOrAddress}
             onChange={(event) =>
               onChange(
@@ -307,8 +331,8 @@ export function LocationSelector({
                 })
               )
             }
-            placeholder="e.g., Near bus stand road junction, opposite school gate"
-            className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal placeholder:text-slate-muted/70"
+            placeholder={t("location.landmarkPlaceholder")}
+            className="mt-1.5 h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal placeholder:text-slate-muted"
           />
         </div>
       </div>
@@ -320,11 +344,11 @@ export function LocationSelector({
         >
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div>
-            <p className="font-semibold">{JURISDICTION_VERIFICATION_WARNING}</p>
-            <p className="mt-0.5 text-charcoal">
-              This location is pending verification or may be outside the
-              verified Moodabidri TMC boundary. It will not be assigned to a
-              Moodabidri TMC ward until confirmed.
+            <p className="font-semibold" lang="en">{JURISDICTION_VERIFICATION_WARNING}</p>
+            <p className="mt-0.5 text-charcoal" lang={language}>
+              {language === "kn"
+                ? "ಈ ಸ್ಥಳದ ವ್ಯಾಪ್ತಿ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ ಅಥವಾ ಪರಿಶೀಲಿತ ಮೂಡುಬಿದಿರೆ TMC ಗಡಿಯ ಹೊರಗಿರಬಹುದು. ದೃಢೀಕರಣದವರೆಗೆ ಇದನ್ನು TMC ವಾರ್ಡ್‌ಗೆ ನಿಯೋಜಿಸುವುದಿಲ್ಲ."
+                : "This location is pending verification or may be outside the verified Moodabidri TMC boundary. It will not be assigned to a Moodabidri TMC ward until confirmed."}
             </p>
           </div>
         </div>
@@ -335,8 +359,7 @@ export function LocationSelector({
           <div className="flex items-center gap-1.5 text-xs text-slate-muted">
             <MapPin className="h-3.5 w-3.5 text-emerald-deep" aria-hidden="true" />
             <span>
-              Click the OpenStreetMap view to drop a pin (no ward polygons drawn
-              because boundaries await verification).
+              <span lang={language}>{t("location.mapHelp")}</span>
             </span>
           </div>
           {value.coordinates ? (
@@ -346,7 +369,7 @@ export function LocationSelector({
               onClick={() => handleCoordinatesChange(null)}
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Clear map pin</span>
+              <span lang={language}>{t("location.clearPin")}</span>
             </Button>
           ) : null}
         </div>
@@ -356,10 +379,16 @@ export function LocationSelector({
           onSelectCoordinates={(coords) => handleCoordinatesChange(coords)}
         />
 
+        <CoordinateInputFields
+          coordinates={value.coordinates}
+          onChange={handleCoordinatesChange}
+          onValidityChange={onCoordinatesInvalidChange}
+          idPrefix="location"
+        />
         {value.coordinates ? (
-          <p className="text-xs text-charcoal">
-            Selected pin:{" "}
-            <span className="font-mono font-medium">
+          <p role="status" aria-live="polite" className="text-xs text-charcoal" lang={language}>
+            {t("location.selectedPin")}{" "}
+            <span className="font-mono font-medium" lang="en">
               {value.coordinates.lat}, {value.coordinates.lng}
             </span>
           </p>

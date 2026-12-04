@@ -5,11 +5,12 @@ import { RotateCcw, ShieldAlert } from "lucide-react";
 import type { DemoRole } from "@/services/contracts";
 import { useDemoStore } from "@/services/demoStore";
 import { Button } from "@/components/ui/Button";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
-const ROLE_OPTIONS: ReadonlyArray<{ value: DemoRole; label: string }> = [
-  { value: "public", label: "Public view" },
-  { value: "citizen", label: "Citizen demo" },
-  { value: "officer", label: "Officer demo" },
+const ROLE_OPTIONS: ReadonlyArray<{ value: DemoRole }> = [
+  { value: "public" },
+  { value: "citizen" },
+  { value: "officer" },
 ];
 
 export function DemoNoticeBanner() {
@@ -20,6 +21,7 @@ export function DemoNoticeBanner() {
     storageWarning,
     isLoading,
   } = useDemoStore();
+  const { language, t } = useInterfaceLanguage();
 
   return (
     <div className="border-b border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] text-charcoal">
@@ -31,17 +33,15 @@ export function DemoNoticeBanner() {
           />
           <p className="leading-snug">
             <span className="font-semibold text-[var(--civic-warning-text)]">
-              Demonstration Mode:
+              <span lang={language}>{t("demo.mode")}</span>
             </span>{" "}
-            Synthetic demonstration records only. Role switching previews UI
-            layouts and is not authentication; no passwords are collected or
-            stored.
+            <span lang={language}>{t("demo.notice")}</span>
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label htmlFor="demo-role-select" className="sr-only">
-            Preview role
+          <label htmlFor="demo-role-select" className="sr-only" lang={language}>
+            {t("demo.role")}
           </label>
           <select
             id="demo-role-select"
@@ -49,11 +49,17 @@ export function DemoNoticeBanner() {
             onChange={(event) =>
               switchDemoRole(event.target.value as DemoRole)
             }
-            className="h-8 rounded-md border border-border bg-surface px-2.5 text-xs font-medium text-charcoal"
+            className="h-11 rounded-md border border-border bg-surface px-2.5 text-xs font-medium text-charcoal sm:h-8"
           >
             {ROLE_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+              <option key={option.value} value={option.value} lang={language}>
+                {t(
+                  option.value === "public"
+                    ? "demo.public"
+                    : option.value === "citizen"
+                      ? "demo.citizen"
+                      : "demo.officer"
+                )}
               </option>
             ))}
           </select>
@@ -62,27 +68,38 @@ export function DemoNoticeBanner() {
             variant="outline"
             size="sm"
             onClick={refreshData}
-            title="Reload persisted complaint data from the backend"
+            title={t("demo.refreshTitle")}
+            disabled={isLoading}
+            aria-busy={isLoading}
+            aria-label={isLoading ? t("demo.loading") : t("demo.refresh")}
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Refresh backend data</span>
+            <span lang={language}>{t("demo.refresh")}</span>
           </Button>
         </div>
       </div>
       {storageWarning ? (
         <p
-          role="status"
+          role="alert"
           className="mx-auto max-w-7xl px-4 pb-2 text-xs font-medium text-[var(--civic-danger-text)] sm:px-6 lg:px-8"
         >
-          {storageWarning}
+          {language === "kn" ? (
+            <>
+              <span lang="kn">{t("demo.loadError")}</span>{" "}
+              <span lang="en">{storageWarning}</span>
+            </>
+          ) : (
+            <span lang="en">{storageWarning}</span>
+          )}
         </p>
       ) : null}
       {isLoading ? (
         <p
           role="status"
+      aria-live="polite"
           className="mx-auto max-w-7xl px-4 pb-2 text-xs font-medium text-slate-muted sm:px-6 lg:px-8"
         >
-          Loading complaint records from the CivicProof backend…
+      <span lang={language}>{t("demo.loading")}</span>
         </p>
       ) : null}
     </div>

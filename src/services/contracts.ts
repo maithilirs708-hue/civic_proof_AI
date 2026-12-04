@@ -47,6 +47,7 @@ export interface CitizenVerificationInput {
   readonly resolutionId: string;
   readonly action: "confirm" | "reopen";
   readonly feedback?: string;
+  readonly supportingPhotoUrl?: string;
 }
 
 export interface ComplaintServiceContract {
@@ -59,7 +60,8 @@ export interface ComplaintServiceContract {
     analysisId: string,
     reviewStatus: HumanReviewStatus,
     note?: string,
-    officerCategoryOverrideId?: string | null
+    officerCategoryOverrideId?: string | null,
+    officerSeverityOverride?: import("@/types").AISeveritySuggestion | null
   ): Promise<AIAnalysisResult | null>;
   getResolutionForComplaint(
     complaintId: string
@@ -67,8 +69,4 @@ export interface ComplaintServiceContract {
   submitResolution(input: SubmitResolutionInput): Promise<ResolutionEvidence>;
   verifyResolution(input: CitizenVerificationInput): Promise<ResolutionEvidence>;
   listNotifications(): Promise<readonly DemoNotification[]>;
-}
-
-export interface ComplaintAnalysisService {
-  analyzeComplaint(complaint: Complaint): Promise<AIAnalysisResult>;
 }

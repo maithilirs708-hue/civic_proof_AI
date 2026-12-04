@@ -9,10 +9,12 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 export default function SignInPage() {
   const router = useRouter();
   const { switchDemoRole } = useDemoStore();
+  const { language, t } = useInterfaceLanguage();
 
   const handleRolePreview = (role: "citizen" | "officer") => {
     switchDemoRole(role);
@@ -23,22 +25,22 @@ export default function SignInPage() {
     <AppShell>
       <div className="mx-auto max-w-2xl space-y-6">
         <div>
-          <Badge tone="warning">Frontend Demonstration Preview</Badge>
+          <Badge tone="warning">
+            <span lang={language}>{t("signIn.badge")}</span>
+          </Badge>
           <h1 className="mt-2 font-heading text-2xl font-bold text-charcoal sm:text-3xl">
-            Workspace Access (Demo Mode)
+            <span lang={language}>{t("signIn.title")}</span>
           </h1>
           <p className="mt-1 text-sm text-slate-muted">
-            Backend authentication is not yet integrated. Select a workspace
-            preview below without entering or storing any passwords.
+            <span lang={language}>{t("signIn.intro")}</span>
           </p>
         </div>
 
         <div className="flex items-start gap-2.5 rounded-xl border border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] p-4 text-xs text-[var(--civic-warning-text)]">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p className="leading-relaxed">
-            <strong>Notice:</strong> Role switching only previews Citizen or
-            Municipal Officer views locally. No user accounts, credentials, or
-            passwords are collected or stored.
+            <strong>Notice:</strong>{" "}
+            <span lang={language}>{t("signIn.notice")}</span>
           </p>
         </div>
 
@@ -46,8 +48,9 @@ export default function SignInPage() {
           <Card className="flex flex-col justify-between">
             <div>
               <CardHeader
-                title="Citizen Workspace"
-                description="Submit complaints, track progress, and review resolution evidence."
+                title={t("signIn.citizen")}
+                description={t("signIn.citizenDescription")}
+                lang={language}
               />
             </div>
             <Button
@@ -56,15 +59,16 @@ export default function SignInPage() {
               className="w-full"
             >
               <Users className="h-4 w-4" aria-hidden="true" />
-              <span>Preview as Demo Citizen</span>
+              <span lang={language}>{t("signIn.previewCitizen")}</span>
             </Button>
           </Card>
 
           <Card className="flex flex-col justify-between">
             <div>
               <CardHeader
-                title="Municipal Officer Workspace"
-                description="Review priority queues, inspect evidence, and post updates."
+                title={t("signIn.officer")}
+                description={t("signIn.officerDescription")}
+                lang={language}
               />
             </div>
             <Button
@@ -73,18 +77,18 @@ export default function SignInPage() {
               className="w-full"
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>Preview as Demo Officer</span>
+              <span lang={language}>{t("signIn.previewOfficer")}</span>
             </Button>
           </Card>
         </div>
 
         <p className="text-center text-xs text-slate-muted">
-          Looking for registration preview?{" "}
+          <span lang={language}>{t("signIn.registration")}</span>{" "}
           <Link
             href="/auth/register"
             className="font-medium text-forest underline-offset-4 hover:underline"
           >
-            View citizen registration interface
+            <span lang={language}>{t("signIn.registrationLink")}</span>
           </Link>
         </p>
       </div>

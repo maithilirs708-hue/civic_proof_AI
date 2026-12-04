@@ -29,9 +29,14 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/States";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@/components/ui/States";
 import { StatusBadge } from "@/components/complaints/StatusBadge";
 import { LocationPickerMap, type MapCoordinates } from "@/components/maps/LocationPickerMap";
+import { CoordinateInputFields } from "@/components/maps/CoordinateInputFields";
 import { getLocalityById } from "@/data/moodabidri";
 
 const STATUSES: readonly ComplaintStatus[] = [
@@ -87,6 +92,7 @@ function OfficerAnalysisReview({
         analysis.analysisStatus,
         analysis.humanReviewStatus,
         analysis.officerCategoryOverrideId ?? "",
+        analysis.officerSeverityOverride ?? "",
         analysis.officerReviewedAt ?? "",
         analysis.officerReviewNote ?? "",
       ].join(":")
@@ -98,6 +104,10 @@ function OfficerAnalysisReview({
       analysis?.officerCategoryOverrideId ??
       analysis?.suggestedCategoryId ??
       complaint.categoryId,
+    severity:
+      analysis?.officerSeverityOverride ??
+      analysis?.suggestedSeverity ??
+      "Medium",
     note: analysis?.officerReviewNote ?? "",
   };
   const [savedDraft, setSavedDraft] = useState(initialDraft);
@@ -130,17 +140,25 @@ function OfficerAnalysisReview({
           : draft.decision === "Modified by Officer"
             ? draft.categoryId
             : null;
+      const selectedSeverity =
+        draft.decision === "Accepted by Officer"
+          ? analysis.suggestedSeverity
+          : draft.decision === "Modified by Officer"
+            ? draft.severity
+            : null;
       const updated = await updateAnalysisReview(
         analysis.id,
         draft.decision,
         draft.note || undefined,
-        selectedCategory
+        selectedCategory,
+        selectedSeverity
       );
       const version = updated
         ? [
             updated.analysisStatus,
             updated.humanReviewStatus,
             updated.officerCategoryOverrideId ?? "",
+            updated.officerSeverityOverride ?? "",
             updated.officerReviewedAt ?? "",
             updated.officerReviewNote ?? "",
           ].join(":")
@@ -217,6 +235,94 @@ function OfficerAnalysisReview({
         <p className="text-xs leading-relaxed text-slate-muted">
           {analysis.categoryExplanation} {analysis.priorityExplanation}
         </p>
+        <div className="grid gap-2 rounded-lg border border-border-subtle bg-ivory p-3 text-xs text-slate-muted sm:grid-cols-2">
+          <p>
+            Category heuristic score:{" "}
+            {analysis.categoryConfidenceScore === null
+              ? "Unavailable"
+              : `${Math.round(analysis.categoryConfidenceScore * 100)}%`}
+          </p>
+          <p>
+            Severity heuristic score:{" "}
+            {analysis.severityConfidenceScore === null
+              ? "Unavailable"
+              : `${Math.round(analysis.severityConfidenceScore * 100)}%`}
+          </p>
+          {analysis.alternativeCategoryId ? (
+            <p className="sm:col-span-2">
+              Alternative category to verify:{" "}
+              {getCategoryById(analysis.alternativeCategoryId)?.name ??
+                "Not available"}
+            </p>
+          ) : null}
+          <p className="sm:col-span-2">
+            These scores are uncalibrated rule indicators, not probabilities or
+            verified facts.
+          </p>
+        </div>
+        {analysis.relatedComplaints.length > 0 ? (
+          <div className="rounded-lg border border-border-subtle p-3 text-xs">
+            <p className="font-medium text-charcoal">
+              Possible related reports — verify manually; no complaints are merged.
+            </p>
+            <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-muted">
+              {analysis.relatedComplaints.map((match) => (
+                <li key={match.referenceNumber}>
+                  {match.referenceNumber} (
+                  {Math.round(match.similarityScore * 100)}% heuristic similarity):{" "}
+                  {match.reason}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {analysis.severityDimensions.length > 0 ? (
+          <div className="text-xs text-slate-muted">
+            <p className="font-medium text-charcoal">Urgency dimensions checked</p>
+            <ul className="mt-1 list-disc space-y-1 pl-4">
+              {analysis.severityDimensions.map((dimension) => (
+                <li key={dimension.id}>
+                  {dimension.label}: {dimension.status}
+                  {dimension.evidence.length
+                    ? ` (${dimension.evidence.map((item) => item.matchedText).join(", ")})`
+                    : ""}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {analysis.clarificationQuestions.length > 0 ? (
+          <div className="text-xs text-slate-muted">
+            <p className="font-medium text-charcoal">
+              Clarification questions
+            </p>
+            <ul className="mt-1 list-disc space-y-1 pl-4">
+              {analysis.clarificationQuestions.map((question) => (
+                <li key={question}>{question}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {analysis.explainability?.uncertain.length ? (
+          <div className="text-xs text-slate-muted">
+            <p className="font-medium text-charcoal">Known uncertainties</p>
+            <ul className="mt-1 list-disc space-y-1 pl-4">
+              {analysis.explainability.uncertain.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {analysis.explainability?.officerVerification.length ? (
+          <div className="text-xs text-slate-muted">
+            <p className="font-medium text-charcoal">Officer verification</p>
+            <ul className="mt-1 list-disc space-y-1 pl-4">
+              {analysis.explainability.officerVerification.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         <div>
           <label
@@ -245,6 +351,7 @@ function OfficerAnalysisReview({
         </div>
 
         {draft.decision === "Modified by Officer" ? (
+          <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label
               htmlFor="officer-review-category"
@@ -266,6 +373,36 @@ function OfficerAnalysisReview({
                 </option>
               ))}
             </select>
+          </div>
+          <div>
+            <label
+              htmlFor="officer-review-severity"
+              className="block text-xs font-medium text-charcoal"
+            >
+              Officer-assessed severity
+            </label>
+            <select
+              id="officer-review-severity"
+              value={draft.severity}
+              onChange={(event) =>
+                setSavedDraft({
+                  ...draft,
+                  severity: event.target.value as
+                    | "Low"
+                    | "Medium"
+                    | "High"
+                    | "Critical",
+                })
+              }
+              className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
+            >
+              {["Low", "Medium", "High", "Critical"].map((severity) => (
+                <option key={severity} value={severity}>
+                  {severity}
+                </option>
+              ))}
+            </select>
+          </div>
           </div>
         ) : null}
 
@@ -293,6 +430,12 @@ function OfficerAnalysisReview({
           <p className="rounded-lg border border-emerald-deep/20 bg-emerald-soft px-3 py-2 text-xs text-forest">
             Human-reviewed category:{" "}
             {getCategoryById(analysis.officerCategoryOverrideId)?.name}
+          </p>
+        ) : null}
+        {analysis.officerSeverityOverride ? (
+          <p className="rounded-lg border border-emerald-deep/20 bg-emerald-soft px-3 py-2 text-xs text-forest">
+            Officer-assessed severity: {analysis.officerSeverityOverride}. The
+            original advisory suggestion remains unchanged.
           </p>
         ) : null}
         {notice?.version === analysisVersion ? (
@@ -323,14 +466,28 @@ function OfficerResolutionForm({
   const [coordinates, setCoordinates] = useState<MapCoordinates | null>(
     complaint.location.coordinates
   );
+  const [coordinatesInvalid, setCoordinatesInvalid] = useState(false);
   const [summary, setSummary] = useState("");
   const [message, setMessage] = useState("");
+  const [messageIsError, setMessageIsError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async () => {
     setMessage("");
+    if (coordinatesInvalid) {
+      setMessageIsError(true);
+      setMessage("Enter a valid latitude and longitude, or clear both fields.");
+      document.getElementById("resolution-latitude")?.focus();
+      return;
+    }
     if (photos.length !== 1) {
+      setMessageIsError(true);
       setMessage("Upload one resolution photo before submitting.");
+      return;
+    }
+    if (summary.trim().length < 10) {
+      setMessageIsError(true);
+      setMessage("Describe the completed work in at least 10 characters.");
       return;
     }
     setIsSubmitting(true);
@@ -354,9 +511,11 @@ function OfficerResolutionForm({
           ? "Resolution submitted. It is awaiting citizen verification."
           : "Resolution submitted with a human-review warning; the citizen can inspect the evidence."
       );
+      setMessageIsError(false);
       setPhotos([]);
       setSummary("");
     } catch (error) {
+      setMessageIsError(true);
       setMessage(
         error instanceof Error
           ? error.message
@@ -373,7 +532,7 @@ function OfficerResolutionForm({
         title="Submit resolution evidence"
         description="A photo, work summary, and location details are saved in MongoDB as resolution evidence."
       />
-      <div className="space-y-4">
+      <div className="space-y-4" aria-busy={isSubmitting}>
         <ImageUpload
           photos={photos}
           onChange={setPhotos}
@@ -386,7 +545,7 @@ function OfficerResolutionForm({
             htmlFor="resolution-summary"
             className="block text-sm font-medium text-charcoal"
           >
-            Work completed
+            Work completed <span aria-hidden="true" className="text-[var(--civic-danger-text)]">*</span>
           </label>
           <textarea
             id="resolution-summary"
@@ -394,9 +553,17 @@ function OfficerResolutionForm({
             onChange={(event) => setSummary(event.target.value)}
             rows={4}
             maxLength={500}
+            minLength={10}
+            required
+            aria-required="true"
+            aria-invalid={Boolean(messageIsError && summary.trim().length < 10)}
+            aria-describedby="resolution-summary-help"
             placeholder="Describe the work completed and what the citizen should review."
             className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-charcoal"
           />
+          <p id="resolution-summary-help" className="mt-1 text-xs text-slate-muted">
+            Describe the work completed and what the citizen should review.
+          </p>
         </div>
         <div>
           <label
@@ -410,7 +577,7 @@ function OfficerResolutionForm({
             value={locationLabel}
             onChange={(event) => setLocationLabel(event.target.value)}
             maxLength={200}
-            className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
+            className="mt-1.5 h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
           />
         </div>
         <div className="space-y-2">
@@ -425,6 +592,12 @@ function OfficerResolutionForm({
             coordinates={coordinates}
             onSelectCoordinates={setCoordinates}
           />
+          <CoordinateInputFields
+            coordinates={coordinates}
+            onChange={setCoordinates}
+            onValidityChange={setCoordinatesInvalid}
+            idPrefix="resolution"
+          />
           {coordinates ? (
             <Button
               variant="ghost"
@@ -436,7 +609,11 @@ function OfficerResolutionForm({
           ) : null}
         </div>
         {message ? (
-          <p role="status" className="text-sm text-charcoal">
+          <p
+            role={messageIsError ? "alert" : "status"}
+            aria-live={messageIsError ? "assertive" : "polite"}
+            className="text-sm text-charcoal"
+          >
             {message}
           </p>
         ) : null}
@@ -772,7 +949,7 @@ function OfficerComplaintPanel({
 }
 
 export default function OfficerWorkbenchPage() {
-  const { complaints, aiAnalyses } = useDemoStore();
+  const { complaints, aiAnalyses, isLoading, storageWarning } = useDemoStore();
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | ComplaintStatus>(
@@ -1014,7 +1191,14 @@ export default function OfficerWorkbenchPage() {
               </div>
             </Card>
 
-            {queue.length === 0 ? (
+            {isLoading && complaints.length === 0 ? (
+              <LoadingState label="Loading the complaint queue…" />
+            ) : storageWarning && complaints.length === 0 ? (
+              <ErrorState
+                title="The complaint queue could not be loaded"
+                description={storageWarning}
+              />
+            ) : queue.length === 0 ? (
               <EmptyState
                 title={complaints.length === 0 ? "No demo complaints" : "No matching reports"}
                 description={

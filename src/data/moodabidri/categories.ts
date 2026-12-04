@@ -89,6 +89,17 @@ export const CIVIC_SERVICE_CATEGORIES: readonly CivicServiceCategory[] = [
     demoSlaTargetHours: 72,
     slaPolicyStatus: "Configurable demonstration target",
   },
+  {
+    id: "cat-other-civic-issues",
+    slug: "other-civic-issues",
+    name: "Other civic issues",
+    description:
+      "Civic concerns that do not clearly fit another supported service category and need officer routing.",
+    functionalServiceGroup: "Civic Issues Review & Routing Group",
+    isOfficialDepartmentName: false,
+    demoSlaTargetHours: 72,
+    slaPolicyStatus: "Configurable demonstration target",
+  },
 ];
 
 export const FUNCTIONAL_SERVICE_GROUPS: readonly string[] = Array.from(

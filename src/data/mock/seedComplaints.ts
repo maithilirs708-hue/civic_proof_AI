@@ -19,6 +19,10 @@ export const SYNTHETIC_DEMO_RESOLUTIONS: readonly ResolutionEvidence[] = [
     resolutionLocationLabel: null,
     resolutionCoordinates: null,
     submittedAt: "2026-12-03T16:40:00+05:30",
+    currentVersion: 1,
+    originalPhotos: [],
+    previousVersions: [],
+    auditHistory: [],
     officerSummary:
       "Synthetic demo note: Replaced faulty fixture and verified evening illumination.",
     verificationStatus: "Discrepancy Flagged for Human Review",

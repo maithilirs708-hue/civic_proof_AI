@@ -2,7 +2,7 @@ const { randomUUID, randomBytes } = require("node:crypto");
 const Complaint = require("../models/Complaint");
 const AIAnalysis = require("../models/AIAnalysis");
 const Notification = require("../models/Notification");
-const { analyzeComplaint: analyzeComplaintTextService } = require("./analysisService");
+const { analyzeComplaintSafely } = require("./analysisService");
 const { toComplaintResponse, toAnalysisResponse, toNotificationResponse } = require("./mappingService");
 const { CATEGORIES } = require("./analysisService");
 const { HttpError } = require("../utils/httpError");
@@ -16,6 +16,7 @@ const SLA_HOURS = {
   "cat-public-sanitation": 24,
   "cat-parks-public-spaces": 96,
   "cat-public-infrastructure": 72,
+  "cat-other-civic-issues": 72,
 };
 const STATUS_TRANSITIONS = {
   Submitted: ["Under Review"],
@@ -68,33 +69,13 @@ async function createComplaint(input) {
   });
   const complaint = toComplaintResponse(complaintDoc);
   const analysisId = `ai-${randomUUID()}`;
-  let analysis;
-  try {
-    analysis = analyzeComplaintTextService(complaint, analysisId, now);
-  } catch {
-    analysis = {
-      id: analysisId,
-      complaintId: complaint.id,
-      analysisType: "rule_based_demo",
-      isSyntheticDemo: true,
-      verificationLabel: "Synthetic demonstration data",
-      disclaimer: "Automated analysis is advisory only; a municipal officer must review this complaint.",
-      analysisStatus: "Failed",
-      suggestedCategoryId: null,
-      categoryExplanation: "The complaint was saved, but automated analysis could not be completed. Review the complaint details manually.",
-      suggestedSeverity: null,
-      priorityExplanation: "No severity suggestion is available.",
-      extractedInfo: [],
-      evidenceSummary: "Image contents are not analyzed.",
-      confidence: null,
-      uncertainOrMissingInfo: [],
-      suggestedServiceGroup: null,
-      humanReviewStatus: "Pending Officer Review",
-      officerCategoryOverrideId: null,
-      officerReviewedAt: null,
-      generatedAt: now.toISOString(),
-    };
-  }
+  const analysisCandidates = await findAnalysisCandidates(complaintDoc._id);
+  const analysis = analyzeComplaintSafely(
+    complaint,
+    analysisId,
+    now,
+    analysisCandidates
+  );
   await AIAnalysis.create({
     ...analysis,
     complaintId: complaint.id,
@@ -155,6 +136,7 @@ async function getComplaintResponse(id) {
 
 async function updateComplaint(id, input) {
   const doc = await getComplaint(id);
+  const previousStatus = doc.status;
   if (input.status && input.status !== doc.status) {
     assertStatusTransition(doc, input.status, input.assignedServiceGroup);
   }
@@ -171,8 +153,11 @@ async function updateComplaint(id, input) {
     id: randomUUID(),
     timestamp: now,
     status: doc.status,
+    ...(doc.status === previousStatus ? {} : { previousStatus }),
     actorRole: "Municipal Officer",
     actorLabel: "Municipal officer",
+    actorId: null,
+    actorIdentityStatus: "Unverified",
     summary: input.note || `Complaint updated${input.status ? ` to ${input.status}` : ""}.`,
   });
   await doc.save();
@@ -206,6 +191,9 @@ async function reviewAnalysis(analysisId, input) {
   if (Object.hasOwn(input, "officerCategoryOverrideId")) {
     analysis.officerCategoryOverrideId = input.officerCategoryOverrideId;
   }
+  if (Object.hasOwn(input, "officerSeverityOverride")) {
+    analysis.officerSeverityOverride = input.officerSeverityOverride;
+  }
   if (input.note !== undefined) analysis.officerReviewNote = input.note;
   analysis.officerReviewedAt = now;
   await analysis.save();
@@ -218,6 +206,8 @@ async function reviewAnalysis(analysisId, input) {
       status: complaint.status,
       actorRole: "Municipal Officer",
       actorLabel: "Municipal officer",
+      actorId: null,
+      actorIdentityStatus: "Unverified",
       summary: input.note || `Analysis ${input.reviewStatus.toLowerCase()}.`,
     });
     await complaint.save();
@@ -242,7 +232,13 @@ async function analyzeComplaintRecord(id) {
   const existing = await AIAnalysis.findOne({ complaintId: id }).lean();
   if (existing) return toAnalysisResponse(existing);
   const now = new Date();
-  const analysis = analyzeComplaintText(complaint, `ai-${randomUUID()}`, now);
+  const analysisCandidates = await findAnalysisCandidates(complaintDoc._id);
+  const analysis = analyzeComplaintSafely(
+    complaint,
+    `ai-${randomUUID()}`,
+    now,
+    analysisCandidates
+  );
   await AIAnalysis.create({
     ...analysis,
     complaintId: complaint.id,
@@ -257,14 +253,20 @@ async function analyzeComplaintRecord(id) {
     status: complaintDoc.status,
     actorRole: "System",
     actorLabel: "Rule-based demo analysis",
-    summary: "Advisory rule-based demo analysis completed.",
+    summary: analysis.analysisStatus === "Failed"
+      ? "Rule-based analysis failed; manual officer review is required."
+      : "Advisory rule-based demo analysis completed.",
   });
   await complaintDoc.save();
   return toAnalysisResponse(analysis);
 }
 
-function analyzeComplaintText(complaint, analysisId, now) {
-  return analyzeComplaintTextService(complaint, analysisId, now);
+async function findAnalysisCandidates(complaintId) {
+  const docs = await Complaint.find({ _id: { $ne: complaintId } })
+    .sort({ submittedAt: -1 })
+    .limit(100)
+    .lean();
+  return docs.map(toComplaintResponse);
 }
 
 async function getTimeline(id) {
@@ -274,8 +276,11 @@ async function getTimeline(id) {
       id: event.id,
       timestamp: event.timestamp instanceof Date ? event.timestamp.toISOString() : event.timestamp,
       status: event.status,
+      ...(event.previousStatus === undefined ? {} : { previousStatus: event.previousStatus }),
       actorRole: event.actorRole,
       actorLabel: event.actorLabel,
+      actorId: event.actorId ?? null,
+      actorIdentityStatus: event.actorIdentityStatus || "Unverified",
       summary: event.summary,
     }))
     .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
@@ -284,6 +289,7 @@ async function getTimeline(id) {
 async function updateStatus(id, input) {
   const doc = await getComplaint(id);
   const status = input.status;
+  const previousStatus = doc.status;
   assertStatusTransition(doc, status);
   const now = new Date();
   doc.status = status;
@@ -292,8 +298,11 @@ async function updateStatus(id, input) {
     id: randomUUID(),
     timestamp: now,
     status,
+    ...(status === previousStatus ? {} : { previousStatus }),
     actorRole: "Municipal Officer",
     actorLabel: "Municipal officer",
+    actorId: null,
+    actorIdentityStatus: "Unverified",
     summary: input.note?.trim() || `Complaint moved to ${status}.`,
   });
   await doc.save();
@@ -347,6 +356,8 @@ async function addRemarks(id, input) {
     status: doc.status,
     actorRole: "Municipal Officer",
     actorLabel: "Municipal officer",
+    actorId: null,
+    actorIdentityStatus: "Unverified",
     summary: input.remark.trim(),
   });
   await doc.save();

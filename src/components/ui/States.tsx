@@ -12,7 +12,10 @@ export function LoadingState({
       aria-live="polite"
       className="flex flex-col items-center justify-center rounded-xl border border-border bg-surface p-10 text-center"
     >
-      <Loader2 className="h-6 w-6 animate-spin text-emerald-deep" />
+      <Loader2
+        className="h-6 w-6 animate-spin text-emerald-deep"
+        aria-hidden="true"
+      />
       <p className="mt-3 text-sm font-medium text-charcoal">{label}</p>
     </div>
   );
@@ -29,7 +32,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-surface p-10 text-center">
-      <Inbox className="h-7 w-7 text-slate-muted" />
+      <Inbox className="h-7 w-7 text-slate-muted" aria-hidden="true" />
       <h3 className="mt-3 font-heading text-base font-semibold text-charcoal">
         {title}
       </h3>
@@ -53,7 +56,10 @@ export function ErrorState({
       role="alert"
       className="flex flex-col items-center justify-center rounded-xl border border-[var(--civic-danger-border)] bg-[var(--civic-danger-bg)] p-8 text-center"
     >
-      <AlertTriangle className="h-6 w-6 text-[var(--civic-danger-text)]" />
+      <AlertTriangle
+        className="h-6 w-6 text-[var(--civic-danger-text)]"
+        aria-hidden="true"
+      />
       <h3 className="mt-3 font-heading text-base font-semibold text-[var(--civic-danger-text)]">
         {title}
       </h3>

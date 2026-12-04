@@ -5,6 +5,9 @@ const path = require("node:path");
 const { env } = require("./config/env");
 const apiRoutes = require("./routes/apiRoutes");
 const { errorHandler } = require("./middleware/errorHandler");
+const {
+  disableUnauthenticatedDemoRouteInProduction,
+} = require("./middleware/demoSecurity");
 const { HttpError } = require("./utils/httpError");
 
 const app = express();
@@ -27,7 +30,11 @@ app.use(cors({
   },
 }));
 app.use(express.json({ limit: "10mb" }));
-app.use("/uploads", express.static(path.resolve(env.uploadDir), { fallthrough: false, index: false }));
+app.use(
+  "/uploads",
+  disableUnauthenticatedDemoRouteInProduction,
+  express.static(path.resolve(env.uploadDir), { fallthrough: false, index: false })
+);
 app.use("/api", apiRoutes);
 app.use((req, _res, next) => {
   const error = new Error(`Route ${req.method} ${req.path} was not found.`);

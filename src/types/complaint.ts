@@ -15,8 +15,11 @@ export interface TimelineEvent {
   readonly id: string;
   readonly timestamp: string;
   readonly status: ComplaintStatus;
+  readonly previousStatus?: ComplaintStatus;
   readonly actorRole: "Citizen" | "Municipal Officer" | "System";
   readonly actorLabel: string;
+  readonly actorId?: string | null;
+  readonly actorIdentityStatus?: "Verified" | "Unverified";
   readonly summary: string;
 }
 

@@ -1,4 +1,5 @@
 import type { ComplaintLocation, ComplaintSeverity } from "@/types";
+import type { InterfaceLanguage } from "@/services/interfaceLanguage";
 
 export interface ComplaintFormValues {
   readonly title: string;
@@ -63,7 +64,8 @@ export function validateImageDataUrl(dataUrl: string): string | null {
 
 export function validateComplaintForm(
   values: ComplaintFormValues,
-  location: ComplaintLocation
+  location: ComplaintLocation,
+  language: InterfaceLanguage = "en"
 ): ComplaintFormErrors {
   const errors: {
     title?: string;
@@ -74,21 +76,33 @@ export function validateComplaintForm(
 
   const trimmedTitle = values.title.trim();
   if (!trimmedTitle) {
-    errors.title = "Enter a short complaint title.";
+    errors.title =
+      language === "kn" ? "ದೂರಿನ ಚಿಕ್ಕ ಶೀರ್ಷಿಕೆಯನ್ನು ನಮೂದಿಸಿ." : "Enter a short complaint title.";
   } else if (trimmedTitle.length < 8) {
-    errors.title = "Title must be at least 8 characters.";
+    errors.title =
+      language === "kn"
+        ? "ಶೀರ್ಷಿಕೆ ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳಿರಬೇಕು."
+        : "Title must be at least 8 characters.";
   }
 
   const trimmedDescription = values.description.trim();
   if (!trimmedDescription) {
-    errors.description = "Describe the problem and its impact.";
+    errors.description =
+      language === "kn"
+        ? "ಸಮಸ್ಯೆ ಮತ್ತು ಅದರ ಪರಿಣಾಮವನ್ನು ವಿವರಿಸಿ."
+        : "Describe the problem and its impact.";
   } else if (trimmedDescription.length < 20) {
     errors.description =
-      "Provide at least 20 characters so municipal staff can review the issue.";
+      language === "kn"
+        ? "ಸಿಬ್ಬಂದಿ ಪರಿಶೀಲಿಸಲು ಕನಿಷ್ಠ 20 ಅಕ್ಷರಗಳನ್ನು ನಮೂದಿಸಿ."
+        : "Provide at least 20 characters so municipal staff can review the issue.";
   }
 
   if (!values.categoryId) {
-    errors.categoryId = "Select a civic service category.";
+    errors.categoryId =
+      language === "kn"
+        ? "ನಾಗರಿಕ ಸೇವೆಯ ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ."
+        : "Select a civic service category.";
   }
 
   const hasLocationDetail =
@@ -99,7 +113,9 @@ export function validateComplaintForm(
 
   if (!hasLocationDetail) {
     errors.location =
-      "Select a ward, historical locality, map pin, or enter a nearby landmark.";
+      language === "kn"
+        ? "ವಾರ್ಡ್, ಹಿಂದಿನ ಸ್ಥಳದ ಉಲ್ಲೇಖ, ನಕ್ಷೆ ಪಿನ್ ಅಥವಾ ಹತ್ತಿರದ ಗುರುತನ್ನು ನೀಡಿ."
+        : "Select a ward, historical locality, map pin, or enter a nearby landmark.";
   }
 
   return errors;

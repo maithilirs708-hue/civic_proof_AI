@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -30,6 +30,7 @@ import {
   LocationSelector,
   buildComplaintLocation,
 } from "@/components/complaints/LocationSelector";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 const INITIAL_LOCATION: ComplaintLocation = buildComplaintLocation({
   planningAreaSettlementId: null,
@@ -49,6 +50,8 @@ const SEVERITY_OPTIONS: readonly ComplaintSeverity[] = [
 
 export default function CitizenReportPage() {
   const { createComplaint } = useDemoStore();
+  const { language, t } = useInterfaceLanguage();
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -58,6 +61,7 @@ export default function CitizenReportPage() {
   const [location, setLocation] = useState<ComplaintLocation>(INITIAL_LOCATION);
 
   const [errors, setErrors] = useState<ComplaintFormErrors>({});
+  const [coordinatesInvalid, setCoordinatesInvalid] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedComplaint, setSubmittedComplaint] =
@@ -69,6 +73,11 @@ export default function CitizenReportPage() {
     event.preventDefault();
     setSubmitError(null);
 
+    if (coordinatesInvalid) {
+      document.getElementById("location-latitude")?.focus();
+      return;
+    }
+
     const validationErrors = validateComplaintForm(
       {
         title,
@@ -77,11 +86,13 @@ export default function CitizenReportPage() {
         severity,
         landmarkOrAddress: location.landmarkOrAddress,
       },
-      location
+      location,
+      language
     );
 
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
+      window.requestAnimationFrame(() => errorSummaryRef.current?.focus());
       return;
     }
 
@@ -127,6 +138,7 @@ export default function CitizenReportPage() {
     setSeverity("Moderate");
     setPhotos([]);
     setLocation(INITIAL_LOCATION);
+    setCoordinatesInvalid(false);
     setErrors({});
     setSubmitError(null);
     setSubmittedComplaint(null);
@@ -142,12 +154,10 @@ export default function CitizenReportPage() {
               <Badge tone="lime">Moodabidri TMC</Badge>
             </div>
             <h1 className="mt-2 font-heading text-2xl font-bold text-charcoal sm:text-3xl">
-              Report a civic problem
+              <span lang={language}>{t("report.title")}</span>
             </h1>
             <p className="mt-1 max-w-2xl text-sm text-slate-muted">
-              Provide a clear description, photo evidence, and Moodabidri
-              location details. Unverified ward boundaries are never
-              auto-assigned.
+              <span lang={language}>{t("report.intro")}</span>
             </p>
           </div>
 
@@ -156,9 +166,18 @@ export default function CitizenReportPage() {
             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 text-xs font-medium text-charcoal hover:bg-surface-muted"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Back to My complaints</span>
+            <span lang={language}>{t("report.back")}</span>
           </Link>
         </div>
+
+        {language === "kn" ? (
+          <p
+            role="note"
+            className="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-slate-muted"
+          >
+            <span lang="kn">{t("report.scope")}</span>
+          </p>
+        ) : null}
 
         {submittedComplaint ? (
           <Card className="border-emerald-deep/30 bg-surface p-6 sm:p-8">
@@ -170,33 +189,37 @@ export default function CitizenReportPage() {
                 <div>
                   <Badge tone="neutral">Synthetic demo reference ID</Badge>
                   <h2 className="mt-2 font-heading text-xl font-bold text-charcoal">
-                    Complaint recorded: {submittedComplaint.referenceNumber}
+                    <span lang={language}>{t("report.success")}</span>{" "}
+                    <span lang="en">{submittedComplaint.referenceNumber}</span>
                   </h2>
                   <p className="mt-1 text-sm text-slate-muted">
-                    Your report is saved to the backend and is available in
-                    your Citizen Portal and Complaint Tracking view.
+                    <span lang={language}>{t("report.saved")}</span>
                   </p>
                 </div>
               </div>
 
               <dl className="grid gap-3 rounded-xl border border-border-subtle bg-ivory p-4 text-xs sm:grid-cols-3">
                 <div>
-                  <dt className="font-medium text-slate-muted">Title</dt>
+                  <dt className="font-medium text-slate-muted" lang={language}>
+                    {t("report.resultTitle")}
+                  </dt>
                   <dd className="mt-0.5 font-semibold text-charcoal">
-                    {submittedComplaint.title}
+                    <span lang="en">{submittedComplaint.title}</span>
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-medium text-slate-muted">Location</dt>
-                  <dd className="mt-0.5 font-semibold text-charcoal">
+                  <dt className="font-medium text-slate-muted" lang={language}>
+                    {t("report.resultLocation")}
+                  </dt>
+                  <dd className="mt-0.5 font-semibold text-charcoal" lang="en">
                     {submittedComplaint.location.localityDisplayLabel}
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-medium text-slate-muted">
-                    Jurisdiction Status
+                  <dt className="font-medium text-slate-muted" lang={language}>
+                    {t("report.resultJurisdiction")}
                   </dt>
-                  <dd className="mt-0.5 font-semibold text-charcoal">
+                  <dd className="mt-0.5 font-semibold text-charcoal" lang="en">
                     {submittedComplaint.location.jurisdictionStatus}
                   </dd>
                 </div>
@@ -206,7 +229,7 @@ export default function CitizenReportPage() {
               "Moodabidri TMC (Historical Ward Reference)" ? (
                 <div className="flex items-center gap-2 rounded-lg border border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] px-3.5 py-2.5 text-xs font-medium text-[var(--civic-warning-text)]">
                   <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{submittedComplaint.location.jurisdictionMessage}</span>
+                  <span lang="en">{submittedComplaint.location.jurisdictionMessage}</span>
                 </div>
               ) : null}
 
@@ -215,47 +238,74 @@ export default function CitizenReportPage() {
                   href={`/complaints/${submittedComplaint.id}`}
                   className="inline-flex h-10 items-center gap-2 rounded-lg bg-forest px-4 text-sm font-semibold text-ivory transition-colors hover:bg-forest-hover"
                 >
-                  <span>Track this complaint</span>
+                  <span lang={language}>{t("report.track")}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/citizen"
                   className="inline-flex h-10 items-center rounded-lg border border-border bg-ivory px-4 text-sm font-medium text-charcoal hover:bg-surface-muted"
                 >
-                  <span>View My complaints</span>
+                  <span lang={language}>{t("report.viewMine")}</span>
                 </Link>
                 <Button variant="ghost" onClick={handleStartAnother}>
-                  Submit another report
+                  <span lang={language}>{t("report.another")}</span>
                 </Button>
               </div>
             </div>
           </Card>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="space-y-6">
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            aria-busy={isSubmitting}
+            className="space-y-6"
+          >
             {submitError ? <ErrorState description={submitError} /> : null}
 
             {Object.keys(errors).length > 0 ? (
               <div
                 role="alert"
+                aria-labelledby="complaint-error-summary-title"
+                tabIndex={-1}
+                ref={errorSummaryRef}
                 className="rounded-xl border border-[var(--civic-danger-border)] bg-[var(--civic-danger-bg)] p-4 text-xs text-[var(--civic-danger-text)]"
               >
-                <p className="font-semibold">
-                  Please review the highlighted fields before submitting:
+                <p id="complaint-error-summary-title" className="font-semibold">
+                  <span lang={language}>{t("report.fixErrors")}</span>
                 </p>
                 <ul className="mt-1 list-disc space-y-0.5 pl-4">
                   {Object.entries(errors)
                     .filter(([, error]) => error)
-                    .map(([field, error]) => (
-                      <li key={field}>{error}</li>
-                    ))}
+                    .map(([field, error]) => {
+                      const fieldId =
+                        field === "title"
+                          ? "complaint-title"
+                          : field === "description"
+                            ? "complaint-description"
+                            : field === "categoryId"
+                              ? "complaint-category"
+                              : "location-landmark";
+                      return (
+                        <li key={field}>
+                          <a
+                            href={`#${fieldId}`}
+                            lang={language}
+                            className="underline underline-offset-2"
+                          >
+                            {error}
+                          </a>
+                        </li>
+                      );
+                    })}
                 </ul>
               </div>
             ) : null}
 
             <Card>
               <CardHeader
-                title="1. Problem details"
-                description="Use plain, specific language so field staff can understand what needs repair."
+                title={t("report.detailsTitle")}
+                description={t("report.detailsDescription")}
+                lang={language}
               />
 
               <div className="space-y-4">
@@ -263,13 +313,19 @@ export default function CitizenReportPage() {
                   <label
                     htmlFor="complaint-title"
                     className="block text-sm font-medium text-charcoal"
+                    lang={language}
                   >
-                    Complaint title <span className="text-[var(--civic-danger-text)]">*</span>
+                    <span lang={language}>{t("report.titleLabel")}</span>{" "}
+                    <span aria-hidden="true" className="text-[var(--civic-danger-text)]">*</span>
                   </label>
                   <input
                     id="complaint-title"
                     type="text"
+                    lang={language}
                     value={title}
+                    maxLength={120}
+                    required
+                    aria-required="true"
                     onChange={(event) => {
                       setTitle(event.target.value);
                       if (errors.title) {
@@ -280,12 +336,13 @@ export default function CitizenReportPage() {
                     aria-describedby={
                       errors.title ? "complaint-title-error" : undefined
                     }
-                    placeholder="e.g., Blocked stormwater drain overflowing onto Masthikatte Road"
-                    className="mt-1.5 h-10 w-full rounded-lg border border-border bg-ivory px-3 text-sm text-charcoal placeholder:text-slate-muted/70"
+                    placeholder={t("report.titlePlaceholder")}
+                    className="mt-1.5 h-11 w-full rounded-lg border border-border bg-ivory px-3 text-sm text-charcoal placeholder:text-slate-muted"
                   />
                   {errors.title ? (
                     <p
                       id="complaint-title-error"
+                      lang={language}
                       className="mt-1 text-xs font-medium text-[var(--civic-danger-text)]"
                     >
                       {errors.title}
@@ -298,13 +355,17 @@ export default function CitizenReportPage() {
                     <label
                       htmlFor="complaint-category"
                       className="block text-sm font-medium text-charcoal"
+                      lang={language}
                     >
-                      Civic service category{" "}
-                      <span className="text-[var(--civic-danger-text)]">*</span>
+                      <span lang={language}>{t("report.categoryLabel")}</span>{" "}
+                      <span aria-hidden="true" className="text-[var(--civic-danger-text)]">*</span>
                     </label>
                     <select
                       id="complaint-category"
+                      lang={language}
                       value={categoryId}
+                      required
+                      aria-required="true"
                       onChange={(event) => {
                         setCategoryId(event.target.value);
                         if (errors.categoryId) {
@@ -318,11 +379,11 @@ export default function CitizenReportPage() {
                       aria-describedby={
                         errors.categoryId ? "complaint-category-error" : undefined
                       }
-                      className="mt-1.5 h-10 w-full rounded-lg border border-border bg-ivory px-3 text-sm text-charcoal"
+                      className="mt-1.5 h-11 w-full rounded-lg border border-border bg-ivory px-3 text-sm text-charcoal"
                     >
-                      <option value="">Select a civic service category</option>
+                      <option value="" lang={language}>{t("report.categoryPlaceholder")}</option>
                       {CIVIC_SERVICE_CATEGORIES.map((category) => (
-                        <option key={category.id} value={category.id}>
+                        <option key={category.id} value={category.id} lang="en">
                           {category.name}
                         </option>
                       ))}
@@ -330,13 +391,14 @@ export default function CitizenReportPage() {
                     {errors.categoryId ? (
                       <p
                         id="complaint-category-error"
+                        lang={language}
                         className="mt-1 text-xs font-medium text-[var(--civic-danger-text)]"
                       >
                         {errors.categoryId}
                       </p>
                     ) : null}
                     {selectedCategory ? (
-                      <p className="mt-1.5 text-xs text-slate-muted">
+                      <p className="mt-1.5 text-xs text-slate-muted" lang="en">
                         {selectedCategory.description} (Routes to{" "}
                         <span className="font-medium text-charcoal">
                           {selectedCategory.functionalServiceGroup}
@@ -350,26 +412,27 @@ export default function CitizenReportPage() {
                     <label
                       htmlFor="complaint-severity"
                       className="block text-sm font-medium text-charcoal"
+                      lang={language}
                     >
-                      Reported urgency
+                      <span lang={language}>{t("report.severityLabel")}</span>
                     </label>
                     <select
                       id="complaint-severity"
+                      lang={language}
                       value={severity}
                       onChange={(event) =>
                         setSeverity(event.target.value as ComplaintSeverity)
                       }
-                      className="mt-1.5 h-10 w-full rounded-lg border border-border bg-ivory px-3 text-sm text-charcoal"
+                      className="mt-1.5 h-11 w-full rounded-lg border border-border bg-ivory px-3 text-sm text-charcoal"
                     >
                       {SEVERITY_OPTIONS.map((option) => (
-                        <option key={option} value={option}>
-                          {option}
+                        <option key={option} value={option} lang={language}>
+                          {t(`severity.${option}`)}
                         </option>
                       ))}
                     </select>
                     <p className="mt-1.5 text-xs text-slate-muted">
-                      Helps prioritize review; municipal officers verify final
-                      priority.
+                      <span lang={language}>{t("report.severityHelp")}</span>
                     </p>
                   </div>
                 </div>
@@ -378,13 +441,18 @@ export default function CitizenReportPage() {
                   <label
                     htmlFor="complaint-description"
                     className="block text-sm font-medium text-charcoal"
+                    lang={language}
                   >
-                    Detailed description{" "}
-                    <span className="text-[var(--civic-danger-text)]">*</span>
+                    <span lang={language}>{t("report.descriptionLabel")}</span>{" "}
+                    <span aria-hidden="true" className="text-[var(--civic-danger-text)]">*</span>
                   </label>
                   <textarea
                     id="complaint-description"
+                    lang={language}
                     rows={4}
+                    required
+                    aria-required="true"
+                    maxLength={5000}
                     value={description}
                     onChange={(event) => {
                       setDescription(event.target.value);
@@ -401,12 +469,13 @@ export default function CitizenReportPage() {
                         ? "complaint-description-error"
                         : undefined
                     }
-                    placeholder="Describe what happened, how long it has persisted, and any safety hazards for pedestrians or vehicles."
-                    className="mt-1.5 w-full rounded-lg border border-border bg-ivory p-3 text-sm text-charcoal placeholder:text-slate-muted/70"
+                    placeholder={t("report.descriptionPlaceholder")}
+                    className="mt-1.5 w-full rounded-lg border border-border bg-ivory p-3 text-sm text-charcoal placeholder:text-slate-muted"
                   />
                   {errors.description ? (
                     <p
                       id="complaint-description-error"
+                      lang={language}
                       className="mt-1 text-xs font-medium text-[var(--civic-danger-text)]"
                     >
                       {errors.description}
@@ -418,16 +487,24 @@ export default function CitizenReportPage() {
 
             <Card>
               <CardHeader
-                title="2. Photographic evidence"
-                description="Upload clear photos of the issue so officers can verify site conditions before and after repair."
+                title={t("report.photosTitle")}
+                description={t("report.photosDescription")}
+                lang={language}
               />
-              <ImageUpload photos={photos} onChange={setPhotos} />
+              <ImageUpload
+                photos={photos}
+                onChange={setPhotos}
+                title={t("report.photoUploadTitle")}
+                description={t("report.photosDescription")}
+                copyLanguage={language}
+              />
             </Card>
 
             <Card>
               <CardHeader
-                title="3. Moodabidri location &amp; jurisdiction check"
-                description="Select a historical ward or locality if known, or drop a pin on OpenStreetMap."
+                title={t("report.locationTitle")}
+                description={t("report.locationDescription")}
+                lang={language}
               />
               <LocationSelector
                 value={location}
@@ -437,21 +514,21 @@ export default function CitizenReportPage() {
                     setErrors((prev) => ({ ...prev, location: undefined }));
                   }
                 }}
+                onCoordinatesInvalidChange={setCoordinatesInvalid}
                 error={errors.location}
               />
             </Card>
 
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
-              <p className="text-xs text-slate-muted">
-                Submitting saves this synthetic demonstration report to the
-                CivicProof backend. Uploaded images are stored by the backend.
+              <p className="text-xs text-slate-muted" lang={language}>
+                {t("report.submitHelp")}
               </p>
               <div className="flex items-center gap-3">
                 <Link
                   href="/citizen"
                   className="inline-flex h-10 items-center rounded-lg border border-border bg-ivory px-4 text-sm font-medium text-charcoal hover:bg-surface-muted"
                 >
-                  Cancel
+                  <span lang={language}>{t("report.cancel")}</span>
                 </Link>
                 <Button
                   type="submit"
@@ -465,10 +542,10 @@ export default function CitizenReportPage() {
                         className="h-4 w-4 animate-spin"
                         aria-hidden="true"
                       />
-                      <span>Submitting demo report...</span>
+                      <span lang={language}>{t("report.submitting")}</span>
                     </>
                   ) : (
-                    <span>Submit complaint</span>
+                    <span lang={language}>{t("report.submit")}</span>
                   )}
                 </Button>
               </div>

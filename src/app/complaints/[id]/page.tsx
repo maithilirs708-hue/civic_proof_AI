@@ -22,24 +22,55 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { ErrorState } from "@/components/ui/States";
+import { ErrorState, LoadingState } from "@/components/ui/States";
 import { AIAnalysisStatusBadge } from "@/components/complaints/AIAnalysisStatusBadge";
 import { StatusBadge } from "@/components/complaints/StatusBadge";
 import { PriorityIndicator } from "@/components/complaints/PriorityIndicator";
 import { Timeline } from "@/components/complaints/Timeline";
 import { LocationPickerMap } from "@/components/maps/LocationPickerMap";
+import {
+  ImageUpload,
+  type UploadedPhotoItem,
+} from "@/components/complaints/ImageUpload";
+import { uploadImage } from "@/services/apiUpload";
 
 export default function ComplaintTrackingPage() {
   const params = useParams<{ id: string }>();
-  const { complaints, aiAnalyses, resolutions, verifyResolution } =
-    useDemoStore();
+  const {
+    complaints,
+    aiAnalyses,
+    resolutions,
+    verifyResolution,
+    isLoading,
+    storageWarning,
+  } = useDemoStore();
   const [verificationFeedback, setVerificationFeedback] = useState("");
+  const [disputePhotos, setDisputePhotos] = useState<
+    readonly UploadedPhotoItem[]
+  >([]);
   const [verificationMessage, setVerificationMessage] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
 
   const complaint = complaints.find((item) => item.id === params.id);
 
   if (!complaint) {
+    if (isLoading) {
+      return (
+        <AppShell showSidebar>
+          <LoadingState label="Loading complaint tracking details…" />
+        </AppShell>
+      );
+    }
+    if (storageWarning) {
+      return (
+        <AppShell showSidebar>
+          <ErrorState
+            title="Complaint tracking could not be loaded"
+            description={storageWarning}
+          />
+        </AppShell>
+      );
+    }
     return (
       <AppShell showSidebar>
         <div className="space-y-4">
@@ -131,13 +162,25 @@ export default function ComplaintTrackingPage() {
     setVerificationMessage("");
     setIsVerifying(true);
     try {
+      let supportingPhotoUrl: string | undefined;
+      if (action === "reopen" && disputePhotos.length > 0) {
+        const photo = disputePhotos[0];
+        const photoBlob = await (await fetch(photo.dataUrl)).blob();
+        supportingPhotoUrl = await uploadImage(
+          new File([photoBlob], photo.name, {
+            type: photoBlob.type || "image/jpeg",
+          })
+        );
+      }
       await verifyResolution({
         complaintId: complaint.id,
         resolutionId: resolution.id,
         action,
         feedback: action === "reopen" ? verificationFeedback : undefined,
+        supportingPhotoUrl,
       });
       setVerificationFeedback("");
+      setDisputePhotos([]);
       setVerificationMessage(
         action === "confirm"
           ? "Resolution confirmation saved to the CivicProof backend."
@@ -408,6 +451,37 @@ export default function ComplaintTrackingPage() {
                           {aiAnalysis.suggestedSeverity ?? "Not available"}
                         </dd>
                       </div>
+                      <div>
+                        <dt className="font-medium text-slate-muted">
+                          Category heuristic score
+                        </dt>
+                        <dd className="mt-1 font-semibold text-charcoal">
+                          {aiAnalysis.categoryConfidenceScore === null
+                            ? "Unavailable"
+                            : `${Math.round(aiAnalysis.categoryConfidenceScore * 100)}%`}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="font-medium text-slate-muted">
+                          Severity heuristic score
+                        </dt>
+                        <dd className="mt-1 font-semibold text-charcoal">
+                          {aiAnalysis.severityConfidenceScore === null
+                            ? "Unavailable"
+                            : `${Math.round(aiAnalysis.severityConfidenceScore * 100)}%`}
+                        </dd>
+                      </div>
+                      {aiAnalysis.alternativeCategoryId ? (
+                        <div className="sm:col-span-2">
+                          <dt className="font-medium text-slate-muted">
+                            Alternative category to verify
+                          </dt>
+                          <dd className="mt-1 font-semibold text-charcoal">
+                            {getCategoryById(aiAnalysis.alternativeCategoryId)
+                              ?.name ?? "Not available"}
+                          </dd>
+                        </div>
+                      ) : null}
                       <div className="sm:col-span-2">
                         <dt className="font-medium text-slate-muted">
                           Suggested functional service group
@@ -427,6 +501,10 @@ export default function ComplaintTrackingPage() {
                       </p>
                       <p className="leading-relaxed text-slate-muted">
                         {aiAnalysis.priorityExplanation}
+                      </p>
+                      <p className="leading-relaxed text-slate-muted">
+                        Scores are uncalibrated rule indicators, not probabilities
+                        or verified facts.
                       </p>
                     </div>
 
@@ -449,12 +527,14 @@ export default function ComplaintTrackingPage() {
 
                     <div>
                       <h3 className="font-semibold text-charcoal">
-                        Details that could help
+                        Clarifying details that could help
                       </h3>
-                      {aiAnalysis.uncertainOrMissingInfo.length > 0 ? (
+                      {aiAnalysis.missingInformation.length > 0 ? (
                         <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-muted">
-                          {aiAnalysis.uncertainOrMissingInfo.map((item) => (
-                            <li key={item}>{item}</li>
+                          {aiAnalysis.missingInformation.map((item) => (
+                            <li key={item.field}>
+                              {item.question} {item.reason}
+                            </li>
                           ))}
                         </ul>
                       ) : (
@@ -464,9 +544,81 @@ export default function ComplaintTrackingPage() {
                       )}
                     </div>
 
+                    <div>
+                      <h3 className="font-semibold text-charcoal">
+                        Urgency indicators checked
+                      </h3>
+                      <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-muted">
+                        {aiAnalysis.severityDimensions.map((dimension) => (
+                          <li key={dimension.id}>
+                            {dimension.label}: {dimension.status}
+                            {dimension.evidence.length
+                              ? ` (${dimension.evidence.map((item) => item.matchedText).join(", ")})`
+                              : ""}
+                          </li>
+                        ))}
+                      </ul>
+                      {aiAnalysis.affectedPeopleMentioned ? (
+                        <p className="mt-1 text-slate-muted">
+                          People affected mentioned in the report:{" "}
+                          {aiAnalysis.affectedPeopleMentioned}; this was not
+                          independently verified.
+                        </p>
+                      ) : null}
+                    </div>
+
+                    {aiAnalysis.relatedComplaints.length > 0 ? (
+                      <div>
+                        <h3 className="font-semibold text-charcoal">
+                          Possible related complaints
+                        </h3>
+                        <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-muted">
+                          {aiAnalysis.relatedComplaints.map((match) => (
+                            <li key={match.referenceNumber}>
+                              {match.referenceNumber} (
+                              {Math.round(match.similarityScore * 100)}%
+                              heuristic similarity): {match.reason}
+                            </li>
+                          ))}
+                        </ul>
+                        <p className="mt-1 text-slate-muted">
+                          Similarity is not proof of a duplicate; reports are
+                          never merged automatically.
+                        </p>
+                      </div>
+                    ) : null}
+
+                    {aiAnalysis.explainability ? (
+                      <div className="space-y-2">
+                        <div>
+                          <h3 className="font-semibold text-charcoal">
+                            Uncertainties
+                          </h3>
+                          <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-muted">
+                            {aiAnalysis.explainability.uncertain.map((item) => (
+                              <li key={item}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-charcoal">
+                            What an officer should verify
+                          </h3>
+                          <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-muted">
+                            {aiAnalysis.explainability.officerVerification.map(
+                              (item) => <li key={item}>{item}</li>
+                            )}
+                          </ul>
+                        </div>
+                      </div>
+                    ) : null}
+
                     <div className="space-y-1 border-t border-border-subtle pt-3 text-slate-muted">
                       <p>{aiAnalysis.evidenceSummary}</p>
-                      <p>No confidence score is generated for this simulation.</p>
+                      <p>
+                        Rule-based demo only. Scores are heuristic and
+                        uncalibrated; no trained model or provider was used.
+                      </p>
                       <p>
                         Human review: {aiAnalysis.humanReviewStatus}
                         {aiAnalysis.officerReviewNote
@@ -478,6 +630,13 @@ export default function ComplaintTrackingPage() {
                           Officer-assessed category:{" "}
                           {getCategoryById(aiAnalysis.officerCategoryOverrideId)
                             ?.name ?? "Not available"}
+                        </p>
+                      ) : null}
+                      {aiAnalysis.officerSeverityOverride ? (
+                        <p>
+                          Officer-assessed severity:{" "}
+                          {aiAnalysis.officerSeverityOverride}. The original
+                          suggestion remains unchanged.
                         </p>
                       ) : null}
                       <p>Analysis recorded: {formatDateTime(aiAnalysis.generatedAt)}</p>
@@ -558,6 +717,9 @@ export default function ComplaintTrackingPage() {
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
                             <Badge tone="neutral">{item.id}</Badge>
+                            <Badge tone="neutral">
+                              Version {item.currentVersion}
+                            </Badge>
                             <Badge
                               tone={
                                 item.verificationStatus ===
@@ -592,23 +754,37 @@ export default function ComplaintTrackingPage() {
                             <h3 className="mb-1 font-semibold text-charcoal">
                               Before: citizen evidence
                             </h3>
-                            {complaint.photoUrls.length > 0 ? (
+                            {item.originalPhotos.length > 0 ||
+                            complaint.photoUrls.length > 0 ? (
                               <div className="grid gap-2">
-                                {complaint.photoUrls.map((url, photoIndex) => (
+                                {(item.originalPhotos.length > 0
+                                  ? item.originalPhotos
+                                  : complaint.photoUrls.map((url, photoIndex) => ({
+                                      url,
+                                      altText:
+                                        complaint.photoAlts[photoIndex] ??
+                                        `Original complaint photo ${photoIndex + 1}`,
+                                      recordedAt: complaint.submittedAt,
+                                    })
+                                  )
+                                ).map((photo, photoIndex) => (
                                   <div
                                     key={`${item.id}-original-${photoIndex}`}
-                                    className="relative h-40 overflow-hidden rounded-lg border border-border bg-surface-muted"
+                                    className="space-y-1"
                                   >
-                                    <Image
-                                      src={url}
-                                      alt={
-                                        complaint.photoAlts[photoIndex] ??
-                                        `Original complaint photo ${photoIndex + 1}`
-                                      }
-                                      fill
-                                      unoptimized
-                                      className="object-cover"
-                                    />
+                                    <div className="relative h-40 overflow-hidden rounded-lg border border-border bg-surface-muted">
+                                      <Image
+                                        src={photo.url}
+                                        alt={photo.altText}
+                                        fill
+                                        unoptimized
+                                        className="object-cover"
+                                      />
+                                    </div>
+                                    <p className="text-[11px] text-slate-muted">
+                                      Recorded with complaint{" "}
+                                      {formatDateTime(photo.recordedAt)}
+                                    </p>
                                   </div>
                                 ))}
                               </div>
@@ -704,6 +880,104 @@ export default function ComplaintTrackingPage() {
                           </div>
                         ) : null}
 
+                        {item.previousVersions.length > 0 ? (
+                          <section className="space-y-2 border-t border-border pt-3">
+                            <h3 className="font-semibold text-charcoal">
+                              Earlier resolution submissions
+                            </h3>
+                            {item.previousVersions.map((version) => (
+                              <div
+                                key={`${item.id}-version-${version.versionNumber}`}
+                                className="grid gap-3 rounded-lg border border-border-subtle bg-surface p-3 sm:grid-cols-[8rem_1fr]"
+                              >
+                                <div className="relative h-28 overflow-hidden rounded-lg border border-border bg-surface-muted">
+                                  <Image
+                                    src={version.resolutionPhotoUrl}
+                                    alt={version.resolutionPhotoAlt}
+                                    fill
+                                    unoptimized
+                                    className="object-cover"
+                                  />
+                                </div>
+                                <div className="space-y-1">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <Badge tone="neutral">
+                                      Version {version.versionNumber}
+                                    </Badge>
+                                    <Badge tone="neutral">
+                                      {version.verificationStatus}
+                                    </Badge>
+                                    <time
+                                      dateTime={version.submittedAt}
+                                      className="text-slate-muted"
+                                    >
+                                      {formatDateTime(version.submittedAt)}
+                                    </time>
+                                  </div>
+                                  <p className="text-charcoal">
+                                    {version.officerSummary}
+                                  </p>
+                                  {version.citizenFeedback ? (
+                                    <p className="text-slate-muted">
+                                      Citizen response: {version.citizenFeedback}
+                                    </p>
+                                  ) : null}
+                                </div>
+                              </div>
+                            ))}
+                          </section>
+                        ) : null}
+
+                        <section className="space-y-2 border-t border-border pt-3">
+                          <h3 className="font-semibold text-charcoal">
+                            Evidence action history
+                          </h3>
+                          {item.auditHistory.length > 0 ? (
+                            <ol className="space-y-2">
+                              {item.auditHistory.map((event) => (
+                                <li
+                                  key={event.id}
+                                  className="rounded-lg border border-border-subtle bg-surface p-3"
+                                >
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <Badge tone="neutral">
+                                      Version {event.versionNumber}
+                                    </Badge>
+                                    <Badge tone="warning">
+                                      {event.actorIdentityStatus} identity
+                                    </Badge>
+                                    <time
+                                      dateTime={event.timestamp}
+                                      className="text-slate-muted"
+                                    >
+                                      {formatDateTime(event.timestamp)}
+                                    </time>
+                                  </div>
+                                  <p className="mt-1 text-charcoal">
+                                    {event.summary}
+                                  </p>
+                                  {event.supportingPhotoUrl ? (
+                                    <div className="relative mt-2 h-32 w-full max-w-xs overflow-hidden rounded-lg border border-border bg-surface-muted">
+                                      <Image
+                                        src={event.supportingPhotoUrl}
+                                        alt="Photograph attached to the citizen dispute"
+                                        fill
+                                        unoptimized
+                                        className="object-cover"
+                                      />
+                                    </div>
+                                  ) : null}
+                                </li>
+                              ))}
+                            </ol>
+                          ) : (
+                            <p className="text-slate-muted">
+                              No resolution action history is available for this
+                              legacy record.
+                            </p>
+                          )}
+                        </section>
+
                         <p className="text-slate-muted">
                           Evidence checks are deterministic completeness checks.
                           They do not prove the work was completed; no image
@@ -734,6 +1008,13 @@ export default function ComplaintTrackingPage() {
                               rows={3}
                               maxLength={500}
                               className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-charcoal"
+                            />
+                            <ImageUpload
+                              photos={disputePhotos}
+                              onChange={setDisputePhotos}
+                              maxImages={1}
+                              title="Attach supporting photograph (optional)"
+                              description="The photo is stored as supporting dispute evidence; it is not automatically analyzed."
                             />
                             <div className="flex flex-wrap gap-2">
                               <Button
