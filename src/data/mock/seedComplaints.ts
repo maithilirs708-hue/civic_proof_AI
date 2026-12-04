@@ -1,39 +1,9 @@
 import { JURISDICTION_VERIFICATION_WARNING } from "@/data/moodabidri";
 import type {
-  AIAnalysisResult,
   Complaint,
   DemoNotification,
   ResolutionEvidence,
 } from "@/types";
-
-export const SYNTHETIC_DEMO_AI_ANALYSES: readonly AIAnalysisResult[] = [
-  {
-    id: "ai-demo-1",
-    complaintId: "cmp-demo-101",
-    isSyntheticDemo: true,
-    verificationLabel: "Synthetic demonstration data",
-    disclaimer:
-      "Synthetic demonstration preview only. AI suggestions assist municipal review and do not replace officer judgment.",
-    suggestedCategoryId: "cat-drainage-stormwater",
-    suggestedSeverity: "High",
-    priorityExplanation:
-      "Synthetic preview: Blocked stormwater channel alongside a primary town road may increase localized waterlogging during rain.",
-    extractedInfo: [
-      "Historical locality reference: Masthikatte Road (Ward 14)",
-      "Reported issue: Silted roadside stormwater drain",
-    ],
-    evidenceSummary:
-      "Demonstration record simulating visual evidence of silt and debris obstruction near a road edge.",
-    confidence: null,
-    uncertainOrMissingInfo: [
-      "Live AI model inference not yet connected; confidence omitted until backend AI service is active.",
-      "Drain length and culvert ownership require field inspection.",
-    ],
-    suggestedServiceGroup: "Stormwater & Drainage Operations Group",
-    humanReviewStatus: "Pending Officer Review",
-    generatedAt: "2026-12-03T09:16:00+05:30",
-  },
-];
 
 export const SYNTHETIC_DEMO_RESOLUTIONS: readonly ResolutionEvidence[] = [
   {
@@ -162,7 +132,7 @@ export const SYNTHETIC_DEMO_COMPLAINTS: readonly Complaint[] = [
         summary: "Resolution note submitted; awaiting citizen verification.",
       },
     ],
-    aiAnalysisId: null,
+    aiAnalysisId: "ai-demo-cmp-demo-102",
     resolutionEvidenceId: "res-demo-1",
     reporterLabel: "Demo Citizen",
   },
@@ -204,7 +174,7 @@ export const SYNTHETIC_DEMO_COMPLAINTS: readonly Complaint[] = [
         summary: "Submitted synthetic complaint flagged for jurisdiction verification.",
       },
     ],
-    aiAnalysisId: null,
+    aiAnalysisId: "ai-demo-cmp-demo-103",
     resolutionEvidenceId: null,
     reporterLabel: "Demo Citizen",
   },

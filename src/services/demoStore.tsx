@@ -9,11 +9,15 @@ import React, {
 } from "react";
 import { getCategoryById } from "@/data/moodabidri";
 import {
-  SYNTHETIC_DEMO_AI_ANALYSES,
   SYNTHETIC_DEMO_COMPLAINTS,
   SYNTHETIC_DEMO_NOTIFICATIONS,
   SYNTHETIC_DEMO_RESOLUTIONS,
 } from "@/data/mock/seedComplaints";
+import {
+  createDemoAnalysisResult,
+  createFailedDemoAnalysis,
+  demoAnalysisService,
+} from "@/services/demoAnalysisService";
 import type {
   AIAnalysisResult,
   Complaint,
@@ -37,7 +41,7 @@ const DEFAULT_DEMO_STATE: PersistedDemoState = {
   isSyntheticDemoState: true,
   activeRole: "public",
   complaints: SYNTHETIC_DEMO_COMPLAINTS,
-  aiAnalyses: SYNTHETIC_DEMO_AI_ANALYSES,
+  aiAnalyses: SYNTHETIC_DEMO_COMPLAINTS.map(createDemoAnalysisResult),
   resolutions: SYNTHETIC_DEMO_RESOLUTIONS,
   notifications: SYNTHETIC_DEMO_NOTIFICATIONS,
 };
@@ -62,6 +66,77 @@ function isValidPersistedState(
   );
 }
 
+function migratePersistedState(
+  persistedState: PersistedDemoState
+): PersistedDemoState {
+  const analyses = persistedState.aiAnalyses.map((analysis) => {
+    const storedAnalysis = analysis as unknown as {
+      readonly analysisStatus?: unknown;
+      readonly categoryExplanation?: unknown;
+      readonly suggestedSeverity?: unknown;
+    };
+    if (
+      [
+        "Pending",
+        "Completed",
+        "Failed",
+        "Requires Review",
+      ].includes(storedAnalysis.analysisStatus as string) &&
+      typeof storedAnalysis.categoryExplanation === "string" &&
+      [
+        "Low",
+        "Medium",
+        "High",
+        "Critical",
+        null,
+      ].includes(storedAnalysis.suggestedSeverity as string | null)
+    ) {
+      return analysis;
+    }
+
+    const complaint = persistedState.complaints.find(
+      (item) => item.id === analysis.complaintId
+    );
+    if (!complaint) {
+      return analysis;
+    }
+
+    const regenerated = createDemoAnalysisResult({
+      ...complaint,
+      aiAnalysisId: analysis.id,
+    });
+    return {
+      ...regenerated,
+      humanReviewStatus: analysis.humanReviewStatus,
+      officerReviewNote: analysis.officerReviewNote,
+    };
+  });
+  const analyzedComplaintIds = new Set(
+    analyses.map((analysis) => analysis.complaintId)
+  );
+  const missingAnalyses = persistedState.complaints
+    .filter((complaint) => !analyzedComplaintIds.has(complaint.id))
+    .map(createDemoAnalysisResult);
+  const completeAnalyses = [...analyses, ...missingAnalyses];
+  const analysisIdByComplaintId = new Map(
+    completeAnalyses.map((analysis) => [
+      analysis.complaintId,
+      analysis.id,
+    ])
+  );
+
+  return {
+    ...persistedState,
+    complaints: persistedState.complaints.map((complaint) => {
+      const analysisId = analysisIdByComplaintId.get(complaint.id);
+      return analysisId && complaint.aiAnalysisId !== analysisId
+        ? { ...complaint, aiAnalysisId: analysisId }
+        : complaint;
+    }),
+    aiAnalyses: completeAnalyses,
+  };
+}
+
 function readClientSnapshot(): PersistedDemoState {
   if (cachedClientState) {
     return cachedClientState;
@@ -72,7 +147,7 @@ function readClientSnapshot(): PersistedDemoState {
     if (raw) {
       const parsed: unknown = JSON.parse(raw);
       if (isValidPersistedState(parsed)) {
-        cachedClientState = parsed;
+        cachedClientState = migratePersistedState(parsed);
         return cachedClientState;
       }
     }
@@ -136,7 +211,7 @@ interface DemoStoreContextValue {
   readonly resolutions: readonly ResolutionEvidence[];
   readonly notifications: readonly DemoNotification[];
   readonly switchDemoRole: (role: DemoRole) => void;
-  readonly createComplaint: (input: CreateComplaintInput) => Complaint;
+  readonly createComplaint: (input: CreateComplaintInput) => Promise<Complaint>;
   readonly markNotificationRead: (id: string) => void;
   readonly markAllNotificationsRead: () => void;
   readonly resetDemoState: () => void;
@@ -164,7 +239,7 @@ export function DemoStoreProvider({
   }, []);
 
   const createComplaint = useCallback(
-    (input: CreateComplaintInput): Complaint => {
+    async (input: CreateComplaintInput): Promise<Complaint> => {
       const current = readClientSnapshot();
       const seq = getNextSequenceNumber(current.complaints);
       const paddedSeq = String(seq).padStart(4, "0");
@@ -173,7 +248,7 @@ export function DemoStoreProvider({
       const id = `cmp-demo-${seq}`;
       const referenceNumber = `DEMO-MDB-2026-${paddedSeq}`;
 
-      const newComplaint: Complaint = {
+      const complaintDraft: Complaint = {
         id,
         referenceNumber,
         isSyntheticDemo: true,
@@ -212,6 +287,18 @@ export function DemoStoreProvider({
         reporterLabel: input.reporterLabel ?? "Demo Citizen",
       };
 
+      let analysis: AIAnalysisResult;
+      try {
+        analysis = await demoAnalysisService.analyzeComplaint(complaintDraft);
+      } catch {
+        analysis = createFailedDemoAnalysis(complaintDraft);
+      }
+
+      const newComplaint: Complaint = {
+        ...complaintDraft,
+        aiAnalysisId: analysis.id,
+      };
+
       const newNotification: DemoNotification = {
         id: `notif-demo-${seq}`,
         complaintId: id,
@@ -226,6 +313,7 @@ export function DemoStoreProvider({
       writeClientState({
         ...current,
         complaints: [newComplaint, ...current.complaints],
+        aiAnalyses: [analysis, ...current.aiAnalyses],
         notifications: [newNotification, ...current.notifications],
       });
 

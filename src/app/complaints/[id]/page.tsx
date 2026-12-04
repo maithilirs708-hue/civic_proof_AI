@@ -22,6 +22,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/States";
+import { AIAnalysisStatusBadge } from "@/components/complaints/AIAnalysisStatusBadge";
 import { StatusBadge } from "@/components/complaints/StatusBadge";
 import { PriorityIndicator } from "@/components/complaints/PriorityIndicator";
 import { Timeline } from "@/components/complaints/Timeline";
@@ -61,6 +62,52 @@ export default function ComplaintTrackingPage() {
   const needsJurisdictionCheck =
     complaint.location.jurisdictionStatus !==
     "Moodabidri TMC (Historical Ward Reference)";
+  const officerRemarks = [
+    ...(aiAnalysis?.officerReviewNote
+      ? [
+          {
+            id: `analysis-${aiAnalysis.id}`,
+            timestamp: aiAnalysis.generatedAt,
+            summary: aiAnalysis.officerReviewNote,
+          },
+        ]
+      : []),
+    ...complaint.timeline
+      .filter((event) => event.actorRole === "Municipal Officer")
+      .map((event) => ({
+        id: event.id,
+        timestamp: event.timestamp,
+        summary: event.summary,
+      })),
+  ].sort(
+    (left, right) =>
+      new Date(right.timestamp).getTime() -
+      new Date(left.timestamp).getTime()
+  );
+  const nextSteps = [
+    `Keep synthetic demo reference ${complaint.referenceNumber} for tracking.`,
+    ...(needsJurisdictionCheck
+      ? [
+          "Verify the location's jurisdiction before assuming it is within Moodabidri TMC; the wider Local Planning Area is distinct.",
+        ]
+      : []),
+    ...(aiAnalysis?.analysisStatus === "Failed"
+      ? ["The complaint remains saved; review the details manually because no analysis suggestion is available."]
+      : []),
+    ...(aiAnalysis?.uncertainOrMissingInfo.length
+      ? ["Consider adding any listed clarifying details to help municipal review."]
+      : []),
+    ...(complaint.status === "Resolved"
+      ? [
+          "Review any resolution evidence shown here. Citizen confirm/reopen actions are not enabled in this demo.",
+        ]
+      : complaint.status === "Assigned" ||
+          complaint.status === "In Progress"
+        ? ["Follow the timeline for further status updates."]
+        : complaint.status === "Reopened"
+          ? ["Review the timeline for the latest officer update and any requested details."]
+          : ["Check this tracking page for status and timeline updates."]),
+  ];
 
   return (
     <AppShell showSidebar>
@@ -254,7 +301,8 @@ export default function ComplaintTrackingPage() {
 
             <Card>
               <CardHeader
-                title="AI Assistance Preview"
+                title="AI-assisted complaint analysis"
+                description="Advisory simulation; it is not an official decision."
                 action={
                   <Sparkles
                     className="h-4 w-4 text-emerald-deep"
@@ -262,22 +310,150 @@ export default function ComplaintTrackingPage() {
                   />
                 }
               />
-              {aiAnalysis ? (
-                <div className="space-y-2 text-xs">
-                  <Badge tone="neutral">{aiAnalysis.verificationLabel}</Badge>
-                  <p className="text-slate-muted">{aiAnalysis.disclaimer}</p>
-                  <p className="font-semibold text-charcoal">
-                    Suggested group: {aiAnalysis.suggestedServiceGroup}
-                  </p>
-                  <p className="text-slate-muted">
-                    Review status: {aiAnalysis.humanReviewStatus}
-                  </p>
+              <div className="space-y-4 text-xs">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone="neutral">AI-analysis simulation</Badge>
+                  <AIAnalysisStatusBadge
+                    status={aiAnalysis?.analysisStatus ?? "Pending"}
+                  />
                 </div>
+                <p className="leading-relaxed text-slate-muted">
+                  {aiAnalysis?.disclaimer ??
+                    "A deterministic demo analysis is pending. No live AI model or API is called."}
+                </p>
+
+                {aiAnalysis ? (
+                  <>
+                    <dl className="grid gap-3 rounded-lg border border-border-subtle bg-ivory p-3 sm:grid-cols-2">
+                      <div>
+                        <dt className="font-medium text-slate-muted">
+                          Suggested category
+                        </dt>
+                        <dd className="mt-1 font-semibold text-charcoal">
+                          {aiAnalysis.suggestedCategoryId
+                            ? getCategoryById(aiAnalysis.suggestedCategoryId)
+                                ?.name ?? "Not available"
+                            : "Not available"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="font-medium text-slate-muted">
+                          Suggested severity
+                        </dt>
+                        <dd className="mt-1 font-semibold text-charcoal">
+                          {aiAnalysis.suggestedSeverity ?? "Not available"}
+                        </dd>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <dt className="font-medium text-slate-muted">
+                          Suggested functional service group
+                        </dt>
+                        <dd className="mt-1 font-semibold text-charcoal">
+                          {aiAnalysis.suggestedServiceGroup ?? "Not available"}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <div className="space-y-1.5">
+                      <h3 className="font-semibold text-charcoal">
+                        Why these suggestions?
+                      </h3>
+                      <p className="leading-relaxed text-slate-muted">
+                        {aiAnalysis.categoryExplanation}
+                      </p>
+                      <p className="leading-relaxed text-slate-muted">
+                        {aiAnalysis.priorityExplanation}
+                      </p>
+                    </div>
+
+                    <div>
+                      <h3 className="font-semibold text-charcoal">
+                        Key information captured
+                      </h3>
+                      {aiAnalysis.extractedInfo.length > 0 ? (
+                        <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-muted">
+                          {aiAnalysis.extractedInfo.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-1 text-slate-muted">
+                          No analysis details are available.
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <h3 className="font-semibold text-charcoal">
+                        Details that could help
+                      </h3>
+                      {aiAnalysis.uncertainOrMissingInfo.length > 0 ? (
+                        <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-muted">
+                          {aiAnalysis.uncertainOrMissingInfo.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-1 text-slate-muted">
+                          No additional information gaps were identified by the demo rules.
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-1 border-t border-border-subtle pt-3 text-slate-muted">
+                      <p>{aiAnalysis.evidenceSummary}</p>
+                      <p>No confidence score is generated for this simulation.</p>
+                      <p>
+                        Human review: {aiAnalysis.humanReviewStatus}
+                        {aiAnalysis.officerReviewNote
+                          ? ` — ${aiAnalysis.officerReviewNote}`
+                          : ""}
+                      </p>
+                      <p>Analysis recorded: {formatDateTime(aiAnalysis.generatedAt)}</p>
+                    </div>
+                  </>
+                ) : (
+                  <p className="leading-relaxed text-slate-muted">
+                    Analysis is pending. Your complaint remains available for
+                    tracking while it is pending.
+                  </p>
+                )}
+              </div>
+            </Card>
+
+            <Card>
+              <CardHeader
+                title="Suggested next steps"
+                description="General demo guidance, not official municipal instructions."
+              />
+              <ul className="list-disc space-y-2 pl-4 text-xs leading-relaxed text-slate-muted">
+                {nextSteps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ul>
+            </Card>
+
+            <Card>
+              <CardHeader title="Officer remarks" />
+              {officerRemarks.length > 0 ? (
+                <ul className="space-y-3">
+                  {officerRemarks.map((remark) => (
+                    <li
+                      key={remark.id}
+                      className="rounded-lg border border-border-subtle bg-ivory p-3 text-xs"
+                    >
+                      <p className="leading-relaxed text-charcoal">
+                        {remark.summary}
+                      </p>
+                      <p className="mt-1.5 text-slate-muted">
+                        {formatDateTime(remark.timestamp)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
               ) : (
-                <p className="text-xs leading-relaxed text-slate-muted">
-                  Explainable AI analysis is scheduled for Phase 5 and requires
-                  connected AI inference; no synthetic confidence scores are
-                  fabricated here.
+                <p className="text-xs text-slate-muted">
+                  No officer remarks have been recorded for this complaint.
                 </p>
               )}
             </Card>

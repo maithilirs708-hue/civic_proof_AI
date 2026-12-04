@@ -6,16 +6,19 @@ import {
   getCategoryById,
 } from "@/data/moodabidri";
 import { formatShortDate } from "@/lib/formatters";
-import type { Complaint } from "@/types";
+import type { AIAnalysisResult, Complaint } from "@/types";
 import { Badge } from "@/components/ui/Badge";
+import { AIAnalysisStatusBadge } from "./AIAnalysisStatusBadge";
 import { StatusBadge } from "./StatusBadge";
 import { PriorityIndicator } from "./PriorityIndicator";
 
 export function ComplaintCard({
   complaint,
+  analysis,
   hrefBase = "/complaints",
 }: {
   readonly complaint: Complaint;
+  readonly analysis?: AIAnalysisResult;
   readonly hrefBase?: string;
 }) {
   const category = getCategoryById(complaint.categoryId);
@@ -68,6 +71,28 @@ export function ComplaintCard({
                 {complaint.photoUrls.length > 1 ? "s" : ""}
               </span>
             </span>
+          ) : null}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <AIAnalysisStatusBadge
+            status={analysis?.analysisStatus ?? "Pending"}
+          />
+          {analysis ? (
+            <>
+              <Badge tone="neutral">
+                Suggested category:{" "}
+                {analysis.suggestedCategoryId
+                  ? getCategoryById(analysis.suggestedCategoryId)?.name ??
+                    "Not available"
+                  : "Not available"}
+              </Badge>
+              {analysis.suggestedSeverity ? (
+                <Badge tone="neutral">
+                  Suggested severity: {analysis.suggestedSeverity}
+                </Badge>
+              ) : null}
+            </>
           ) : null}
         </div>
 

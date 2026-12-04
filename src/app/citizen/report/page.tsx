@@ -89,7 +89,7 @@ export default function CitizenReportPage() {
 
     try {
       await new Promise((resolve) => setTimeout(resolve, 250));
-      const created = createComplaint({
+      const created = await createComplaint({
         title,
         description,
         categoryId,

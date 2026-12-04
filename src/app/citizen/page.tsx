@@ -35,6 +35,7 @@ const STATUS_FILTERS: ReadonlyArray<"All" | ComplaintStatus> = [
 export default function CitizenDashboardPage() {
   const {
     complaints,
+    aiAnalyses,
     notifications,
     markNotificationRead,
     markAllNotificationsRead,
@@ -68,6 +69,26 @@ export default function CitizenDashboardPage() {
 
   const pendingVerificationComplaints = useMemo(
     () => complaints.filter((c) => c.status === "Resolved"),
+    [complaints]
+  );
+
+  const analysisByComplaintId = useMemo(
+    () => new Map(aiAnalyses.map((analysis) => [analysis.complaintId, analysis])),
+    [aiAnalyses]
+  );
+
+  const recentActivity = useMemo(
+    () =>
+      complaints
+        .flatMap((complaint) =>
+          complaint.timeline.map((event) => ({ complaint, event }))
+        )
+        .sort(
+          (left, right) =>
+            new Date(right.event.timestamp).getTime() -
+            new Date(left.event.timestamp).getTime()
+        )
+        .slice(0, 5),
     [complaints]
   );
 
@@ -277,7 +298,11 @@ export default function CitizenDashboardPage() {
             ) : (
               <div className="space-y-4">
                 {filteredComplaints.map((complaint) => (
-                  <ComplaintCard key={complaint.id} complaint={complaint} />
+                  <ComplaintCard
+                    key={complaint.id}
+                    complaint={complaint}
+                    analysis={analysisByComplaintId.get(complaint.id)}
+                  />
                 ))}
               </div>
             )}
@@ -355,6 +380,40 @@ export default function CitizenDashboardPage() {
                       <p className="mt-1 leading-relaxed">{item.message}</p>
                       <p className="mt-1.5 text-[11px] text-slate-muted">
                         {formatDateTime(item.createdAt)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+
+            <Card>
+              <CardHeader
+                title="Recent activity"
+                description="Latest status events across your demo complaints."
+              />
+              {recentActivity.length === 0 ? (
+                <p className="text-xs text-slate-muted">
+                  Activity will appear after a complaint is submitted.
+                </p>
+              ) : (
+                <ul className="space-y-3">
+                  {recentActivity.map(({ complaint, event }) => (
+                    <li
+                      key={`${complaint.id}-${event.id}`}
+                      className="border-l-2 border-emerald-deep/30 pl-3"
+                    >
+                      <Link
+                        href={`/complaints/${complaint.id}`}
+                        className="text-xs font-semibold text-forest hover:underline"
+                      >
+                        {complaint.referenceNumber}
+                      </Link>
+                      <p className="mt-0.5 text-xs text-charcoal">
+                        {event.summary}
+                      </p>
+                      <p className="mt-1 text-[11px] text-slate-muted">
+                        {formatDateTime(event.timestamp)}
                       </p>
                     </li>
                   ))}

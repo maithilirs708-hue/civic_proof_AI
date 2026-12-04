@@ -61,3 +61,7 @@ export interface ComplaintServiceContract {
   verifyResolution(input: CitizenVerificationInput): Promise<ResolutionEvidence>;
   listNotifications(): Promise<readonly DemoNotification[]>;
 }
+
+export interface ComplaintAnalysisService {
+  analyzeComplaint(complaint: Complaint): Promise<AIAnalysisResult>;
+}

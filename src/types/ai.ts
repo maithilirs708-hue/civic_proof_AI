@@ -1,6 +1,12 @@
 import type { VerificationStatus } from "./local-context";
 
 export type ComplaintSeverity = "Low" | "Moderate" | "High" | "Urgent";
+export type AISeveritySuggestion = "Low" | "Medium" | "High" | "Critical";
+export type AIAnalysisStatus =
+  | "Pending"
+  | "Completed"
+  | "Failed"
+  | "Requires Review";
 
 export type HumanReviewStatus =
   | "Pending Officer Review"
@@ -14,14 +20,16 @@ export interface AIAnalysisResult {
   readonly isSyntheticDemo: boolean;
   readonly verificationLabel: VerificationStatus;
   readonly disclaimer: string;
-  readonly suggestedCategoryId: string;
-  readonly suggestedSeverity: ComplaintSeverity;
+  readonly analysisStatus: AIAnalysisStatus;
+  readonly suggestedCategoryId: string | null;
+  readonly categoryExplanation: string;
+  readonly suggestedSeverity: AISeveritySuggestion | null;
   readonly priorityExplanation: string;
   readonly extractedInfo: readonly string[];
   readonly evidenceSummary: string;
-  readonly confidence: number | null;
+  readonly confidence: null;
   readonly uncertainOrMissingInfo: readonly string[];
-  readonly suggestedServiceGroup: string;
+  readonly suggestedServiceGroup: string | null;
   readonly humanReviewStatus: HumanReviewStatus;
   readonly officerReviewNote?: string;
   readonly generatedAt: string;
