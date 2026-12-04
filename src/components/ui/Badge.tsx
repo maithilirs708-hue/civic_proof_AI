@@ -7,7 +7,9 @@ export type BadgeTone =
   | "emerald"
   | "lime"
   | "warning"
-  | "danger";
+  | "danger"
+  | "on-dark"
+  | "on-dark-subtle";
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
   neutral: "bg-surface-muted text-slate-muted border-border",
@@ -18,6 +20,8 @@ const TONE_CLASSES: Record<BadgeTone, string> = {
     "bg-[var(--civic-warning-bg)] text-[var(--civic-warning-text)] border-[var(--civic-warning-border)]",
   danger:
     "bg-[var(--civic-danger-bg)] text-[var(--civic-danger-text)] border-[var(--civic-danger-border)]",
+  "on-dark": "bg-ivory/15 text-ivory border-ivory/30",
+  "on-dark-subtle": "bg-forest-hover/80 text-ivory/90 border-ivory/25",
 };
 
 export function Badge({
