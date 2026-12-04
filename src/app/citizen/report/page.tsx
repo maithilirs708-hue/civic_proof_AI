@@ -37,6 +37,7 @@ const INITIAL_LOCATION: ComplaintLocation = buildComplaintLocation({
   wardNumber: null,
   localityReferenceId: null,
   landmarkOrAddress: "",
+  address: null,
   coordinates: null,
   outsideManualFlag: false,
 });
@@ -213,6 +214,13 @@ export default function CitizenReportPage() {
                   </dt>
                   <dd className="mt-0.5 font-semibold text-charcoal" lang={language}>
                     {text(submittedComplaint.location.localityDisplayLabel)}
+                    {submittedComplaint.location.address &&
+                    submittedComplaint.location.address !==
+                      submittedComplaint.location.localityDisplayLabel ? (
+                      <span className="mt-0.5 block font-normal text-slate-muted">
+                        {submittedComplaint.location.address}
+                      </span>
+                    ) : null}
                   </dd>
                 </div>
                 <div>

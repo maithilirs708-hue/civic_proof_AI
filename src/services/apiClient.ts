@@ -158,7 +158,47 @@ export const apiClient = {
     ),
   getNotifications: () =>
     request<readonly import("@/types").DemoNotification[]>("/notifications"),
+  reverseGeocode: (lat: number, lng: number, lang: "en" | "kn" = "en") =>
+    request<ReverseGeocodeResult>(
+      `/location/reverse-geocode?lat=${encodeURIComponent(String(lat))}&lng=${encodeURIComponent(String(lng))}&lang=${encodeURIComponent(lang)}`
+    ),
+  searchPlaces: (q: string, lang: "en" | "kn" = "en") =>
+    request<PlaceSearchResponse>(
+      `/location/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}`
+    ),
 };
+
+export interface ReverseGeocodeResult {
+  readonly address: string | null;
+  readonly displayName: string | null;
+  readonly nearestPlace: string | null;
+  readonly matchDistanceMeters: number | null;
+  readonly isApproximate: boolean;
+  readonly locality: string | null;
+  readonly city: string | null;
+  readonly state: string | null;
+  readonly country: string | null;
+  readonly cached: boolean;
+  readonly attribution: string;
+}
+
+export interface PlaceSearchResult {
+  readonly id: string;
+  readonly name: string;
+  readonly displayName: string;
+  readonly address: string;
+  readonly lat: number;
+  readonly lng: number;
+  readonly category: string | null;
+  readonly type: string | null;
+  readonly source: "nominatim" | "photon";
+}
+
+export interface PlaceSearchResponse {
+  readonly results: readonly PlaceSearchResult[];
+  readonly cached: boolean;
+  readonly attribution: string;
+}
 
 export interface AuthenticatedUser {
   readonly id: string;

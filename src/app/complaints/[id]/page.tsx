@@ -27,7 +27,10 @@ import { AIAnalysisStatusBadge } from "@/components/complaints/AIAnalysisStatusB
 import { StatusBadge } from "@/components/complaints/StatusBadge";
 import { PriorityIndicator } from "@/components/complaints/PriorityIndicator";
 import { Timeline } from "@/components/complaints/Timeline";
-import { LocationPickerMap } from "@/components/maps/LocationPickerMap";
+import {
+  LocationPickerMap,
+  MapDirectionsLinks,
+} from "@/components/maps/LocationPickerMap";
 import {
   ImageUpload,
   type UploadedPhotoItem,
@@ -381,9 +384,18 @@ export default function ComplaintTrackingPage() {
                     <p className="font-semibold text-charcoal">
                       {text(complaint.location.localityDisplayLabel)}
                     </p>
+                    {complaint.location.address &&
+                    complaint.location.address !==
+                      complaint.location.localityDisplayLabel ? (
+                      <p className="mt-0.5 text-charcoal">
+                        {complaint.location.address}
+                      </p>
+                    ) : null}
                     {complaint.location.landmarkOrAddress &&
                     complaint.location.landmarkOrAddress !==
-                      complaint.location.localityDisplayLabel ? (
+                      complaint.location.localityDisplayLabel &&
+                    complaint.location.landmarkOrAddress !==
+                      complaint.location.address ? (
                       <p className="mt-0.5 text-slate-muted">
                         {complaint.location.landmarkOrAddress}
                       </p>
@@ -405,6 +417,11 @@ export default function ComplaintTrackingPage() {
                       {text("Coordinates:")} {complaint.location.coordinates.lat},{" "}
                       {complaint.location.coordinates.lng}
                     </p>
+                    <div className="pt-0.5">
+                      <MapDirectionsLinks
+                        coordinates={complaint.location.coordinates}
+                      />
+                    </div>
                   </div>
                 ) : (
                   <p className="rounded-lg border border-border-subtle bg-ivory p-3 text-slate-muted">

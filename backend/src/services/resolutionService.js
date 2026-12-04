@@ -28,7 +28,11 @@ function evaluateDiscrepancies(complaint, input, submittedAt, missingOriginalPho
   } else if (missingOriginalPhotoUrls.length > 0) {
     add("original-reference", "Evidence Clarity", "At least one original photograph reference is unavailable on this server; review the retained reference before assessing the resolution.");
   }
-  const originalLabel = complaint.location.landmarkOrAddress.trim().toLowerCase();
+  const originalLabel = (
+    complaint.location.landmarkOrAddress ||
+    complaint.location.address ||
+    ""
+  ).trim().toLowerCase();
   const resolutionLabel = input.resolutionLocationLabel?.trim().toLowerCase();
   if (originalLabel && resolutionLabel && originalLabel !== resolutionLabel) {
     add("label", "Location", "The reported and resolution location labels differ; confirm the relationship manually.");
@@ -307,7 +311,10 @@ async function submitResolution(complaintId, input, requestOrigin, authenticated
         originalPhotos,
         resolutionPhotoUrl: input.resolutionPhotoUrl,
         resolutionPhotoAlt: input.resolutionPhotoAlt,
-        originalLocationLabel: complaint.location.landmarkOrAddress,
+        originalLocationLabel:
+          complaint.location.landmarkOrAddress ||
+          complaint.location.address ||
+          complaint.location.localityDisplayLabel,
         resolutionLocationLabel: input.resolutionLocationLabel,
         resolutionCoordinates: input.resolutionCoordinates || null,
         submittedAt,

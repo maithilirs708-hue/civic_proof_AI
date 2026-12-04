@@ -121,7 +121,8 @@ export function validateComplaintForm(
     location.wardNumber !== null ||
     location.localityReferenceId !== null ||
     location.coordinates !== null ||
-    location.landmarkOrAddress.trim().length >= 4;
+    location.landmarkOrAddress.trim().length >= 4 ||
+    Boolean(location.address && location.address.trim().length >= 4);
 
   if (!hasLocationDetail) {
     errors.location =

@@ -23,16 +23,19 @@ export default function LocationPickerMapInner({
   onSelectCoordinates,
   interactive = true,
   heightClass = "h-64",
+  accuracyMeters = null,
 }: {
   readonly coordinates: MapCoordinates | null;
   readonly onSelectCoordinates?: (coords: MapCoordinates) => void;
   readonly interactive?: boolean;
   readonly heightClass?: string;
+  readonly accuracyMeters?: number | null;
 }) {
   const { language, t } = useInterfaceLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
+  const accuracyCircleRef = useRef<L.Circle | null>(null);
   const onSelectRef = useRef(onSelectCoordinates);
 
   useEffect(() => {
@@ -76,6 +79,7 @@ export default function LocationPickerMapInner({
       map.remove();
       mapRef.current = null;
       markerRef.current = null;
+      accuracyCircleRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [interactive]);
@@ -88,24 +92,61 @@ export default function LocationPickerMapInner({
       const latLng: [number, number] = [coordinates.lat, coordinates.lng];
       const markerLabel = t("location.mapPin");
       if (!markerRef.current) {
-        markerRef.current = L.marker(latLng, {
+        const marker = L.marker(latLng, {
           icon: PIN_ICON,
+          draggable: interactive,
           alt: markerLabel,
           title: markerLabel,
         }).addTo(map);
+        if (interactive) {
+          marker.on("dragend", () => {
+            const pos = marker.getLatLng();
+            onSelectRef.current?.({
+              lat: Number(pos.lat.toFixed(6)),
+              lng: Number(pos.lng.toFixed(6)),
+            });
+          });
+        }
+        markerRef.current = marker;
+        map.setView(latLng, Math.max(map.getZoom(), 16), { animate: true });
       } else {
         markerRef.current.setLatLng(latLng);
         markerRef.current.options.alt = markerLabel;
         markerRef.current.options.title = markerLabel;
         markerRef.current.getElement()?.setAttribute("aria-label", markerLabel);
         markerRef.current.getElement()?.setAttribute("title", markerLabel);
+        map.panTo(latLng, { animate: true });
       }
-      map.panTo(latLng, { animate: true });
-    } else if (markerRef.current) {
-      markerRef.current.remove();
-      markerRef.current = null;
+
+      if (accuracyMeters && accuracyMeters > 0) {
+        if (!accuracyCircleRef.current) {
+          accuracyCircleRef.current = L.circle(latLng, {
+            radius: accuracyMeters,
+            color: "#133c2d",
+            weight: 1,
+            fillColor: "#133c2d",
+            fillOpacity: 0.1,
+            interactive: false,
+          }).addTo(map);
+        } else {
+          accuracyCircleRef.current.setLatLng(latLng);
+          accuracyCircleRef.current.setRadius(accuracyMeters);
+        }
+      } else if (accuracyCircleRef.current) {
+        accuracyCircleRef.current.remove();
+        accuracyCircleRef.current = null;
+      }
+    } else {
+      if (markerRef.current) {
+        markerRef.current.remove();
+        markerRef.current = null;
+      }
+      if (accuracyCircleRef.current) {
+        accuracyCircleRef.current.remove();
+        accuracyCircleRef.current = null;
+      }
     }
-  }, [coordinates, t]);
+  }, [accuracyMeters, coordinates, interactive, t]);
 
   return (
     <div

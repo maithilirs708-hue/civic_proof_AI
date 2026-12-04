@@ -38,3 +38,14 @@ test("unauthenticated direct upload requests are rejected", async (context) => {
   assert.equal(response.status, 401);
   assert.equal(body.error.code, "AUTHENTICATION_REQUIRED");
 });
+
+test("unauthenticated reverse-geocode requests are rejected", async (context) => {
+  const server = app.listen(0);
+  context.after(() => new Promise((resolve) => server.close(resolve)));
+  await new Promise((resolve) => server.once("listening", resolve));
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  const response = await fetch(`${baseUrl}/api/location/reverse-geocode?lat=13.0686&lng=74.9936`);
+  const body = await response.json();
+  assert.equal(response.status, 401);
+  assert.equal(body.error.code, "AUTHENTICATION_REQUIRED");
+});

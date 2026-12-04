@@ -29,6 +29,7 @@ export interface ComplaintLocation {
   readonly localityDisplayLabel: string;
   readonly planningAreaSettlementId: string | null;
   readonly landmarkOrAddress: string;
+  readonly address?: string | null;
   readonly coordinates: {
     readonly lat: number;
     readonly lng: number;

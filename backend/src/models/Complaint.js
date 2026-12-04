@@ -11,7 +11,8 @@ const locationSchema = new mongoose.Schema(
     localityReferenceId: { type: String, default: null },
     localityDisplayLabel: { type: String, required: true },
     planningAreaSettlementId: { type: String, default: null },
-    landmarkOrAddress: { type: String, required: true },
+    landmarkOrAddress: { type: String, default: "" },
+    address: { type: String, default: null },
     coordinates: { type: coordinateSchema, default: null },
     jurisdictionStatus: {
       type: String,

@@ -14,6 +14,7 @@ const location = z
     localityDisplayLabel: z.string().trim().min(1).max(160),
     planningAreaSettlementId: z.string().nullable(),
     landmarkOrAddress: z.string().trim().max(300),
+    address: z.string().trim().max(300).nullable().optional(),
     coordinates: coordinate.nullable(),
     jurisdictionStatus: z.enum([
       "Moodabidri TMC (Historical Ward Reference)",

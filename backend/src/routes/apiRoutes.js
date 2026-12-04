@@ -3,6 +3,7 @@ const fs = require("node:fs/promises");
 const complaints = require("./complaintRoutes");
 const complaintController = require("../controllers/complaintController");
 const analyticsController = require("../controllers/analyticsController");
+const locationController = require("../controllers/locationController");
 const { upload } = require("../middleware/upload");
 const { asyncHandler } = require("../utils/asyncHandler");
 const { loadSession, requireAuthenticated, requireRole, requireSameOriginForWrites } = require("../middleware/auth");
@@ -15,6 +16,7 @@ const { HttpError } = require("../utils/httpError");
 
 const router = express.Router();
 const uploadLimit = createRateLimiter({ limit: 30, windowMs: 60 * 60 * 1000 });
+const reverseGeocodeLimit = createRateLimiter({ limit: 60, windowMs: 60 * 1000 });
 router.get("/health", (_req, res) => {
   const connected = mongoose.connection.readyState === 1;
   res.status(connected ? 200 : 503).json({
@@ -28,6 +30,18 @@ router.get("/health", (_req, res) => {
 router.use(loadSession, requireSameOriginForWrites);
 router.use("/auth", authRoutes);
 router.use("/complaints", complaints);
+router.get(
+  "/location/reverse-geocode",
+  requireAuthenticated,
+  reverseGeocodeLimit,
+  asyncHandler(locationController.reverseGeocode)
+);
+router.get(
+  "/location/search",
+  requireAuthenticated,
+  reverseGeocodeLimit,
+  asyncHandler(locationController.search)
+);
 router.get(
   "/notifications",
   requireAuthenticated,

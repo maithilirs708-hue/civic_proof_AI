@@ -33,6 +33,21 @@ test("complaint validator applies contract defaults and rejects coordinate overf
     location: { ...validComplaint.location, coordinates: { lat: 99, lng: 0 } },
   });
   assert.equal(invalid.success, false);
+
+  const withAddress = createComplaintSchema.safeParse({
+    ...validComplaint,
+    location: {
+      ...validComplaint.location,
+      address: "Main Road, Moodabidri, Dakshina Kannada, Karnataka, 574227",
+    },
+  });
+  assert.equal(withAddress.success, true);
+
+  const withNullAddress = createComplaintSchema.safeParse({
+    ...validComplaint,
+    location: { ...validComplaint.location, address: null },
+  });
+  assert.equal(withNullAddress.success, true);
 });
 
 test("citizen must provide feedback when requesting reopening", () => {

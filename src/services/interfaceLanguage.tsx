@@ -129,9 +129,9 @@ const messages = {
     "location.landmarkPlaceholder":
       "For example: near the bus stand, opposite the school gate",
     "location.mapHelp":
-      "You can click the map to place a pin, or enter both coordinates below. The map does not show verified ward boundaries.",
+      "Click the map or drag the marker to adjust the location, use your current GPS location, or enter coordinates below. The map does not show verified ward boundaries.",
     "location.mapInteractive":
-      "Interactive OpenStreetMap location map. Keyboard users can enter coordinates in the fields provided.",
+      "Interactive OpenStreetMap location map. Click the map or drag the marker to adjust coordinates, or enter them in the fields provided.",
     "location.mapStatic":
       "OpenStreetMap location map showing the supplied location.",
     "location.mapPin": "Selected location map pin",
@@ -147,6 +147,47 @@ const messages = {
     "location.clearPin": "Clear map pin",
     "location.selectedPin": "Selected coordinates:",
     "location.pending": "Location pending verification",
+    "location.useCurrent": "Use My Current Location",
+    "location.detecting": "Detecting your current location…",
+    "location.geocoding": "Looking up street address…",
+    "location.detectedAddress": "Detected address",
+    "location.detectedAddressHelp":
+      "Auto-filled from your pinned map location. Drag the marker or edit the address field above if inaccurate.",
+    "location.retryAddress": "Retry address lookup",
+    "location.errorDenied":
+      "Location permission was denied. Click the map, drag a pin, or enter the address and coordinates manually.",
+    "location.errorUnavailable":
+      "Location services are unavailable on this device or browser. Place a pin on the map or enter the address manually.",
+    "location.errorTimeout":
+      "Location detection timed out. Please try again or place a pin on the map manually.",
+    "location.errorGeneric":
+      "Unable to detect your GPS location. Please place a pin on the map or enter the address manually.",
+    "location.errorOfflineAddress":
+      "Unable to look up the street address right now (offline or service busy). Your coordinates are kept; enter or verify the address manually.",
+    "location.noAddressFound":
+      "No readable street address was found for these coordinates. Please enter a nearby landmark or address.",
+    "location.addressAttribution": "Address lookup powered by OpenStreetMap.",
+    "location.searchLabel": "Search for a college, landmark, street, or address",
+    "location.searchPlaceholder":
+      "For example: Alva's Engineering College, Moodabidri, Karnataka",
+    "location.searchButton": "Search place",
+    "location.searching": "Searching places…",
+    "location.searchResultsTitle": "Matching places (select one to move the map pin):",
+    "location.searchNoResults":
+      "No matching places were found. Try adding the town or landmark name, or click the map to pin the spot manually.",
+    "location.searchError":
+      "Place search is temporarily unavailable. You can still click the map or enter coordinates manually.",
+    "location.searchMinChars": "Enter at least 2 characters to search.",
+    "location.gpsAccuracy": "GPS accuracy:",
+    "location.metersUnit": "m",
+    "location.poorAccuracyWarning":
+      "GPS accuracy is approximate. On laptops or indoor Wi-Fi, browser geolocation can drift toward a nearby road or landmark. Search for your exact place or drag the pin on the map.",
+    "location.approximateAddressNote":
+      "This address is an approximate nearby match from OpenStreetMap; your pinned coordinates are preserved unchanged. Edit the street/landmark field or drag the pin if needed.",
+    "location.sourceGps": "Detected via GPS",
+    "location.sourceSearch": "Selected from place search",
+    "location.sourceMap": "Pinned / adjusted on map",
+    "location.sourceManual": "Entered manually",
     "severity.Low": "Low",
     "severity.Moderate": "Moderate",
     "severity.High": "High",
@@ -267,9 +308,9 @@ const messages = {
     "location.landmarkPlaceholder":
       "ಉದಾಹರಣೆ: ಬಸ್ ನಿಲ್ದಾಣದ ಬಳಿ, ಶಾಲೆಯ ಗೇಟಿನ ಎದುರು",
     "location.mapHelp":
-      "ಪಿನ್ ಇರಿಸಲು ನಕ್ಷೆಯನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ ಅಥವಾ ಕೆಳಗೆ ಅಕ್ಷಾಂಶ ಮತ್ತು ರೇಖಾಂಶ ಎರಡನ್ನೂ ನಮೂದಿಸಿ. ಈ ನಕ್ಷೆಯಲ್ಲಿ ಪರಿಶೀಲಿತ ವಾರ್ಡ್ ಗಡಿಗಳಿಲ್ಲ.",
+      "ಸ್ಥಳವನ್ನು ಸರಿಹೊಂದಿಸಲು ನಕ್ಷೆಯನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ ಅಥವಾ ಪಿನ್ ಅನ್ನು ಎಳೆಯಿರಿ, ನಿಮ್ಮ ಪ್ರಸ್ತುತ GPS ಸ್ಥಳವನ್ನು ಬಳಸಿ ಅಥವಾ ಕೆಳಗೆ ನಿರ್ದೇಶಾಂಕಗಳನ್ನು ನಮೂದಿಸಿ. ಈ ನಕ್ಷೆಯಲ್ಲಿ ಪರಿಶೀಲಿತ ವಾರ್ಡ್ ಗಡಿಗಳಿಲ್ಲ.",
     "location.mapInteractive":
-      "ಸಂವಾದಾತ್ಮಕ OpenStreetMap ಸ್ಥಳ ನಕ್ಷೆ. ಕೀಬೋರ್ಡ್ ಬಳಕೆದಾರರು ನೀಡಿರುವ ಕ್ಷೇತ್ರಗಳಲ್ಲಿ ನಿರ್ದೇಶಾಂಕಗಳನ್ನು ನಮೂದಿಸಬಹುದು.",
+      "ಸಂವಾದಾತ್ಮಕ OpenStreetMap ಸ್ಥಳ ನಕ್ಷೆ. ನಿರ್ದೇಶಾಂಕಗಳನ್ನು ಸರಿಹೊಂದಿಸಲು ನಕ್ಷೆಯನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ, ಪಿನ್ ಅನ್ನು ಎಳೆಯಿರಿ ಅಥವಾ ನೀಡಿರುವ ಕ್ಷೇತ್ರಗಳಲ್ಲಿ ನಮೂದಿಸಿ.",
     "location.mapStatic":
       "ಒದಗಿಸಿದ ಸ್ಥಳವನ್ನು ತೋರಿಸುವ OpenStreetMap ನಕ್ಷೆ.",
     "location.mapPin": "ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳದ ನಕ್ಷೆ ಪಿನ್",
@@ -285,6 +326,47 @@ const messages = {
     "location.clearPin": "ನಕ್ಷೆ ಪಿನ್ ಅಳಿಸಿ",
     "location.selectedPin": "ಆಯ್ಕೆ ಮಾಡಿದ ನಿರ್ದೇಶಾಂಕಗಳು:",
     "location.pending": "ಸ್ಥಳ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ",
+    "location.useCurrent": "ನನ್ನ ಪ್ರಸ್ತುತ ಸ್ಥಳವನ್ನು ಬಳಸಿ",
+    "location.detecting": "ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಸ್ಥಳವನ್ನು ಪತ್ತೆಹಚ್ಚಲಾಗುತ್ತಿದೆ…",
+    "location.geocoding": "ರಸ್ತೆ ವಿಳಾಸವನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
+    "location.detectedAddress": "ಪತ್ತೆಯಾದ ವಿಳಾಸ",
+    "location.detectedAddressHelp":
+      "ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಮಾಡಿದ ಸ್ಥಳದಿಂದ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಭರ್ತಿಯಾಗಿದೆ. ತಪ್ಪಾಗಿದ್ದರೆ ಪಿನ್ ಅನ್ನು ಎಳೆಯಿರಿ ಅಥವಾ ಮೇಲಿನ ವಿಳಾಸವನ್ನು ತಿದ್ದುಪಡಿ ಮಾಡಿ.",
+    "location.retryAddress": "ವಿಳಾಸ ಹುಡುಕಾಟವನ್ನು ಮರುಪ್ರಯತ್ನಿಸಿ",
+    "location.errorDenied":
+      "ಸ್ಥಳದ ಅನುಮತಿಯನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ. ನಕ್ಷೆಯನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ, ಪಿನ್ ಎಳೆಯಿರಿ ಅಥವಾ ವಿಳಾಸ ಮತ್ತು ನಿರ್ದೇಶಾಂಕಗಳನ್ನು ಕೈಯಾರೆ ನಮೂದಿಸಿ.",
+    "location.errorUnavailable":
+      "ಈ ಸಾಧನ ಅಥವಾ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸ್ಥಳ ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ. ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಇರಿಸಿ ಅಥವಾ ವಿಳಾಸವನ್ನು ಕೈಯಾರೆ ನಮೂದಿಸಿ.",
+    "location.errorTimeout":
+      "ಸ್ಥಳ ಪತ್ತೆ ಸಮಯ ಮೀರಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಅನ್ನು ಕೈಯಾರೆ ಇರಿಸಿ.",
+    "location.errorGeneric":
+      "ನಿಮ್ಮ GPS ಸ್ಥಳವನ್ನು ಪತ್ತೆಹಚ್ಚಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಇರಿಸಿ ಅಥವಾ ವಿಳಾಸವನ್ನು ಕೈಯಾರೆ ನಮೂದಿಸಿ.",
+    "location.errorOfflineAddress":
+      "ಈಗ ರಸ್ತೆ ವಿಳಾಸವನ್ನು ಹುಡುಕಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ (ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದಿರಬಹುದು ಅಥವಾ ಸೇವೆ ಕಾರ್ಯನಿರತವಾಗಿದೆ). ನಿಮ್ಮ ನಿರ್ದೇಶಾಂಕಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ; ವಿಳಾಸವನ್ನು ಕೈಯಾರೆ ನಮೂದಿಸಿ ಅಥವಾ ಪರಿಶೀಲಿಸಿ.",
+    "location.noAddressFound":
+      "ಈ ನಿರ್ದೇಶಾಂಕಗಳಿಗೆ ಓದಬಲ್ಲ ರಸ್ತೆ ವಿಳಾಸ ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು ಹತ್ತಿರದ ಗುರುತು ಅಥವಾ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ.",
+    "location.addressAttribution": "ವಿಳಾಸ ಹುಡುಕಾಟವು OpenStreetMap ಆಧಾರಿತವಾಗಿದೆ.",
+    "location.searchLabel": "ಕಾಲೇಜು, ಗುರುತು, ರಸ್ತೆ ಅಥವಾ ವಿಳಾಸವನ್ನು ಹುಡುಕಿ",
+    "location.searchPlaceholder":
+      "ಉದಾಹರಣೆ: Alva's Engineering College, Moodabidri, Karnataka",
+    "location.searchButton": "ಸ್ಥಳ ಹುಡುಕಿ",
+    "location.searching": "ಸ್ಥಳಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
+    "location.searchResultsTitle": "ಹೊಂದಾಣಿಕೆಯ ಸ್ಥಳಗಳು (ನಕ್ಷೆ ಪಿನ್ ಸರಿಸಲು ಒಂದನ್ನು ಆಯ್ಕೆಮಾಡಿ):",
+    "location.searchNoResults":
+      "ಯಾವುದೇ ಹೊಂದಾಣಿಕೆಯ ಸ್ಥಳ ಕಂಡುಬಂದಿಲ್ಲ. ಪಟ್ಟಣ ಅಥವಾ ಹತ್ತಿರದ ಗುರುತನ್ನು ಸೇರಿಸಿ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಇರಿಸಿ.",
+    "location.searchError":
+      "ಸ್ಥಳ ಹುಡುಕಾಟ ಈಗ ಲಭ್ಯವಿಲ್ಲ. ನೀವು ನಕ್ಷೆಯನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ ಅಥವಾ ನಿರ್ದೇಶಾಂಕಗಳನ್ನು ಕೈಯಾರೆ ನಮೂದಿಸಬಹುದು.",
+    "location.searchMinChars": "ಹುಡುಕಲು ಕನಿಷ್ಠ 2 ಅಕ್ಷರಗಳನ್ನು ನಮೂದಿಸಿ.",
+    "location.gpsAccuracy": "GPS ನಿಖರತೆ:",
+    "location.metersUnit": "ಮೀ",
+    "location.poorAccuracyWarning":
+      "GPS ನಿಖರತೆ ಅಂದಾಜು ಮಾತ್ರ. ಲ್ಯಾಪ್‌ಟಾಪ್ ಅಥವಾ ಒಳಾಂಗಣ ವೈ-ಫೈನಲ್ಲಿ ಬ್ರೌಸರ್ ಸ್ಥಳವು ಹತ್ತಿರದ ರಸ್ತೆ ಅಥವಾ ಗುರುತಿನ ಕಡೆ ಸರಿಯಬಹುದು. ನಿಖರವಾದ ಸ್ಥಳವನ್ನು ಹುಡುಕಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಅನ್ನು ಎಳೆಯಿರಿ.",
+    "location.approximateAddressNote":
+      "ಈ ವಿಳಾಸವು OpenStreetMap ನ ಹತ್ತಿರದ ಅಂದಾಜು ಹೊಂದಾಣಿಕೆಯಾಗಿದೆ; ನಿಮ್ಮ ಪಿನ್ ಮಾಡಿದ ನಿರ್ದೇಶಾಂಕಗಳನ್ನು ಬದಲಾಯಿಸದೆ ಉಳಿಸಲಾಗಿದೆ. ಅಗತ್ಯವಿದ್ದರೆ ವಿಳಾಸವನ್ನು ತಿದ್ದುಪಡಿ ಮಾಡಿ ಅಥವಾ ಪಿನ್ ಎಳೆಯಿರಿ.",
+    "location.sourceGps": "GPS ಮೂಲಕ ಪತ್ತೆಯಾಗಿದೆ",
+    "location.sourceSearch": "ಸ್ಥಳ ಹುಡುಕಾಟದಿಂದ ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ",
+    "location.sourceMap": "ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ / ಸರಿಹೊಂದಿಸಲಾಗಿದೆ",
+    "location.sourceManual": "ಕೈಯಾರೆ ನಮೂದಿಸಲಾಗಿದೆ",
     "severity.Low": "ಕಡಿಮೆ",
     "severity.Moderate": "ಮಧ್ಯಮ",
     "severity.High": "ಹೆಚ್ಚು",

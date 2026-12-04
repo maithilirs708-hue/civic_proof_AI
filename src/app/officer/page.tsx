@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ClipboardCheck,
+  MapPin,
   Search,
   ShieldAlert,
 } from "lucide-react";
@@ -35,7 +36,11 @@ import {
   LoadingState,
 } from "@/components/ui/States";
 import { StatusBadge } from "@/components/complaints/StatusBadge";
-import { LocationPickerMap, type MapCoordinates } from "@/components/maps/LocationPickerMap";
+import {
+  LocationPickerMap,
+  MapDirectionsLinks,
+  type MapCoordinates,
+} from "@/components/maps/LocationPickerMap";
 import { CoordinateInputFields } from "@/components/maps/CoordinateInputFields";
 import { getLocalityById } from "@/data/moodabidri";
 import { useInterfaceLanguage } from "@/services/interfaceLanguage";
@@ -758,6 +763,72 @@ function OfficerComplaintPanel({
             </p>
           </div>
         ) : null}
+      </Card>
+
+      <Card>
+        <CardHeader title={text("Reported location")} />
+        <div className="space-y-3 text-xs">
+          <div className="flex items-start gap-2">
+            <MapPin
+              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-deep"
+              aria-hidden="true"
+            />
+            <div className="space-y-1">
+              <p className="font-semibold text-charcoal">
+                {text(complaint.location.localityDisplayLabel)}
+              </p>
+              {complaint.location.address &&
+              complaint.location.address !==
+                complaint.location.localityDisplayLabel ? (
+                <p className="text-charcoal">
+                  <span className="font-medium text-slate-muted">
+                    {text("Reported address")}:
+                  </span>{" "}
+                  {complaint.location.address}
+                </p>
+              ) : null}
+              {complaint.location.landmarkOrAddress &&
+              complaint.location.landmarkOrAddress !==
+                complaint.location.localityDisplayLabel &&
+              complaint.location.landmarkOrAddress !==
+                complaint.location.address ? (
+                <p className="text-slate-muted">
+                  {complaint.location.landmarkOrAddress}
+                </p>
+              ) : null}
+              {!complaint.location.address &&
+              !complaint.location.landmarkOrAddress ? (
+                <p className="text-slate-muted">
+                  {text("No street address or landmark was recorded for this complaint.")}
+                </p>
+              ) : null}
+              <p className="text-slate-muted">
+                {text(`Jurisdiction: ${complaint.location.jurisdictionStatus}`)}
+              </p>
+            </div>
+          </div>
+
+          {complaint.location.coordinates ? (
+            <div className="space-y-2.5 pt-1">
+              <LocationPickerMap
+                coordinates={complaint.location.coordinates}
+                interactive={false}
+                heightClass="h-56"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-mono text-[11px] text-slate-muted">
+                  {text("Coordinates:")} {complaint.location.coordinates.lat},{" "}
+                  {complaint.location.coordinates.lng}
+                </p>
+                <MapDirectionsLinks coordinates={complaint.location.coordinates} />
+              </div>
+            </div>
+          ) : (
+            <p className="rounded-lg border border-border-subtle bg-ivory p-3 text-slate-muted">
+              {text("No map coordinates were pinned for this complaint.")}
+            </p>
+          )}
+        </div>
       </Card>
 
       <Card>
