@@ -1,6 +1,6 @@
 # CivicProof AI
 
-CivicProof AI is a civic reporting and accountability prototype set in Moodabidri, Karnataka. The Next.js application uses a separate Express API and MongoDB backend for complaint data. The interface remains a demonstration; role switching is not authentication.
+CivicProof AI is a civic reporting and accountability prototype set in Moodabidri, Karnataka. The Next.js application uses a separate Express API and MongoDB backend for complaint data. Local development keeps role previews for the demonstration; production mode uses self-hosted citizen and officer accounts.
 
 ## Run locally
 
@@ -18,7 +18,11 @@ npm run dev
 npm run api:dev
 ```
 
-The API listens on port `4000` by default. `npm run api:start` runs it without file watching. Configure `MONGODB_URI`, `PORT`, `CLIENT_ORIGIN`, `UPLOAD_DIR`, and `MAX_FILE_SIZE` in `.env`. `NEXT_PUBLIC_API_BASE_URL` points the browser to the API. Never put MongoDB credentials in a `NEXT_PUBLIC_*` variable.
+The API listens on port `4000` by default. `npm run api:start` runs it without file watching. Configure `MONGODB_URI`, `PORT`, `CLIENT_ORIGIN`, `UPLOAD_DIR`, and `MAX_FILE_SIZE` in `.env`. Keep `NEXT_PUBLIC_API_BASE_URL=/api` and set `CIVICPROOF_API_ORIGIN` to the backend origin so the Next.js server proxies API and image requests on the frontend origin. Never put MongoDB credentials in a `NEXT_PUBLIC_*` variable.
+
+Outside production mode, authentication and role checks are intentionally bypassed for the local synthetic-data demonstration. In production mode, citizens can register through `/auth/register`; registrations always create Citizen accounts. Create an Officer account from the backend environment with `OFFICER_EMAIL` and `OFFICER_PASSWORD`, then run `npm run api:create-officer`. The script reports success or failure but never prints the supplied password.
+
+Passwords are hashed with Node.js `scrypt`; sessions use random opaque tokens in HttpOnly, SameSite=Strict cookies, while only token hashes are persisted in MongoDB. Sessions expire after eight hours. Citizen complaint reads are restricted to complaints owned by their account; officer workflow operations and analytics require an Officer account. Upload ownership is enforced, and resolution photographs are shared with the owning citizen. Set `CLIENT_ORIGIN` to the exact frontend origin in production; wildcard CORS is rejected there.
 
 ## Backend API
 
@@ -56,9 +60,9 @@ Complaint list filters include `status`, `categoryId`, `severity`, `wardNumber`,
 
 Analysis is deterministic and advisory: it never calls an AI provider or inspects image contents. Suggestions require municipal officer review. Resolution checks flag missing/uncertain evidence and do not establish that work was performed. Ward/locality data are historical references; current boundaries and municipal jurisdiction are not verified.
 
-Resolution audit events include actor role, an unverified demo identity label, and no authenticated actor ID because this prototype has no authentication. Evidence files use unique upload names and are referenced in MongoDB, but there is no cryptographic signature, content hash, or tamper-proof storage. The database audit history is an application record, not proof against privileged modification.
+In authenticated production-mode workflows, complaint timeline and resolution audit events record the account ID and email of the acting user. Local demo events remain explicitly unverified. Evidence files use unique upload names and are referenced in MongoDB, but there is no cryptographic signature, content hash, or tamper-proof storage. The database audit history is an application record, not proof against privileged modification.
 
-The backend fails closed with `503 AUTHENTICATION_NOT_CONFIGURED` for complaint-record reads, officer/citizen workflow mutations, notifications, and upload access when `NODE_ENV=production`. Local demo workflows remain available outside production. This is a deployment safeguard, not authentication: do not expose real complaint data or enable these operations in production until server-verified identity, role authorization, and citizen ownership checks are implemented.
+This authentication is a foundational self-hosted implementation, not a production security certification. Email addresses are not verified; password reset, MFA, account recovery/disablement, distributed rate limiting, and transactional multi-document workflows are not implemented. Rate limiting is in-memory and per backend process. Review operational controls, backups, TLS termination, secret management, and account lifecycle procedures before handling real civic records.
 
 ### Complaint analysis demo
 
@@ -83,7 +87,7 @@ The UI uses `src/services/apiClient.ts` and `src/services/demoStore.tsx` to load
 3. Submit resolution evidence and use the complaint tracking page to confirm or dispute it.
 4. Visit **CivicPulse** for backend-derived complaint data.
 
-Role switching only previews the user interface. It is not authentication or authorization.
+In local development, role switching only previews the interface and is not authentication or authorization. In production mode, role previews are hidden; authenticated identity and server-side authorization determine access.
 
 ## Validation
 

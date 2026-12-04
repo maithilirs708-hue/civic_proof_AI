@@ -45,9 +45,9 @@ test("unauthenticated demo operations are disabled in production", async (t) => 
   ];
 
   for (const response of await Promise.all(protectedRequests)) {
-    assert.equal(response.status, 503);
+    assert.equal(response.status, 401);
     const body = await response.json();
-    assert.equal(body.error.code, "AUTHENTICATION_NOT_CONFIGURED");
+    assert.equal(body.error.code, "AUTHENTICATION_REQUIRED");
     assert.ok(body.requestId);
   }
 });

@@ -8,10 +8,19 @@ const { errorHandler } = require("./middleware/errorHandler");
 const {
   disableUnauthenticatedDemoRouteInProduction,
 } = require("./middleware/demoSecurity");
+const {
+  loadSession,
+  requireAuthenticated,
+  requireUploadedAssetAccess,
+} = require("./middleware/auth");
 const { HttpError } = require("./utils/httpError");
 
 const app = express();
 const allowedOrigins = env.corsOrigin.split(",").map((origin) => origin.trim());
+
+if (process.env.NODE_ENV === "production" && allowedOrigins.includes("*")) {
+  throw new Error("Wildcard CORS origins are not allowed in production.");
+}
 
 app.disable("x-powered-by");
 app.use((req, res, next) => {
@@ -21,6 +30,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use(cors({
+  credentials: true,
   origin(origin, callback) {
     if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
       callback(null, true);
@@ -30,10 +40,15 @@ app.use(cors({
   },
 }));
 app.use(express.json({ limit: "10mb" }));
-app.use(
-  "/uploads",
+app.get(
+  "/uploads/:filename",
+  loadSession,
   disableUnauthenticatedDemoRouteInProduction,
-  express.static(path.resolve(env.uploadDir), { fallthrough: false, index: false })
+  requireAuthenticated,
+  requireUploadedAssetAccess,
+  (req, res, next) => {
+    res.sendFile(req.params.filename, { root: path.resolve(env.uploadDir) }, next);
+  }
 );
 app.use("/api", apiRoutes);
 app.use((req, _res, next) => {

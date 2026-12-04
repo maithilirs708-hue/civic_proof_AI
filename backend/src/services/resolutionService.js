@@ -4,6 +4,7 @@ const { randomUUID } = require("node:crypto");
 const { env } = require("../config/env");
 const Complaint = require("../models/Complaint");
 const ResolutionEvidence = require("../models/ResolutionEvidence");
+const UploadedAsset = require("../models/UploadedAsset");
 const { toComplaintResponse, toResolutionResponse } = require("./mappingService");
 const { HttpError } = require("../utils/httpError");
 
@@ -107,15 +108,17 @@ async function originalPhotoAvailable(photoUrl, requestOrigin) {
   }
 }
 
-function createAuditEvent(action, timestamp, actorRole, summary, versionNumber, supportingPhotoUrl) {
+function createAuditEvent(action, timestamp, actorRole, summary, versionNumber, supportingPhotoUrl, authenticatedUser) {
   return {
     id: randomUUID(),
     action,
     timestamp,
     actorRole,
-    actorLabel: actorRole === "Citizen" ? "Citizen (unverified demo actor)" : "Municipal officer (unverified demo actor)",
-    actorId: null,
-    actorIdentityStatus: "Unverified",
+    actorLabel: authenticatedUser
+      ? `${actorRole === "Citizen" ? "Citizen" : "Municipal officer"} (verified account)`
+      : `${actorRole === "Citizen" ? "Citizen" : "Municipal officer"} (unverified demo actor)`,
+    actorId: authenticatedUser?.id ?? null,
+    actorIdentityStatus: authenticatedUser ? "Verified" : "Unverified",
     summary,
     versionNumber,
     ...(supportingPhotoUrl ? { supportingPhotoUrl } : {}),
@@ -156,16 +159,18 @@ async function getLinkedResolution(complaint) {
   return resolution;
 }
 
-function createComplaintTimelineEvent(timestamp, status, previousStatus, actorRole, summary) {
+function createComplaintTimelineEvent(timestamp, status, previousStatus, actorRole, summary, authenticatedUser) {
   return {
     id: randomUUID(),
     timestamp,
     status,
     ...(previousStatus === status ? {} : { previousStatus }),
     actorRole,
-    actorLabel: `${actorRole === "Citizen" ? "Citizen" : "Municipal officer"} (unverified demo actor)`,
-    actorId: null,
-    actorIdentityStatus: "Unverified",
+    actorLabel: authenticatedUser
+      ? `${actorRole === "Citizen" ? "Citizen" : "Municipal officer"} (verified account)`
+      : `${actorRole === "Citizen" ? "Citizen" : "Municipal officer"} (unverified demo actor)`,
+    actorId: authenticatedUser?.id ?? null,
+    actorIdentityStatus: authenticatedUser ? "Verified" : "Unverified",
     summary,
   };
 }
@@ -176,7 +181,7 @@ async function getResolution(complaintId) {
   return toResolutionResponse(await getLinkedResolution(complaint));
 }
 
-async function submitResolution(complaintId, input, requestOrigin) {
+async function submitResolution(complaintId, input, requestOrigin, authenticatedUser = null) {
   const complaintDoc = await Complaint.findById(complaintId);
   if (!complaintDoc) throw new HttpError(404, "COMPLAINT_NOT_FOUND", "Complaint was not found.");
   if (complaintDoc.status !== "In Progress" && complaintDoc.status !== "Reopened") {
@@ -187,6 +192,22 @@ async function submitResolution(complaintId, input, requestOrigin) {
     );
   }
   await requireUploadedFile(input.resolutionPhotoUrl, requestOrigin, "Resolution photograph");
+  if (process.env.NODE_ENV === "production") {
+    const filename = parseUploadReference(input.resolutionPhotoUrl, requestOrigin);
+    const uploadedAsset = await UploadedAsset.findOne({
+      filename,
+      ownerId: authenticatedUser?.id,
+    }).select("_id").lean();
+    if (!uploadedAsset) {
+      throw new HttpError(422, "INVALID_EVIDENCE_REFERENCE", "Resolution evidence must be uploaded by the authenticated officer.");
+    }
+    if (complaintDoc.reporterUserId) {
+      await UploadedAsset.updateOne(
+        { _id: uploadedAsset._id },
+        { $addToSet: { sharedWith: complaintDoc.reporterUserId } }
+      );
+    }
+  }
 
   const complaint = toComplaintResponse(complaintDoc);
   const submittedAt = new Date();
@@ -226,7 +247,9 @@ async function submitResolution(complaintId, input, requestOrigin) {
       submittedAt,
       "Municipal Officer",
       "Officer submitted a new resolution evidence version.",
-      versionNumber
+      versionNumber,
+      undefined,
+      authenticatedUser
     );
     resolution = await ResolutionEvidence.findOneAndUpdate(
       {
@@ -265,7 +288,9 @@ async function submitResolution(complaintId, input, requestOrigin) {
       submittedAt,
       "Municipal Officer",
       "Officer submitted the initial resolution evidence.",
-      1
+      1,
+      undefined,
+      authenticatedUser
     );
     try {
       resolution = await ResolutionEvidence.create({
@@ -316,7 +341,8 @@ async function submitResolution(complaintId, input, requestOrigin) {
           "Resolved",
           previousStatus,
           "Municipal Officer",
-          "Resolution evidence submitted; awaiting citizen verification."
+          "Resolution evidence submitted; awaiting citizen verification.",
+          authenticatedUser
         ),
       },
     },
@@ -328,7 +354,7 @@ async function submitResolution(complaintId, input, requestOrigin) {
   return toResolutionResponse(resolution);
 }
 
-async function recordCitizenAction(complaintId, resolutionId, input, requestOrigin) {
+async function recordCitizenAction(complaintId, resolutionId, input, requestOrigin, authenticatedUser = null) {
   const complaint = await Complaint.findById(complaintId);
   if (!complaint) throw new HttpError(404, "COMPLAINT_NOT_FOUND", "Complaint was not found.");
   const linkedResolution = await getLinkedResolution(complaint);
@@ -341,6 +367,16 @@ async function recordCitizenAction(complaintId, resolutionId, input, requestOrig
   }
   if (input.supportingPhotoUrl) {
     await requireUploadedFile(input.supportingPhotoUrl, requestOrigin, "Supporting photograph");
+    if (process.env.NODE_ENV === "production") {
+      const filename = parseUploadReference(input.supportingPhotoUrl, requestOrigin);
+      const ownedAsset = await UploadedAsset.findOne({
+        filename,
+        ownerId: authenticatedUser?.id,
+      }).select("_id").lean();
+      if (!ownedAsset) {
+        throw new HttpError(422, "INVALID_EVIDENCE_REFERENCE", "Supporting evidence must be uploaded by the authenticated citizen.");
+      }
+    }
   }
   const action = input.action === "confirm" ? "CitizenConfirmed" : "CitizenDisputed";
   const nextVerificationStatus = input.action === "confirm"
@@ -357,7 +393,8 @@ async function recordCitizenAction(complaintId, resolutionId, input, requestOrig
     "Citizen",
     summary,
     linkedResolution.currentVersion,
-    input.supportingPhotoUrl
+    input.supportingPhotoUrl,
+    authenticatedUser
   );
   const resolution = await ResolutionEvidence.findOneAndUpdate(
     {
@@ -394,7 +431,8 @@ async function recordCitizenAction(complaintId, resolutionId, input, requestOrig
           nextStatus,
           "Resolved",
           "Citizen",
-          summary
+          summary,
+          authenticatedUser
         ),
       },
     },
@@ -406,25 +444,27 @@ async function recordCitizenAction(complaintId, resolutionId, input, requestOrig
   return toResolutionResponse(resolution);
 }
 
-async function verifyResolution(complaintId, resolutionId, input, requestOrigin) {
+async function verifyResolution(complaintId, resolutionId, input, requestOrigin, authenticatedUser = null) {
   return recordCitizenAction(
     complaintId,
     resolutionId,
     input,
-    requestOrigin
+    requestOrigin,
+    authenticatedUser
   );
 }
 
-async function verifyLatestResolution(complaintId, input, requestOrigin) {
-  return recordCitizenAction(complaintId, null, input, requestOrigin);
+async function verifyLatestResolution(complaintId, input, requestOrigin, authenticatedUser = null) {
+  return recordCitizenAction(complaintId, null, input, requestOrigin, authenticatedUser);
 }
 
-async function disputeResolution(complaintId, input, requestOrigin) {
+async function disputeResolution(complaintId, input, requestOrigin, authenticatedUser = null) {
   return recordCitizenAction(
     complaintId,
     null,
     { ...input, action: "reopen", feedback: input.reason },
-    requestOrigin
+    requestOrigin,
+    authenticatedUser
   );
 }
 

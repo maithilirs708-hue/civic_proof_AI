@@ -1,6 +1,6 @@
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ??
-  "http://localhost:4000/api";
+  "/api";
 
 interface ApiEnvelope<T> {
   data: T;
@@ -11,6 +11,17 @@ interface ApiEnvelope<T> {
   };
 }
 
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code: string | null
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 async function request<T>(
   path: string,
   init?: RequestInit
@@ -19,6 +30,7 @@ async function request<T>(
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
+      credentials: init?.credentials ?? "include",
       headers: {
         "Content-Type": "application/json",
         ...init?.headers,
@@ -34,10 +46,10 @@ async function request<T>(
     | ApiEnvelope<T>
     | null;
   if (!response.ok) {
-    throw new Error(
-      payload?.error?.message ??
-        payload?.message ??
-        `The CivicProof API returned HTTP ${response.status}.`
+    throw new ApiError(
+      payload?.error?.message ?? payload?.message ?? `The CivicProof API returned HTTP ${response.status}.`,
+      response.status,
+      payload?.error?.code ?? null
     );
   }
   if (!payload || !("data" in payload)) {
@@ -47,6 +59,19 @@ async function request<T>(
 }
 
 export const apiClient = {
+  login: (email: string, password: string) =>
+    request<{ user: AuthenticatedUser }>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+  register: (email: string, password: string) =>
+    request<{ user: AuthenticatedUser }>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+  logout: () =>
+    request<{ loggedOut: boolean }>("/auth/logout", { method: "POST" }),
+  me: () => request<{ user: AuthenticatedUser | null }>("/auth/me"),
   health: () => request<{ status: string }>("/health"),
   listComplaints: (query = "") =>
     request<readonly import("@/types").Complaint[]>(`/complaints${query}`),
@@ -126,3 +151,9 @@ export const apiClient = {
   getNotifications: () =>
     request<readonly import("@/types").DemoNotification[]>("/notifications"),
 };
+
+export interface AuthenticatedUser {
+  readonly id: string;
+  readonly email: string;
+  readonly role: "Citizen" | "Officer";
+}

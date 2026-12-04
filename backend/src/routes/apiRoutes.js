@@ -1,16 +1,23 @@
 const express = require("express");
+const fs = require("node:fs/promises");
 const complaints = require("./complaintRoutes");
 const complaintController = require("../controllers/complaintController");
 const analyticsController = require("../controllers/analyticsController");
 const { upload } = require("../middleware/upload");
 const { asyncHandler } = require("../utils/asyncHandler");
+const { loadSession, requireAuthenticated, requireRole, requireSameOriginForWrites } = require("../middleware/auth");
+const { createRateLimiter } = require("../middleware/rateLimit");
+const UploadedAsset = require("../models/UploadedAsset");
+const authRoutes = require("./authRoutes");
 const { env } = require("../config/env");
 const mongoose = require("mongoose");
+const { HttpError } = require("../utils/httpError");
 const {
   disableUnauthenticatedDemoRouteInProduction,
 } = require("../middleware/demoSecurity");
 
 const router = express.Router();
+const uploadLimit = createRateLimiter({ limit: 30, windowMs: 60 * 60 * 1000 });
 router.get("/health", (_req, res) => {
   const connected = mongoose.connection.readyState === 1;
   res.status(connected ? 200 : 503).json({
@@ -21,42 +28,74 @@ router.get("/health", (_req, res) => {
     },
   });
 });
+router.use(loadSession, requireSameOriginForWrites);
+router.use("/auth", authRoutes);
 router.use("/complaints", complaints);
 router.get(
   "/notifications",
   disableUnauthenticatedDemoRouteInProduction,
   complaintController.notifications
 );
-router.get("/analytics", asyncHandler(analyticsController.summary));
-router.get("/analytics/summary", asyncHandler(analyticsController.summary));
-router.get("/analytics/categories", asyncHandler(analyticsController.categories));
-router.get("/analytics/trends", asyncHandler(analyticsController.trends));
-router.get("/analytics/wards", asyncHandler(analyticsController.wards));
-router.get("/analytics/map", asyncHandler(analyticsController.map));
+router.get("/analytics", requireRole("Officer"), asyncHandler(analyticsController.summary));
+router.get("/analytics/summary", requireRole("Officer"), asyncHandler(analyticsController.summary));
+router.get("/analytics/categories", requireRole("Officer"), asyncHandler(analyticsController.categories));
+router.get("/analytics/trends", requireRole("Officer"), asyncHandler(analyticsController.trends));
+router.get("/analytics/wards", requireRole("Officer"), asyncHandler(analyticsController.wards));
+router.get("/analytics/map", requireRole("Officer"), asyncHandler(analyticsController.map));
 router.patch(
   "/analyses/:analysisId/review",
   disableUnauthenticatedDemoRouteInProduction,
+  requireRole("Officer"),
   asyncHandler(complaintController.reviewAnalysis)
 );
+function requireDatabase(_req, _res, next) {
+  if (mongoose.connection.readyState !== 1) {
+    next(new HttpError(503, "DATABASE_UNAVAILABLE", "The database is temporarily unavailable."));
+    return;
+  }
+  next();
+}
+
 router.post(
   "/uploads",
   disableUnauthenticatedDemoRouteInProduction,
+  requireAuthenticated,
+  uploadLimit,
+  requireDatabase,
   upload.single("file"),
-  (req, res, next) => {
+  asyncHandler(async (req, res, next) => {
     if (!req.file) {
       next(Object.assign(new Error("Choose an image to upload."), { status: 400, code: "MISSING_FILE" }));
       return;
     }
+    try {
+      await UploadedAsset.create({
+        filename: req.file.filename,
+        ownerId: req.auth?.user.id ?? null,
+      });
+    } catch (error) {
+      try {
+        await fs.unlink(req.file.path);
+      } catch (cleanupError) {
+        if (cleanupError.code !== "ENOENT") {
+          throw new AggregateError(
+            [error, cleanupError],
+            "Upload metadata failed and the uploaded file could not be removed."
+          );
+        }
+      }
+      throw error;
+    }
     res.status(201).json({
       data: {
-        url: `${req.protocol}://${req.get("host")}/uploads/${encodeURIComponent(req.file.filename)}`,
+        url: `/uploads/${encodeURIComponent(req.file.filename)}`,
         fileName: req.file.filename,
         mimeType: req.file.mimetype,
         sizeBytes: req.file.size,
         maxSizeBytes: env.maxUploadBytes,
       },
     });
-  }
+  })
 );
 
 module.exports = router;

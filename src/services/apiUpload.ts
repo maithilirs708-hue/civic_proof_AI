@@ -1,6 +1,6 @@
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ??
-  "http://localhost:4000/api";
+  "/api";
 
 export async function uploadImage(file: File): Promise<string> {
   const form = new FormData();
@@ -10,6 +10,7 @@ export async function uploadImage(file: File): Promise<string> {
     response = await fetch(`${API_BASE_URL}/uploads`, {
       method: "POST",
       body: form,
+      credentials: "include",
     });
   } catch {
     throw new Error(

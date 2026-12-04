@@ -10,7 +10,7 @@ async function submit(req, res) {
   const input = parse(submitResolutionSchema, req.body);
   const requestOrigin = `${req.protocol}://${req.get("host")}`;
   res.status(201).json({
-    data: await resolutions.submitResolution(req.params.id, input, requestOrigin),
+    data: await resolutions.submitResolution(req.params.id, input, requestOrigin, req.auth?.user ?? null),
   });
 }
 
@@ -22,7 +22,8 @@ async function verify(req, res) {
       req.params.id,
       req.params.resolutionId,
       input,
-      requestOrigin
+      requestOrigin,
+      req.auth?.user ?? null
     ),
   });
 }
@@ -34,7 +35,8 @@ async function verifyPublic(req, res) {
     data: await resolutions.verifyLatestResolution(
       req.params.id,
       input,
-      requestOrigin
+      requestOrigin,
+      req.auth?.user ?? null
     ),
   });
 }
@@ -49,7 +51,8 @@ async function dispute(req, res) {
     data: await resolutions.disputeResolution(
       req.params.id,
       input,
-      requestOrigin
+      requestOrigin,
+      req.auth?.user ?? null
     ),
   });
 }

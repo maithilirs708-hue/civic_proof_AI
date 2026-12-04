@@ -9,11 +9,15 @@ const {
 
 async function create(req, res) {
   const input = parse(createComplaintSchema, req.body);
-  res.status(201).json({ data: await complaints.createComplaint(input) });
+  res.status(201).json({
+    data: await complaints.createComplaint(input, req.auth?.user ?? null),
+  });
 }
 
 async function list(req, res) {
-  res.json({ data: await complaints.listComplaints(req.query) });
+  res.json({
+    data: await complaints.listComplaints(req.query, req.auth?.user ?? null),
+  });
 }
 
 async function getById(req, res) {
@@ -22,7 +26,7 @@ async function getById(req, res) {
 
 async function update(req, res) {
   const input = parse(updateComplaintSchema, req.body);
-  res.json({ data: await complaints.updateComplaint(req.params.id, input) });
+  res.json({ data: await complaints.updateComplaint(req.params.id, input, req.auth?.user ?? null) });
 }
 
 async function getAnalysis(req, res) {
@@ -31,15 +35,22 @@ async function getAnalysis(req, res) {
 
 async function reviewAnalysis(req, res) {
   const input = parse(reviewSchema, req.body);
-  res.json({ data: await complaints.reviewAnalysis(req.params.analysisId, input) });
+  res.json({ data: await complaints.reviewAnalysis(req.params.analysisId, input, req.auth?.user ?? null) });
 }
 
-async function notifications(_req, res) {
-  res.json({ data: await complaints.listNotifications() });
+async function notifications(req, res) {
+  res.json({
+    data: await complaints.listNotifications(req.auth?.user ?? null),
+  });
 }
 
 async function getByReference(req, res) {
-  res.json({ data: await complaints.getComplaintByReference(req.params.referenceId) });
+  res.json({
+    data: await complaints.getComplaintByReference(
+      req.params.referenceId,
+      req.auth?.user ?? null
+    ),
+  });
 }
 
 async function analyze(req, res) {
@@ -51,20 +62,21 @@ async function timeline(req, res) {
 }
 
 async function reviewComplaint(req, res) {
-  res.json({ data: await complaints.updateComplaint(req.params.id, parse(updateComplaintSchema, req.body)) });
+  res.json({ data: await complaints.updateComplaint(req.params.id, parse(updateComplaintSchema, req.body), req.auth?.user ?? null) });
 }
 
 async function updateStatus(req, res) {
   res.json({
     data: await complaints.updateStatus(
       req.params.id,
-      parse(updateStatusSchema, req.body)
+      parse(updateStatusSchema, req.body),
+      req.auth?.user ?? null
     ),
   });
 }
 
 async function addRemarks(req, res) {
-  res.json({ data: await complaints.addRemarks(req.params.id, req.body) });
+  res.json({ data: await complaints.addRemarks(req.params.id, req.body, req.auth?.user ?? null) });
 }
 
 module.exports = {

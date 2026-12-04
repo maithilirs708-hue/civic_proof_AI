@@ -36,7 +36,7 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-async function createComplaint(input) {
+async function createComplaint(input, authenticatedUser = null) {
   if (!CATEGORIES[input.categoryId]) {
     throw new HttpError(400, "INVALID_CATEGORY", "Select a supported service category.");
   }
@@ -57,13 +57,18 @@ async function createComplaint(input) {
     updatedAt: now,
     slaTargetHours: SLA_HOURS[input.categoryId],
     slaPolicyStatus: "Configurable demonstration target",
-    reporterLabel: input.reporterLabel || "Anonymous citizen",
+    reporterLabel: authenticatedUser
+      ? "Authenticated citizen"
+      : input.reporterLabel || "Anonymous citizen",
+    reporterUserId: authenticatedUser?.id ?? null,
     timeline: [{
       id: randomUUID(),
       timestamp: now,
       status: "Submitted",
       actorRole: "Citizen",
-      actorLabel: input.reporterLabel || "Citizen",
+      actorLabel: authenticatedUser ? "Authenticated citizen" : input.reporterLabel || "Citizen",
+      actorId: authenticatedUser?.id ?? null,
+      actorIdentityStatus: authenticatedUser ? "Verified" : "Unverified",
       summary: "Complaint submitted.",
     }],
   });
@@ -79,6 +84,7 @@ async function createComplaint(input) {
   await AIAnalysis.create({
     ...analysis,
     complaintId: complaint.id,
+    ownerId: authenticatedUser?.id ?? null,
     generatedAt: now,
     officerReviewedAt: null,
   });
@@ -98,6 +104,7 @@ async function createComplaint(input) {
   await Notification.create({
     id: randomUUID(),
     complaintId: complaint.id,
+    ownerId: authenticatedUser?.id ?? null,
     referenceNumber: complaint.referenceNumber,
     title: "Complaint received",
     message: `Your report ${complaint.referenceNumber} has been submitted for review.`,
@@ -108,8 +115,11 @@ async function createComplaint(input) {
   return toComplaintResponse(complaintDoc);
 }
 
-async function listComplaints(query = {}) {
+async function listComplaints(query = {}, authenticatedUser = null) {
   const filter = {};
+  if (process.env.NODE_ENV === "production" && authenticatedUser?.role === "Citizen") {
+    filter.reporterUserId = authenticatedUser.id;
+  }
   if (query.status) filter.status = query.status;
   if (query.categoryId) filter.categoryId = query.categoryId;
   if (query.severity) filter.severity = query.severity;
@@ -134,7 +144,7 @@ async function getComplaintResponse(id) {
   return toComplaintResponse(await getComplaint(id));
 }
 
-async function updateComplaint(id, input) {
+async function updateComplaint(id, input, authenticatedUser = null) {
   const doc = await getComplaint(id);
   const previousStatus = doc.status;
   if (input.status && input.status !== doc.status) {
@@ -155,15 +165,16 @@ async function updateComplaint(id, input) {
     status: doc.status,
     ...(doc.status === previousStatus ? {} : { previousStatus }),
     actorRole: "Municipal Officer",
-    actorLabel: "Municipal officer",
-    actorId: null,
-    actorIdentityStatus: "Unverified",
+    actorLabel: authenticatedUser ? "Verified municipal officer" : "Municipal officer (unverified demo actor)",
+    actorId: authenticatedUser?.id ?? null,
+    actorIdentityStatus: authenticatedUser ? "Verified" : "Unverified",
     summary: input.note || `Complaint updated${input.status ? ` to ${input.status}` : ""}.`,
   });
   await doc.save();
   await Notification.create({
     id: randomUUID(),
     complaintId: String(doc._id),
+    ownerId: doc.reporterUserId ?? null,
     referenceNumber: doc.referenceNumber,
     title: "Complaint status updated",
     message: input.note || `Your complaint is now ${doc.status}.`,
@@ -180,7 +191,7 @@ async function getAnalysis(id) {
   return toAnalysisResponse(analysis);
 }
 
-async function reviewAnalysis(analysisId, input) {
+async function reviewAnalysis(analysisId, input, authenticatedUser = null) {
   const analysis = await AIAnalysis.findOne({ id: analysisId });
   if (!analysis) throw new HttpError(404, "ANALYSIS_NOT_FOUND", "Analysis was not found.");
   if (input.officerCategoryOverrideId && !CATEGORIES[input.officerCategoryOverrideId]) {
@@ -205,9 +216,9 @@ async function reviewAnalysis(analysisId, input) {
       timestamp: now,
       status: complaint.status,
       actorRole: "Municipal Officer",
-      actorLabel: "Municipal officer",
-      actorId: null,
-      actorIdentityStatus: "Unverified",
+      actorLabel: authenticatedUser ? "Verified municipal officer" : "Municipal officer (unverified demo actor)",
+      actorId: authenticatedUser?.id ?? null,
+      actorIdentityStatus: authenticatedUser ? "Verified" : "Unverified",
       summary: input.note || `Analysis ${input.reviewStatus.toLowerCase()}.`,
     });
     await complaint.save();
@@ -215,13 +226,21 @@ async function reviewAnalysis(analysisId, input) {
   return toAnalysisResponse(analysis);
 }
 
-async function listNotifications() {
-  const docs = await Notification.find().sort({ createdAt: -1 }).limit(200).lean();
+async function listNotifications(authenticatedUser = null) {
+  const filter =
+    process.env.NODE_ENV === "production" && authenticatedUser?.role === "Citizen"
+      ? { ownerId: authenticatedUser.id }
+      : {};
+  const docs = await Notification.find(filter).sort({ createdAt: -1 }).limit(200).lean();
   return docs.map(toNotificationResponse);
 }
 
-async function getComplaintByReference(referenceId) {
-  const doc = await Complaint.findOne({ referenceNumber: referenceId });
+async function getComplaintByReference(referenceId, authenticatedUser = null) {
+  const filter = { referenceNumber: referenceId };
+  if (process.env.NODE_ENV === "production" && authenticatedUser?.role === "Citizen") {
+    filter.reporterUserId = authenticatedUser.id;
+  }
+  const doc = await Complaint.findOne(filter);
   if (!doc) throw new HttpError(404, "COMPLAINT_NOT_FOUND", "Complaint was not found.");
   return toComplaintResponse(doc);
 }
@@ -286,7 +305,7 @@ async function getTimeline(id) {
     .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
 }
 
-async function updateStatus(id, input) {
+async function updateStatus(id, input, authenticatedUser = null) {
   const doc = await getComplaint(id);
   const status = input.status;
   const previousStatus = doc.status;
@@ -300,9 +319,9 @@ async function updateStatus(id, input) {
     status,
     ...(status === previousStatus ? {} : { previousStatus }),
     actorRole: "Municipal Officer",
-    actorLabel: "Municipal officer",
-    actorId: null,
-    actorIdentityStatus: "Unverified",
+    actorLabel: authenticatedUser ? "Verified municipal officer" : "Municipal officer (unverified demo actor)",
+    actorId: authenticatedUser?.id ?? null,
+    actorIdentityStatus: authenticatedUser ? "Verified" : "Unverified",
     summary: input.note?.trim() || `Complaint moved to ${status}.`,
   });
   await doc.save();
@@ -343,7 +362,7 @@ function assertStatusTransition(doc, status, nextServiceGroup = doc.assignedServ
   }
 }
 
-async function addRemarks(id, input) {
+async function addRemarks(id, input, authenticatedUser = null) {
   if (!input.remark || typeof input.remark !== "string" || input.remark.trim().length < 1) {
     throw new HttpError(400, "VALIDATION_ERROR", "Remark is required.");
   }
@@ -355,9 +374,9 @@ async function addRemarks(id, input) {
     timestamp: now,
     status: doc.status,
     actorRole: "Municipal Officer",
-    actorLabel: "Municipal officer",
-    actorId: null,
-    actorIdentityStatus: "Unverified",
+    actorLabel: authenticatedUser ? "Verified municipal officer" : "Municipal officer (unverified demo actor)",
+    actorId: authenticatedUser?.id ?? null,
+    actorIdentityStatus: authenticatedUser ? "Verified" : "Unverified",
     summary: input.remark.trim(),
   });
   await doc.save();

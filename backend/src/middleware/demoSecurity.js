@@ -1,15 +1,11 @@
 function disableUnauthenticatedDemoRouteInProduction(req, res, next) {
-  if (process.env.NODE_ENV !== "production") {
+  if (process.env.NODE_ENV !== "production" || req.auth) {
     next();
     return;
   }
 
-  res.status(503).json({
-    error: {
-      code: "AUTHENTICATION_NOT_CONFIGURED",
-      message:
-        "This demonstration API has no authenticated identity provider; this operation is disabled in production.",
-    },
+  res.status(401).json({
+    error: { code: "AUTHENTICATION_REQUIRED", message: "Sign in to continue." },
     requestId: req.requestId,
   });
 }

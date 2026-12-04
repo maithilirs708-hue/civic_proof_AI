@@ -94,6 +94,12 @@ const complaintSchema = new mongoose.Schema(
     timeline: { type: [timelineEventSchema], default: [] },
     aiAnalysisId: { type: String, default: null },
     resolutionEvidenceId: { type: String, default: null },
+    reporterUserId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      index: true,
+    },
     reporterLabel: { type: String, required: true, default: "Anonymous citizen" },
   },
   { timestamps: false, versionKey: false }

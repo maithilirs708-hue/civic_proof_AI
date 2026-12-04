@@ -4,6 +4,7 @@ const notificationSchema = new mongoose.Schema(
   {
     id: { type: String, required: true, unique: true },
     complaintId: { type: String, required: true, index: true },
+    ownerId: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null, index: true },
     referenceNumber: { type: String, required: true },
     title: { type: String, required: true },
     message: { type: String, required: true },
