@@ -41,11 +41,16 @@ async function logout(req, res) {
 }
 
 function me(req, res, next) {
-  if (process.env.NODE_ENV === "production" && !req.auth) {
+  if (!req.auth) {
+    if (req.invalidSession) {
+      clearSessionCookie(res);
+      next(new HttpError(401, "SESSION_EXPIRED", "Your session expired. Please sign in again."));
+      return;
+    }
     next(new HttpError(401, "AUTHENTICATION_REQUIRED", "Sign in to continue."));
     return;
   }
-  res.json({ data: { user: req.auth?.user ?? null } });
+  res.json({ data: { user: req.auth.user } });
 }
 
 module.exports = { login, logout, me, register };

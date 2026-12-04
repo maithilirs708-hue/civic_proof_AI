@@ -12,9 +12,6 @@ const authRoutes = require("./authRoutes");
 const { env } = require("../config/env");
 const mongoose = require("mongoose");
 const { HttpError } = require("../utils/httpError");
-const {
-  disableUnauthenticatedDemoRouteInProduction,
-} = require("../middleware/demoSecurity");
 
 const router = express.Router();
 const uploadLimit = createRateLimiter({ limit: 30, windowMs: 60 * 60 * 1000 });
@@ -33,7 +30,7 @@ router.use("/auth", authRoutes);
 router.use("/complaints", complaints);
 router.get(
   "/notifications",
-  disableUnauthenticatedDemoRouteInProduction,
+  requireAuthenticated,
   complaintController.notifications
 );
 router.get("/analytics", requireRole("Officer"), asyncHandler(analyticsController.summary));
@@ -44,7 +41,6 @@ router.get("/analytics/wards", requireRole("Officer"), asyncHandler(analyticsCon
 router.get("/analytics/map", requireRole("Officer"), asyncHandler(analyticsController.map));
 router.patch(
   "/analyses/:analysisId/review",
-  disableUnauthenticatedDemoRouteInProduction,
   requireRole("Officer"),
   asyncHandler(complaintController.reviewAnalysis)
 );
@@ -58,7 +54,6 @@ function requireDatabase(_req, _res, next) {
 
 router.post(
   "/uploads",
-  disableUnauthenticatedDemoRouteInProduction,
   requireAuthenticated,
   uploadLimit,
   requireDatabase,

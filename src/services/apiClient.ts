@@ -1,6 +1,7 @@
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ??
   "/api";
+export const SESSION_EXPIRED_EVENT = "civicproof:session-expired";
 
 interface ApiEnvelope<T> {
   data: T;
@@ -46,6 +47,13 @@ async function request<T>(
     | ApiEnvelope<T>
     | null;
   if (!response.ok) {
+    if (
+      response.status === 401 &&
+      !["/auth/login", "/auth/register", "/auth/me"].includes(path) &&
+      typeof window !== "undefined"
+    ) {
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    }
     throw new ApiError(
       payload?.error?.message ?? payload?.message ?? `The CivicProof API returned HTTP ${response.status}.`,
       response.status,

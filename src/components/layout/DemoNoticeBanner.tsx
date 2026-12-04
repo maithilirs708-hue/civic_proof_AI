@@ -1,32 +1,20 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { RotateCcw, ShieldAlert } from "lucide-react";
-import type { DemoRole } from "@/services/contracts";
+import { ShieldAlert } from "lucide-react";
 import { useDemoStore } from "@/services/demoStore";
 import { useAuth } from "@/services/authContext";
 import { Button } from "@/components/ui/Button";
 import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
-const ROLE_OPTIONS: ReadonlyArray<{ value: DemoRole }> = [
-  { value: "public" },
-  { value: "citizen" },
-  { value: "officer" },
-];
-
 export function DemoNoticeBanner() {
   const router = useRouter();
-  const { isDemoMode, user, logout } = useAuth();
-  const [logoutError, setLogoutError] = useState<string | null>(null);
-  const {
-    activeRole,
-    switchDemoRole,
-    refreshData,
-    storageWarning,
-    isLoading,
-  } = useDemoStore();
+  const { user, isLoading: isAuthLoading, logout } = useAuth();
+  const { storageWarning, isLoading } = useDemoStore();
   const { language, t } = useInterfaceLanguage();
+  const [logoutError, setLogoutError] = useState<string | null>(null);
 
   return (
     <div className="border-b border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] text-charcoal">
@@ -38,55 +26,17 @@ export function DemoNoticeBanner() {
           />
           <p className="leading-snug">
             <span className="font-semibold text-[var(--civic-warning-text)]">
-              <span lang={language}>
-                {isDemoMode ? t("demo.mode") : "Authenticated Access"}
-              </span>
+              <span lang="en">{user ? "Authenticated account" : "Account required"}</span>
             </span>{" "}
-            <span lang={language}>
-              {isDemoMode
-                ? t("demo.notice")
-                : "This prototype uses self-hosted accounts; account access does not imply production readiness."}
+            <span lang="en">
+              {user
+                ? `Signed in as ${user.role}. Complaint records are demonstration data.`
+                : "Sign in as a citizen to file complaints. Complaint records are demonstration data."}
             </span>
           </p>
         </div>
 
-        {isDemoMode ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <label htmlFor="demo-role-select" className="sr-only" lang={language}>
-              {t("demo.role")}
-            </label>
-            <select
-              id="demo-role-select"
-              value={activeRole}
-              onChange={(event) => switchDemoRole(event.target.value as DemoRole)}
-              className="h-11 rounded-md border border-border bg-surface px-2.5 text-xs font-medium text-charcoal sm:h-8"
-            >
-              {ROLE_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value} lang={language}>
-                  {t(
-                    option.value === "public"
-                      ? "demo.public"
-                      : option.value === "citizen"
-                        ? "demo.citizen"
-                        : "demo.officer"
-                  )}
-                </option>
-              ))}
-            </select>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={refreshData}
-              title={t("demo.refreshTitle")}
-              disabled={isLoading}
-              aria-busy={isLoading}
-              aria-label={isLoading ? t("demo.loading") : t("demo.refresh")}
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span lang={language}>{t("demo.refresh")}</span>
-            </Button>
-          </div>
-        ) : user ? (
+        {user ? (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium">{user.email}</span>
             <Button
@@ -107,6 +57,21 @@ export function DemoNoticeBanner() {
               Sign out
             </Button>
           </div>
+        ) : !isAuthLoading ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/auth/sign-in"
+              className="font-medium text-forest underline-offset-4 hover:underline"
+            >
+              Sign in
+            </Link>
+            <Link
+              href="/auth/register"
+              className="font-medium text-forest underline-offset-4 hover:underline"
+            >
+              Create account
+            </Link>
+          </div>
         ) : null}
       </div>
       {storageWarning ? (
@@ -125,7 +90,10 @@ export function DemoNoticeBanner() {
         </p>
       ) : null}
       {logoutError ? (
-        <p role="alert" className="mx-auto max-w-7xl px-4 pb-2 text-xs font-medium text-[var(--civic-danger-text)] sm:px-6 lg:px-8">
+        <p
+          role="alert"
+          className="mx-auto max-w-7xl px-4 pb-2 text-xs font-medium text-[var(--civic-danger-text)] sm:px-6 lg:px-8"
+        >
           {logoutError}
         </p>
       ) : null}

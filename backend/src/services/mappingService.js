@@ -5,6 +5,7 @@ function toIso(value) {
 function toComplaintResponse(doc) {
   if (!doc) return null;
   const value = typeof doc.toObject === "function" ? doc.toObject() : doc;
+  const reporterAccount = value.reporterUserId;
   return {
     id: String(value._id || value.id),
     referenceNumber: value.referenceNumber,
@@ -32,7 +33,10 @@ function toComplaintResponse(doc) {
     })),
     aiAnalysisId: value.aiAnalysisId ?? null,
     resolutionEvidenceId: value.resolutionEvidenceId ?? null,
-    reporterLabel: value.reporterLabel,
+    reporterLabel:
+      reporterAccount && typeof reporterAccount === "object" && reporterAccount.email
+        ? reporterAccount.email
+        : value.reporterLabel,
   };
 }
 

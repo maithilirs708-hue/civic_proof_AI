@@ -308,6 +308,12 @@ export default function ComplaintTrackingPage() {
                   </dd>
                 </div>
                 <div>
+                  <dt className="font-medium text-slate-muted">Reported by</dt>
+                  <dd className="mt-0.5 break-all text-charcoal">
+                    {complaint.reporterLabel}
+                  </dd>
+                </div>
+                <div>
                   <dt className="font-medium text-slate-muted">Last Updated</dt>
                   <dd className="mt-0.5 text-charcoal">
                     {formatDateTime(complaint.updatedAt)}

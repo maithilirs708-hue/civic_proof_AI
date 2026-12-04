@@ -28,7 +28,6 @@ import type {
 export const DEMO_STORAGE_KEY = "civicproof_synthetic_demo_state_v1";
 
 interface DemoStoreContextValue {
-  readonly isDemoMode: boolean;
   readonly activeRole: DemoRole;
   readonly complaints: readonly Complaint[];
   readonly aiAnalyses: readonly AIAnalysisResult[];
@@ -36,7 +35,6 @@ interface DemoStoreContextValue {
   readonly notifications: readonly DemoNotification[];
   readonly storageWarning: string | null;
   readonly isLoading: boolean;
-  readonly switchDemoRole: (role: DemoRole) => void;
   readonly createComplaint: (input: CreateComplaintInput) => Promise<Complaint>;
   readonly updateComplaint: (input: UpdateComplaintInput) => Promise<Complaint>;
   readonly updateAnalysisReview: (
@@ -64,13 +62,9 @@ export function DemoStoreProvider({
 }: {
   readonly children: React.ReactNode;
 }) {
-  const { user, isLoading: isAuthLoading, isDemoMode } = useAuth();
-  const [selectedDemoRole, setSelectedDemoRole] = useState<DemoRole>("public");
-  const activeRole: DemoRole = isDemoMode
-    ? selectedDemoRole
-    : user?.role === "Officer"
-      ? "officer"
-      : "citizen";
+  const { user, isLoading: isAuthLoading } = useAuth();
+  const activeRole: DemoRole =
+    user?.role === "Officer" ? "officer" : user ? "citizen" : "public";
   const [complaints, setComplaints] = useState<readonly Complaint[]>([]);
   const [aiAnalyses, setAiAnalyses] = useState<readonly AIAnalysisResult[]>([]);
   const [resolutions, setResolutions] = useState<readonly ResolutionEvidence[]>([]);
@@ -79,7 +73,7 @@ export function DemoStoreProvider({
   const [isLoading, setIsLoading] = useState(true);
 
   const refresh = useCallback(async () => {
-    if (!isDemoMode && !user) {
+    if (!user) {
       setComplaints([]);
       setAiAnalyses([]);
       setResolutions([]);
@@ -118,7 +112,7 @@ export function DemoStoreProvider({
     } finally {
       setIsLoading(false);
     }
-  }, [isDemoMode, user]);
+  }, [user]);
 
   useEffect(() => {
     if (isAuthLoading) return;
@@ -127,10 +121,6 @@ export function DemoStoreProvider({
     }, 0);
     return () => window.clearTimeout(timer);
   }, [isAuthLoading, refresh]);
-
-  const switchDemoRole = useCallback((role: DemoRole) => {
-    if (isDemoMode) setSelectedDemoRole(role);
-  }, [isDemoMode]);
 
   const createComplaint = useCallback(
     async (input: CreateComplaintInput): Promise<Complaint> => {
@@ -224,7 +214,6 @@ export function DemoStoreProvider({
 
   const value = useMemo<DemoStoreContextValue>(
     () => ({
-      isDemoMode,
       activeRole,
       complaints,
       aiAnalyses,
@@ -232,7 +221,6 @@ export function DemoStoreProvider({
       notifications,
       storageWarning,
       isLoading,
-      switchDemoRole,
       createComplaint,
       updateComplaint,
       updateAnalysisReview,
@@ -244,14 +232,12 @@ export function DemoStoreProvider({
     }),
     [
       activeRole,
-      isDemoMode,
       complaints,
       aiAnalyses,
       resolutions,
       notifications,
       storageWarning,
       isLoading,
-      switchDemoRole,
       createComplaint,
       updateComplaint,
       updateAnalysisReview,

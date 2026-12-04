@@ -182,6 +182,12 @@ async function getResolution(complaintId) {
 }
 
 async function submitResolution(complaintId, input, requestOrigin, authenticatedUser = null) {
+  if (!authenticatedUser) {
+    throw new HttpError(401, "AUTHENTICATION_REQUIRED", "Sign in to submit resolution evidence.");
+  }
+  if (authenticatedUser.role !== "Officer") {
+    throw new HttpError(403, "FORBIDDEN", "Only officers can submit resolution evidence.");
+  }
   const complaintDoc = await Complaint.findById(complaintId);
   if (!complaintDoc) throw new HttpError(404, "COMPLAINT_NOT_FOUND", "Complaint was not found.");
   if (complaintDoc.status !== "In Progress" && complaintDoc.status !== "Reopened") {
@@ -192,21 +198,19 @@ async function submitResolution(complaintId, input, requestOrigin, authenticated
     );
   }
   await requireUploadedFile(input.resolutionPhotoUrl, requestOrigin, "Resolution photograph");
-  if (process.env.NODE_ENV === "production") {
-    const filename = parseUploadReference(input.resolutionPhotoUrl, requestOrigin);
-    const uploadedAsset = await UploadedAsset.findOne({
-      filename,
-      ownerId: authenticatedUser?.id,
-    }).select("_id").lean();
-    if (!uploadedAsset) {
-      throw new HttpError(422, "INVALID_EVIDENCE_REFERENCE", "Resolution evidence must be uploaded by the authenticated officer.");
-    }
-    if (complaintDoc.reporterUserId) {
-      await UploadedAsset.updateOne(
-        { _id: uploadedAsset._id },
-        { $addToSet: { sharedWith: complaintDoc.reporterUserId } }
-      );
-    }
+  const filename = parseUploadReference(input.resolutionPhotoUrl, requestOrigin);
+  const uploadedAsset = await UploadedAsset.findOne({
+    filename,
+    ownerId: authenticatedUser.id,
+  }).select("_id").lean();
+  if (!uploadedAsset) {
+    throw new HttpError(422, "INVALID_EVIDENCE_REFERENCE", "Resolution evidence must be uploaded by the authenticated officer.");
+  }
+  if (complaintDoc.reporterUserId) {
+    await UploadedAsset.updateOne(
+      { _id: uploadedAsset._id },
+      { $addToSet: { sharedWith: complaintDoc.reporterUserId } }
+    );
   }
 
   const complaint = toComplaintResponse(complaintDoc);
@@ -355,6 +359,12 @@ async function submitResolution(complaintId, input, requestOrigin, authenticated
 }
 
 async function recordCitizenAction(complaintId, resolutionId, input, requestOrigin, authenticatedUser = null) {
+  if (!authenticatedUser) {
+    throw new HttpError(401, "AUTHENTICATION_REQUIRED", "Sign in to respond to resolution evidence.");
+  }
+  if (authenticatedUser.role !== "Citizen") {
+    throw new HttpError(403, "FORBIDDEN", "Only citizens can respond to resolution evidence.");
+  }
   const complaint = await Complaint.findById(complaintId);
   if (!complaint) throw new HttpError(404, "COMPLAINT_NOT_FOUND", "Complaint was not found.");
   const linkedResolution = await getLinkedResolution(complaint);
@@ -367,15 +377,13 @@ async function recordCitizenAction(complaintId, resolutionId, input, requestOrig
   }
   if (input.supportingPhotoUrl) {
     await requireUploadedFile(input.supportingPhotoUrl, requestOrigin, "Supporting photograph");
-    if (process.env.NODE_ENV === "production") {
-      const filename = parseUploadReference(input.supportingPhotoUrl, requestOrigin);
-      const ownedAsset = await UploadedAsset.findOne({
-        filename,
-        ownerId: authenticatedUser?.id,
-      }).select("_id").lean();
-      if (!ownedAsset) {
-        throw new HttpError(422, "INVALID_EVIDENCE_REFERENCE", "Supporting evidence must be uploaded by the authenticated citizen.");
-      }
+    const filename = parseUploadReference(input.supportingPhotoUrl, requestOrigin);
+    const ownedAsset = await UploadedAsset.findOne({
+      filename,
+      ownerId: authenticatedUser.id,
+    }).select("_id").lean();
+    if (!ownedAsset) {
+      throw new HttpError(422, "INVALID_EVIDENCE_REFERENCE", "Supporting evidence must be uploaded by the authenticated citizen.");
     }
   }
   const action = input.action === "confirm" ? "CitizenConfirmed" : "CitizenDisputed";

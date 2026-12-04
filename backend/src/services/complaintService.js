@@ -37,6 +37,12 @@ function escapeRegex(value) {
 }
 
 async function createComplaint(input, authenticatedUser = null) {
+  if (!authenticatedUser) {
+    throw new HttpError(401, "AUTHENTICATION_REQUIRED", "Sign in to submit a complaint.");
+  }
+  if (authenticatedUser.role !== "Citizen") {
+    throw new HttpError(403, "FORBIDDEN", "Only citizen accounts can submit complaints.");
+  }
   if (!CATEGORIES[input.categoryId]) {
     throw new HttpError(400, "INVALID_CATEGORY", "Select a supported service category.");
   }
@@ -112,12 +118,13 @@ async function createComplaint(input, authenticatedUser = null) {
     read: false,
     isSyntheticDemo: true,
   });
+  await complaintDoc.populate("reporterUserId", "email");
   return toComplaintResponse(complaintDoc);
 }
 
 async function listComplaints(query = {}, authenticatedUser = null) {
   const filter = {};
-  if (process.env.NODE_ENV === "production" && authenticatedUser?.role === "Citizen") {
+  if (authenticatedUser?.role === "Citizen") {
     filter.reporterUserId = authenticatedUser.id;
   }
   if (query.status) filter.status = query.status;
@@ -130,7 +137,12 @@ async function listComplaints(query = {}, authenticatedUser = null) {
   }
   const limit = Math.min(Math.max(Number.parseInt(query.limit || "100", 10) || 100, 1), 200);
   const skip = Math.max(Number.parseInt(query.skip || "0", 10) || 0, 0);
-  const docs = await Complaint.find(filter).sort({ submittedAt: -1 }).skip(skip).limit(limit).lean();
+  const docs = await Complaint.find(filter)
+    .populate("reporterUserId", "email")
+    .sort({ submittedAt: -1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
   return docs.map(toComplaintResponse);
 }
 
@@ -141,7 +153,9 @@ async function getComplaint(id) {
 }
 
 async function getComplaintResponse(id) {
-  return toComplaintResponse(await getComplaint(id));
+  const doc = await Complaint.findById(id).populate("reporterUserId", "email");
+  if (!doc) throw new HttpError(404, "COMPLAINT_NOT_FOUND", "Complaint was not found.");
+  return toComplaintResponse(doc);
 }
 
 async function updateComplaint(id, input, authenticatedUser = null) {
@@ -185,10 +199,18 @@ async function updateComplaint(id, input, authenticatedUser = null) {
   return toComplaintResponse(doc);
 }
 
-async function getAnalysis(id) {
+function analysisResponseForUser(analysis, authenticatedUser) {
+  const response = toAnalysisResponse(analysis);
+  if (response && authenticatedUser?.role === "Citizen") {
+    return { ...response, relatedComplaints: [] };
+  }
+  return response;
+}
+
+async function getAnalysis(id, authenticatedUser = null) {
   const complaint = await getComplaint(id);
   const analysis = await AIAnalysis.findOne({ complaintId: String(complaint._id) }).lean();
-  return toAnalysisResponse(analysis);
+  return analysisResponseForUser(analysis, authenticatedUser);
 }
 
 async function reviewAnalysis(analysisId, input, authenticatedUser = null) {
@@ -228,7 +250,7 @@ async function reviewAnalysis(analysisId, input, authenticatedUser = null) {
 
 async function listNotifications(authenticatedUser = null) {
   const filter =
-    process.env.NODE_ENV === "production" && authenticatedUser?.role === "Citizen"
+    authenticatedUser?.role === "Citizen"
       ? { ownerId: authenticatedUser.id }
       : {};
   const docs = await Notification.find(filter).sort({ createdAt: -1 }).limit(200).lean();
@@ -237,19 +259,19 @@ async function listNotifications(authenticatedUser = null) {
 
 async function getComplaintByReference(referenceId, authenticatedUser = null) {
   const filter = { referenceNumber: referenceId };
-  if (process.env.NODE_ENV === "production" && authenticatedUser?.role === "Citizen") {
+  if (authenticatedUser?.role === "Citizen") {
     filter.reporterUserId = authenticatedUser.id;
   }
-  const doc = await Complaint.findOne(filter);
+  const doc = await Complaint.findOne(filter).populate("reporterUserId", "email");
   if (!doc) throw new HttpError(404, "COMPLAINT_NOT_FOUND", "Complaint was not found.");
   return toComplaintResponse(doc);
 }
 
-async function analyzeComplaintRecord(id) {
+async function analyzeComplaintRecord(id, authenticatedUser = null) {
   const complaintDoc = await getComplaint(id);
   const complaint = toComplaintResponse(complaintDoc);
   const existing = await AIAnalysis.findOne({ complaintId: id }).lean();
-  if (existing) return toAnalysisResponse(existing);
+  if (existing) return analysisResponseForUser(existing, authenticatedUser);
   const now = new Date();
   const analysisCandidates = await findAnalysisCandidates(complaintDoc._id);
   const analysis = analyzeComplaintSafely(
@@ -277,7 +299,7 @@ async function analyzeComplaintRecord(id) {
       : "Advisory rule-based demo analysis completed.",
   });
   await complaintDoc.save();
-  return toAnalysisResponse(analysis);
+  return analysisResponseForUser(analysis, authenticatedUser);
 }
 
 async function findAnalysisCandidates(complaintId) {

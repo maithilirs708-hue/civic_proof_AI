@@ -92,7 +92,7 @@ export function Footer() {
                   href="/auth/sign-in"
                   className="text-slate-muted hover:text-forest hover:underline"
                 >
-                  Demo role sign-in preview
+                  Sign in or create an account
                 </Link>
               </li>
               <li className="text-slate-muted">

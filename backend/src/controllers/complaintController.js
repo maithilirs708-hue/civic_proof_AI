@@ -30,7 +30,9 @@ async function update(req, res) {
 }
 
 async function getAnalysis(req, res) {
-  res.json({ data: await complaints.getAnalysis(req.params.id) });
+  res.json({
+    data: await complaints.getAnalysis(req.params.id, req.auth?.user ?? null),
+  });
 }
 
 async function reviewAnalysis(req, res) {
@@ -54,7 +56,9 @@ async function getByReference(req, res) {
 }
 
 async function analyze(req, res) {
-  res.status(201).json({ data: await complaints.analyzeComplaint(req.params.id) });
+  res.status(201).json({
+    data: await complaints.analyzeComplaint(req.params.id, req.auth?.user ?? null),
+  });
 }
 
 async function timeline(req, res) {

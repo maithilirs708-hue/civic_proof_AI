@@ -6,6 +6,12 @@ const { HttpError } = require("../utils/httpError");
 
 const COOKIE_NAME = "civicproof_session";
 
+function hasCookie(req, name) {
+  return (req.headers.cookie?.split(";") ?? []).some((item) =>
+    item.trim().startsWith(`${name}=`)
+  );
+}
+
 function getCookie(req, name) {
   const cookies = req.headers.cookie?.split(";") ?? [];
   const cookie = cookies.find((item) => item.trim().startsWith(`${name}=`));
@@ -19,15 +25,24 @@ function getCookie(req, name) {
 
 const loadSession = asyncHandler(async (req, _res, next) => {
   const token = getCookie(req, COOKIE_NAME);
-  if (token && /^[a-f0-9]{64}$/i.test(token)) {
-    req.auth = await findSession(token);
-    if (req.auth) req.sessionToken = token;
+  if (!token) {
+    if (hasCookie(req, COOKIE_NAME)) req.invalidSession = true;
+    next();
+    return;
   }
+  if (!/^[a-f0-9]{64}$/i.test(token)) {
+    req.invalidSession = true;
+    next();
+    return;
+  }
+  req.auth = await findSession(token);
+  if (req.auth) req.sessionToken = token;
+  else req.invalidSession = true;
   next();
 });
 
 function requireAuthenticated(req, _res, next) {
-  if (process.env.NODE_ENV !== "production" || req.auth) {
+  if (req.auth) {
     next();
     return;
   }
@@ -36,10 +51,6 @@ function requireAuthenticated(req, _res, next) {
 
 function requireRole(role) {
   return (req, _res, next) => {
-    if (process.env.NODE_ENV !== "production") {
-      next();
-      return;
-    }
     if (!req.auth) {
       next(new HttpError(401, "AUTHENTICATION_REQUIRED", "Sign in to continue."));
       return;
@@ -53,10 +64,6 @@ function requireRole(role) {
 }
 
 const requireComplaintAccess = asyncHandler(async (req, _res, next) => {
-  if (process.env.NODE_ENV !== "production") {
-    next();
-    return;
-  }
   if (!req.auth) {
     throw new HttpError(401, "AUTHENTICATION_REQUIRED", "Sign in to continue.");
   }
@@ -77,10 +84,6 @@ const requireComplaintAccess = asyncHandler(async (req, _res, next) => {
 });
 
 const requireComplaintReferenceAccess = asyncHandler(async (req, _res, next) => {
-  if (process.env.NODE_ENV !== "production") {
-    next();
-    return;
-  }
   if (!req.auth) {
     throw new HttpError(401, "AUTHENTICATION_REQUIRED", "Sign in to continue.");
   }
@@ -99,10 +102,6 @@ const requireComplaintReferenceAccess = asyncHandler(async (req, _res, next) => 
 });
 
 const requireUploadedAssetAccess = asyncHandler(async (req, _res, next) => {
-  if (process.env.NODE_ENV !== "production") {
-    next();
-    return;
-  }
   if (!req.auth) {
     throw new HttpError(401, "AUTHENTICATION_REQUIRED", "Sign in to continue.");
   }

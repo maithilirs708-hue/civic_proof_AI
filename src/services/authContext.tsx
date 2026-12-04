@@ -8,36 +8,45 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { ApiError, apiClient, type AuthenticatedUser } from "./apiClient";
+import {
+  ApiError,
+  apiClient,
+  SESSION_EXPIRED_EVENT,
+  type AuthenticatedUser,
+} from "./apiClient";
 
 interface AuthContextValue {
   readonly user: AuthenticatedUser | null;
   readonly isLoading: boolean;
   readonly error: string | null;
-  readonly isDemoMode: boolean;
   readonly login: (email: string, password: string) => Promise<AuthenticatedUser>;
   readonly register: (email: string, password: string) => Promise<AuthenticatedUser>;
   readonly logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-const isDemoMode = process.env.NODE_ENV !== "production";
 
 export function AuthProvider({ children }: { readonly children: React.ReactNode }) {
   const [user, setUser] = useState<AuthenticatedUser | null>(null);
-  const [isLoading, setIsLoading] = useState(!isDemoMode);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isDemoMode) return;
     let active = true;
+    const handleExpiredSession = () => {
+      setUser(null);
+      setError("Your session expired. Please sign in again.");
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleExpiredSession);
     void apiClient.me().then(
       ({ user: currentUser }) => {
         if (active) setUser(currentUser);
       },
       (requestError: unknown) => {
         if (!active) return;
-        if (!(requestError instanceof ApiError && requestError.status === 401)) {
+        if (requestError instanceof ApiError && requestError.code === "SESSION_EXPIRED") {
+          setError("Your session expired. Please sign in again.");
+        } else if (!(requestError instanceof ApiError && requestError.status === 401)) {
           setError(requestError instanceof Error ? requestError.message : "Unable to check your sign-in.");
         }
       }
@@ -46,6 +55,7 @@ export function AuthProvider({ children }: { readonly children: React.ReactNode 
     });
     return () => {
       active = false;
+      window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpiredSession);
     };
   }, []);
 
@@ -69,7 +79,7 @@ export function AuthProvider({ children }: { readonly children: React.ReactNode 
   }, []);
 
   const value = useMemo(
-    () => ({ user, isLoading, error, isDemoMode, login, register, logout }),
+    () => ({ user, isLoading, error, login, register, logout }),
     [user, isLoading, error, login, register, logout]
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

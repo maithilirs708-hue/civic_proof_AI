@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { DemoNoticeBanner } from "./DemoNoticeBanner";
 import { PublicNavbar } from "./PublicNavbar";
@@ -8,7 +8,6 @@ import { AppSidebar } from "./AppSidebar";
 import { Footer } from "./Footer";
 import { SkipToMainLink } from "./SkipToMainLink";
 import { useAuth } from "@/services/authContext";
-import { useEffect } from "react";
 
 export function AppShell({
   children,
@@ -19,7 +18,7 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isLoading, isDemoMode } = useAuth();
+  const { user, isLoading } = useAuth();
   const requiresSignIn =
     pathname.startsWith("/citizen") ||
     pathname.startsWith("/officer") ||
@@ -27,15 +26,21 @@ export function AppShell({
     pathname.startsWith("/pulse");
   const requiresOfficer =
     pathname.startsWith("/officer") || pathname.startsWith("/pulse");
+  const requiresCitizen = pathname.startsWith("/citizen");
   const lacksAccess =
-    !isDemoMode &&
     requiresSignIn &&
-    (!user || (requiresOfficer && user.role !== "Officer"));
+    (!user ||
+      (requiresOfficer && user.role !== "Officer") ||
+      (requiresCitizen && user.role !== "Citizen"));
 
   useEffect(() => {
     if (lacksAccess && !isLoading) {
       router.replace(
-        user ? "/citizen" : `/auth/sign-in?returnTo=${encodeURIComponent(pathname)}`
+        user
+          ? user.role === "Officer"
+            ? "/officer"
+            : "/citizen"
+          : `/auth/sign-in?returnTo=${encodeURIComponent(pathname)}`
       );
     }
   }, [isLoading, lacksAccess, pathname, router, user]);
@@ -53,7 +58,7 @@ export function AppShell({
           className="min-w-0 flex-1"
           aria-busy={requiresSignIn && (lacksAccess || isLoading)}
         >
-          {!isDemoMode && requiresSignIn && (isLoading || lacksAccess) ? (
+          {requiresSignIn && (isLoading || lacksAccess) ? (
             <p role="status" className="rounded-xl border border-border bg-surface p-4 text-sm text-slate-muted">
               Checking your CivicProof account access…
             </p>

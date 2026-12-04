@@ -6,9 +6,6 @@ const { env } = require("./config/env");
 const apiRoutes = require("./routes/apiRoutes");
 const { errorHandler } = require("./middleware/errorHandler");
 const {
-  disableUnauthenticatedDemoRouteInProduction,
-} = require("./middleware/demoSecurity");
-const {
   loadSession,
   requireAuthenticated,
   requireUploadedAssetAccess,
@@ -43,7 +40,6 @@ app.use(express.json({ limit: "10mb" }));
 app.get(
   "/uploads/:filename",
   loadSession,
-  disableUnauthenticatedDemoRouteInProduction,
   requireAuthenticated,
   requireUploadedAssetAccess,
   (req, res, next) => {
