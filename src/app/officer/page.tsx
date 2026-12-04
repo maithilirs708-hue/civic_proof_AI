@@ -16,6 +16,7 @@ import {
 } from "@/data/moodabidri";
 import { formatShortDate } from "@/lib/formatters";
 import { useDemoStore } from "@/services/demoStore";
+import { uploadImage } from "@/services/apiUpload";
 import type {
   Complaint,
   ComplaintStatus,
@@ -151,7 +152,7 @@ function OfficerAnalysisReview({
       setNotice({
         version,
         message: updated
-          ? "Human review recorded in the synthetic demo store."
+          ? "Human review saved to the CivicProof backend."
           : "The analysis record could not be found.",
       });
     } catch (error) {
@@ -334,9 +335,15 @@ function OfficerResolutionForm({
     }
     setIsSubmitting(true);
     try {
+      const photoBlob = await (await fetch(photos[0].dataUrl)).blob();
+      const resolutionPhotoUrl = await uploadImage(
+        new File([photoBlob], photos[0].name, {
+          type: photoBlob.type || "image/jpeg",
+        })
+      );
       const evidence = await submitResolution({
         complaintId: complaint.id,
-        resolutionPhotoUrl: photos[0].dataUrl,
+        resolutionPhotoUrl,
         resolutionPhotoAlt: `Resolution evidence: ${photos[0].name}`,
         resolutionLocationLabel: locationLabel.trim() || null,
         resolutionCoordinates: coordinates,
@@ -364,7 +371,7 @@ function OfficerResolutionForm({
     <Card>
       <CardHeader
         title="Submit resolution evidence"
-        description="A photo, work summary, and location details are saved as synthetic demo evidence."
+        description="A photo, work summary, and location details are saved in MongoDB as resolution evidence."
       />
       <div className="space-y-4">
         <ImageUpload
@@ -509,7 +516,7 @@ function OfficerComplaintPanel({
       });
       setNotice({
         version: updated.updatedAt,
-        message: "Officer workbench update saved to the synthetic demo store.",
+        message: "Officer update saved to the CivicProof backend.",
       });
     } catch (error) {
       setNotice({
@@ -881,7 +888,7 @@ export default function OfficerWorkbenchPage() {
         <div className="grid gap-3 sm:grid-cols-3">
           <Card>
             <p className="text-xs font-medium text-slate-muted">
-              Reports in demo store
+              Reports loaded from backend
             </p>
             <p className="mt-1 font-heading text-2xl font-bold text-charcoal">
               {complaints.length}
@@ -1012,7 +1019,7 @@ export default function OfficerWorkbenchPage() {
                 title={complaints.length === 0 ? "No demo complaints" : "No matching reports"}
                 description={
                   complaints.length === 0
-                    ? "Synthetic complaints will appear here after submission or when demo records are restored."
+                    ? "Synthetic complaints will appear here after submission to the CivicProof backend."
                     : "Adjust or clear the filters to see matching complaints."
                 }
                 action={

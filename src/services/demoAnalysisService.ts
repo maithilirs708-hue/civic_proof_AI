@@ -267,6 +267,7 @@ export function createDemoAnalysisResult(
   return {
     id: complaint.aiAnalysisId ?? `ai-demo-${complaint.id}`,
     complaintId: complaint.id,
+    analysisType: "rule_based_demo",
     isSyntheticDemo: true,
     verificationLabel: "Synthetic demonstration data",
     disclaimer: DEMO_ANALYSIS_DISCLAIMER,
@@ -294,6 +295,7 @@ export function createFailedDemoAnalysis(
   return {
     id: complaint.aiAnalysisId ?? `ai-demo-${complaint.id}`,
     complaintId: complaint.id,
+    analysisType: "rule_based_demo",
     isSyntheticDemo: true,
     verificationLabel: "Synthetic demonstration data",
     disclaimer: DEMO_ANALYSIS_DISCLAIMER,

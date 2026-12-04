@@ -15,6 +15,7 @@ import {
 } from "@/data/moodabidri";
 import { validateComplaintForm, type ComplaintFormErrors } from "@/lib/validation";
 import { useDemoStore } from "@/services/demoStore";
+import { uploadImage } from "@/services/apiUpload";
 import type { Complaint, ComplaintLocation, ComplaintSeverity } from "@/types";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
@@ -89,20 +90,30 @@ export default function CitizenReportPage() {
 
     try {
       await new Promise((resolve) => setTimeout(resolve, 250));
+      const photoUrls = await Promise.all(
+        photos.map(async (photo) => {
+          const blob = await (await fetch(photo.dataUrl)).blob();
+          return uploadImage(
+            new File([blob], photo.name, { type: blob.type || "image/jpeg" })
+          );
+        })
+      );
       const created = await createComplaint({
         title,
         description,
         categoryId,
         severity,
         location,
-        photoUrls: photos.map((p) => p.dataUrl),
+        photoUrls,
         photoAlts: photos.map((p) => `Citizen upload: ${p.name}`),
         reporterLabel: "Demo Citizen",
       });
       setSubmittedComplaint(created);
-    } catch {
+    } catch (error) {
       setSubmitError(
-        "Unable to save your report in the local demonstration store. Please try again."
+        error instanceof Error
+          ? error.message
+          : "Unable to save your report to the CivicProof API. Please try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -162,9 +173,8 @@ export default function CitizenReportPage() {
                     Complaint recorded: {submittedComplaint.referenceNumber}
                   </h2>
                   <p className="mt-1 text-sm text-slate-muted">
-                    Your report is now stored in the local demonstration store
-                    and visible immediately in your Citizen Portal and Complaint
-                    Tracking view.
+                    Your report is saved to the backend and is available in
+                    your Citizen Portal and Complaint Tracking view.
                   </p>
                 </div>
               </div>
@@ -433,8 +443,8 @@ export default function CitizenReportPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
               <p className="text-xs text-slate-muted">
-                Submitting creates a synthetic demonstration record in your
-                browser demo store (no backend API call is made yet).
+                Submitting saves this synthetic demonstration report to the
+                CivicProof backend. Uploaded images are stored by the backend.
               </p>
               <div className="flex items-center gap-3">
                 <Link

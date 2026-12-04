@@ -173,7 +173,7 @@ export default function CitizenDashboardPage() {
               {summary.total}
             </p>
             <p className="mt-1 text-[11px] text-slate-muted">
-              Stored in local demo state
+              Loaded from CivicProof backend
             </p>
           </Card>
 
@@ -358,8 +358,8 @@ export default function CitizenDashboardPage() {
                 </div>
               </div>
               <p className="mt-3 text-xs leading-relaxed text-slate-muted">
-                Submissions during this session are saved in your browser demo
-                store and appear immediately on your dashboard and tracking page.
+                Synthetic submissions are stored by the CivicProof backend and
+                remain available after a page refresh.
               </p>
             </Card>
 
@@ -459,10 +459,10 @@ export default function CitizenDashboardPage() {
                 <p className="leading-relaxed">
                   Use the{" "}
                   <span className="font-medium text-charcoal">
-                    Reset demo data
+                    Refresh backend data
                   </span>{" "}
-                  button in the top banner at any time to clear locally created
-                  demo reports and restore initial seed records.
+                  button in the top banner to reload complaints stored by the
+                  CivicProof backend.
                 </p>
               </div>
               <div className="mt-3 border-t border-border-subtle pt-3">

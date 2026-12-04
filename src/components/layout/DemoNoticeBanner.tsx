@@ -16,8 +16,9 @@ export function DemoNoticeBanner() {
   const {
     activeRole,
     switchDemoRole,
-    resetDemoState,
+    refreshData,
     storageWarning,
+    isLoading,
   } = useDemoStore();
 
   return (
@@ -60,11 +61,11 @@ export function DemoNoticeBanner() {
           <Button
             variant="outline"
             size="sm"
-            onClick={resetDemoState}
-            title="Restore initial synthetic demonstration data"
+            onClick={refreshData}
+            title="Reload persisted complaint data from the backend"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Reset demo data</span>
+            <span>Refresh backend data</span>
           </Button>
         </div>
       </div>
@@ -74,6 +75,14 @@ export function DemoNoticeBanner() {
           className="mx-auto max-w-7xl px-4 pb-2 text-xs font-medium text-[var(--civic-danger-text)] sm:px-6 lg:px-8"
         >
           {storageWarning}
+        </p>
+      ) : null}
+      {isLoading ? (
+        <p
+          role="status"
+          className="mx-auto max-w-7xl px-4 pb-2 text-xs font-medium text-slate-muted sm:px-6 lg:px-8"
+        >
+          Loading complaint records from the CivicProof backend…
         </p>
       ) : null}
     </div>

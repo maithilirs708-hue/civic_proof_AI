@@ -1,0 +1,370 @@
+const { randomUUID, randomBytes } = require("node:crypto");
+const Complaint = require("../models/Complaint");
+const AIAnalysis = require("../models/AIAnalysis");
+const Notification = require("../models/Notification");
+const { analyzeComplaint: analyzeComplaintTextService } = require("./analysisService");
+const { toComplaintResponse, toAnalysisResponse, toNotificationResponse } = require("./mappingService");
+const { CATEGORIES } = require("./analysisService");
+const { HttpError } = require("../utils/httpError");
+
+const SLA_HOURS = {
+  "cat-roads-footpaths": 72,
+  "cat-drainage-stormwater": 48,
+  "cat-solid-waste": 24,
+  "cat-water-supply": 36,
+  "cat-street-lighting": 48,
+  "cat-public-sanitation": 24,
+  "cat-parks-public-spaces": 96,
+  "cat-public-infrastructure": 72,
+};
+const STATUS_TRANSITIONS = {
+  Submitted: ["Under Review"],
+  "Under Review": ["Assigned", "In Progress"],
+  Assigned: ["In Progress"],
+  "In Progress": [],
+  Reopened: ["In Progress"],
+  Resolved: [],
+};
+
+function referenceNumber() {
+  const date = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+  return `CP-MDB-${date}-${randomBytes(3).toString("hex").toUpperCase()}`;
+}
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+async function createComplaint(input) {
+  if (!CATEGORIES[input.categoryId]) {
+    throw new HttpError(400, "INVALID_CATEGORY", "Select a supported service category.");
+  }
+  const now = new Date();
+  const complaintDoc = await Complaint.create({
+    ...input,
+    photoAlts: input.photoAlts.length
+      ? input.photoAlts
+      : input.photoUrls.map((_url, index) => `Complaint photo ${index + 1}`),
+    referenceNumber: referenceNumber(),
+    isSyntheticDemo: true,
+    verificationLabel: "Synthetic demonstration data",
+    status: "Submitted",
+    officerPriority: null,
+    officerCategoryId: null,
+    assignedServiceGroup: null,
+    submittedAt: now,
+    updatedAt: now,
+    slaTargetHours: SLA_HOURS[input.categoryId],
+    slaPolicyStatus: "Configurable demonstration target",
+    reporterLabel: input.reporterLabel || "Anonymous citizen",
+    timeline: [{
+      id: randomUUID(),
+      timestamp: now,
+      status: "Submitted",
+      actorRole: "Citizen",
+      actorLabel: input.reporterLabel || "Citizen",
+      summary: "Complaint submitted.",
+    }],
+  });
+  const complaint = toComplaintResponse(complaintDoc);
+  const analysisId = `ai-${randomUUID()}`;
+  let analysis;
+  try {
+    analysis = analyzeComplaintTextService(complaint, analysisId, now);
+  } catch {
+    analysis = {
+      id: analysisId,
+      complaintId: complaint.id,
+      analysisType: "rule_based_demo",
+      isSyntheticDemo: true,
+      verificationLabel: "Synthetic demonstration data",
+      disclaimer: "Automated analysis is advisory only; a municipal officer must review this complaint.",
+      analysisStatus: "Failed",
+      suggestedCategoryId: null,
+      categoryExplanation: "The complaint was saved, but automated analysis could not be completed. Review the complaint details manually.",
+      suggestedSeverity: null,
+      priorityExplanation: "No severity suggestion is available.",
+      extractedInfo: [],
+      evidenceSummary: "Image contents are not analyzed.",
+      confidence: null,
+      uncertainOrMissingInfo: [],
+      suggestedServiceGroup: null,
+      humanReviewStatus: "Pending Officer Review",
+      officerCategoryOverrideId: null,
+      officerReviewedAt: null,
+      generatedAt: now.toISOString(),
+    };
+  }
+  await AIAnalysis.create({
+    ...analysis,
+    complaintId: complaint.id,
+    generatedAt: now,
+    officerReviewedAt: null,
+  });
+  complaintDoc.aiAnalysisId = analysisId;
+  complaintDoc.timeline.push({
+    id: randomUUID(),
+    timestamp: now,
+    status: complaintDoc.status,
+    actorRole: "System",
+    actorLabel: "Rule-based demo analysis",
+    summary:
+      analysis.analysisStatus === "Failed"
+        ? "Rule-based analysis failed; manual officer review is required."
+        : "Rule-based advisory analysis was generated and saved. Complaint text and metadata only; image contents were not analyzed.",
+  });
+  await complaintDoc.save();
+  await Notification.create({
+    id: randomUUID(),
+    complaintId: complaint.id,
+    referenceNumber: complaint.referenceNumber,
+    title: "Complaint received",
+    message: `Your report ${complaint.referenceNumber} has been submitted for review.`,
+    createdAt: now,
+    read: false,
+    isSyntheticDemo: true,
+  });
+  return toComplaintResponse(complaintDoc);
+}
+
+async function listComplaints(query = {}) {
+  const filter = {};
+  if (query.status) filter.status = query.status;
+  if (query.categoryId) filter.categoryId = query.categoryId;
+  if (query.severity) filter.severity = query.severity;
+  if (query.wardNumber) filter["location.wardNumber"] = Number(query.wardNumber);
+  if (query.search) {
+    const safeSearch = new RegExp(escapeRegex(query.search.slice(0, 100)), "i");
+    filter.$or = [{ title: safeSearch }, { description: safeSearch }, { referenceNumber: safeSearch }];
+  }
+  const limit = Math.min(Math.max(Number.parseInt(query.limit || "100", 10) || 100, 1), 200);
+  const skip = Math.max(Number.parseInt(query.skip || "0", 10) || 0, 0);
+  const docs = await Complaint.find(filter).sort({ submittedAt: -1 }).skip(skip).limit(limit).lean();
+  return docs.map(toComplaintResponse);
+}
+
+async function getComplaint(id) {
+  const doc = await Complaint.findById(id);
+  if (!doc) throw new HttpError(404, "COMPLAINT_NOT_FOUND", "Complaint was not found.");
+  return doc;
+}
+
+async function getComplaintResponse(id) {
+  return toComplaintResponse(await getComplaint(id));
+}
+
+async function updateComplaint(id, input) {
+  const doc = await getComplaint(id);
+  if (input.status && input.status !== doc.status) {
+    assertStatusTransition(doc, input.status, input.assignedServiceGroup);
+  }
+  if (input.officerCategoryId && !CATEGORIES[input.officerCategoryId]) {
+    throw new HttpError(400, "INVALID_CATEGORY", "Select a supported service category.");
+  }
+  const now = new Date();
+  if (input.status) doc.status = input.status;
+  if (Object.hasOwn(input, "assignedServiceGroup")) doc.assignedServiceGroup = input.assignedServiceGroup;
+  if (Object.hasOwn(input, "officerPriority")) doc.officerPriority = input.officerPriority;
+  if (Object.hasOwn(input, "officerCategoryId")) doc.officerCategoryId = input.officerCategoryId;
+  doc.updatedAt = now;
+  doc.timeline.push({
+    id: randomUUID(),
+    timestamp: now,
+    status: doc.status,
+    actorRole: "Municipal Officer",
+    actorLabel: "Municipal officer",
+    summary: input.note || `Complaint updated${input.status ? ` to ${input.status}` : ""}.`,
+  });
+  await doc.save();
+  await Notification.create({
+    id: randomUUID(),
+    complaintId: String(doc._id),
+    referenceNumber: doc.referenceNumber,
+    title: "Complaint status updated",
+    message: input.note || `Your complaint is now ${doc.status}.`,
+    createdAt: now,
+    read: false,
+    isSyntheticDemo: true,
+  });
+  return toComplaintResponse(doc);
+}
+
+async function getAnalysis(id) {
+  const complaint = await getComplaint(id);
+  const analysis = await AIAnalysis.findOne({ complaintId: String(complaint._id) }).lean();
+  return toAnalysisResponse(analysis);
+}
+
+async function reviewAnalysis(analysisId, input) {
+  const analysis = await AIAnalysis.findOne({ id: analysisId });
+  if (!analysis) throw new HttpError(404, "ANALYSIS_NOT_FOUND", "Analysis was not found.");
+  if (input.officerCategoryOverrideId && !CATEGORIES[input.officerCategoryOverrideId]) {
+    throw new HttpError(400, "INVALID_CATEGORY", "Select a supported service category.");
+  }
+  const now = new Date();
+  analysis.humanReviewStatus = input.reviewStatus;
+  if (Object.hasOwn(input, "officerCategoryOverrideId")) {
+    analysis.officerCategoryOverrideId = input.officerCategoryOverrideId;
+  }
+  if (input.note !== undefined) analysis.officerReviewNote = input.note;
+  analysis.officerReviewedAt = now;
+  await analysis.save();
+  const complaint = await Complaint.findById(analysis.complaintId);
+  if (complaint) {
+    complaint.updatedAt = now;
+    complaint.timeline.push({
+      id: randomUUID(),
+      timestamp: now,
+      status: complaint.status,
+      actorRole: "Municipal Officer",
+      actorLabel: "Municipal officer",
+      summary: input.note || `Analysis ${input.reviewStatus.toLowerCase()}.`,
+    });
+    await complaint.save();
+  }
+  return toAnalysisResponse(analysis);
+}
+
+async function listNotifications() {
+  const docs = await Notification.find().sort({ createdAt: -1 }).limit(200).lean();
+  return docs.map(toNotificationResponse);
+}
+
+async function getComplaintByReference(referenceId) {
+  const doc = await Complaint.findOne({ referenceNumber: referenceId });
+  if (!doc) throw new HttpError(404, "COMPLAINT_NOT_FOUND", "Complaint was not found.");
+  return toComplaintResponse(doc);
+}
+
+async function analyzeComplaintRecord(id) {
+  const complaintDoc = await getComplaint(id);
+  const complaint = toComplaintResponse(complaintDoc);
+  const existing = await AIAnalysis.findOne({ complaintId: id }).lean();
+  if (existing) return toAnalysisResponse(existing);
+  const now = new Date();
+  const analysis = analyzeComplaintText(complaint, `ai-${randomUUID()}`, now);
+  await AIAnalysis.create({
+    ...analysis,
+    complaintId: complaint.id,
+    generatedAt: now,
+    officerReviewedAt: null,
+  });
+  complaintDoc.aiAnalysisId = analysis.id;
+  complaintDoc.updatedAt = now;
+  complaintDoc.timeline.push({
+    id: randomUUID(),
+    timestamp: now,
+    status: complaintDoc.status,
+    actorRole: "System",
+    actorLabel: "Rule-based demo analysis",
+    summary: "Advisory rule-based demo analysis completed.",
+  });
+  await complaintDoc.save();
+  return toAnalysisResponse(analysis);
+}
+
+function analyzeComplaintText(complaint, analysisId, now) {
+  return analyzeComplaintTextService(complaint, analysisId, now);
+}
+
+async function getTimeline(id) {
+  const complaint = await getComplaint(id);
+  return complaint.timeline
+    .map((event) => ({
+      id: event.id,
+      timestamp: event.timestamp instanceof Date ? event.timestamp.toISOString() : event.timestamp,
+      status: event.status,
+      actorRole: event.actorRole,
+      actorLabel: event.actorLabel,
+      summary: event.summary,
+    }))
+    .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+}
+
+async function updateStatus(id, input) {
+  const doc = await getComplaint(id);
+  const status = input.status;
+  assertStatusTransition(doc, status);
+  const now = new Date();
+  doc.status = status;
+  doc.updatedAt = now;
+  doc.timeline.push({
+    id: randomUUID(),
+    timestamp: now,
+    status,
+    actorRole: "Municipal Officer",
+    actorLabel: "Municipal officer",
+    summary: input.note?.trim() || `Complaint moved to ${status}.`,
+  });
+  await doc.save();
+  return toComplaintResponse(doc);
+}
+
+function assertStatusTransition(doc, status, nextServiceGroup = doc.assignedServiceGroup) {
+  if (!STATUS_TRANSITIONS[doc.status]?.includes(status)) {
+    throw new HttpError(
+      409,
+      "INVALID_STATUS_TRANSITION",
+      `Cannot move complaint from ${doc.status} to ${status}.`
+    );
+  }
+  if (status === "Assigned" && !nextServiceGroup) {
+    throw new HttpError(
+      400,
+      "SERVICE_GROUP_REQUIRED",
+      "Assign a service group before moving the complaint to Assigned."
+    );
+  }
+  if (
+    status === "Assigned" &&
+    doc.location.jurisdictionStatus !== "Moodabidri TMC (Historical Ward Reference)"
+  ) {
+    throw new HttpError(
+      409,
+      "JURISDICTION_REVIEW_REQUIRED",
+      "Jurisdiction must be verified before assigning this complaint."
+    );
+  }
+  if (status === "Resolved" && !doc.resolutionEvidenceId) {
+    throw new HttpError(
+      409,
+      "RESOLUTION_REQUIRED",
+      "Resolution evidence is required before resolving a complaint."
+    );
+  }
+}
+
+async function addRemarks(id, input) {
+  if (!input.remark || typeof input.remark !== "string" || input.remark.trim().length < 1) {
+    throw new HttpError(400, "VALIDATION_ERROR", "Remark is required.");
+  }
+  const doc = await getComplaint(id);
+  const now = new Date();
+  doc.updatedAt = now;
+  doc.timeline.push({
+    id: randomUUID(),
+    timestamp: now,
+    status: doc.status,
+    actorRole: "Municipal Officer",
+    actorLabel: "Municipal officer",
+    summary: input.remark.trim(),
+  });
+  await doc.save();
+  return toComplaintResponse(doc);
+}
+
+module.exports = {
+  createComplaint,
+  listComplaints,
+  getComplaint,
+  getComplaintResponse,
+  updateComplaint,
+  getAnalysis,
+  reviewAnalysis,
+  listNotifications,
+  getComplaintByReference,
+  analyzeComplaint: analyzeComplaintRecord,
+  getTimeline,
+  updateStatus,
+  addRemarks,
+};

@@ -17,6 +17,7 @@ export type HumanReviewStatus =
 export interface AIAnalysisResult {
   readonly id: string;
   readonly complaintId: string;
+  readonly analysisType?: "rule_based_demo";
   readonly isSyntheticDemo: boolean;
   readonly verificationLabel: VerificationStatus;
   readonly disclaimer: string;

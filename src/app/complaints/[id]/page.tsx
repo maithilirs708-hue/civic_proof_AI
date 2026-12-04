@@ -140,8 +140,8 @@ export default function ComplaintTrackingPage() {
       setVerificationFeedback("");
       setVerificationMessage(
         action === "confirm"
-          ? "Resolution confirmed in the synthetic demo store."
-          : "Complaint reopened in the synthetic demo store."
+          ? "Resolution confirmation saved to the CivicProof backend."
+          : "Complaint reopened in the CivicProof backend."
       );
     } catch (error) {
       setVerificationMessage(

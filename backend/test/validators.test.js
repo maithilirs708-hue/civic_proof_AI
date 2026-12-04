@@ -1,0 +1,41 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const {
+  createComplaintSchema,
+  verifyResolutionSchema,
+} = require("../src/validators/complaintValidators");
+
+const validComplaint = {
+  title: "Pothole on Main Road",
+  description: "A large pothole has been present since yesterday and affects pedestrians.",
+  categoryId: "cat-roads-footpaths",
+  location: {
+    wardNumber: 2,
+    localityReferenceId: null,
+    localityDisplayLabel: "Main Road",
+    planningAreaSettlementId: null,
+    landmarkOrAddress: "Near the bus stop",
+    coordinates: { lat: 13.0667, lng: 74.995 },
+    jurisdictionStatus: "Jurisdiction verification required",
+    jurisdictionMessage: "Historical boundary reference only.",
+  },
+};
+
+test("complaint validator applies contract defaults and rejects coordinate overflow", () => {
+  const parsed = createComplaintSchema.safeParse(validComplaint);
+  assert.equal(parsed.success, true);
+  if (parsed.success) {
+    assert.equal(parsed.data.severity, "Moderate");
+    assert.deepEqual(parsed.data.photoUrls, []);
+  }
+  const invalid = createComplaintSchema.safeParse({
+    ...validComplaint,
+    location: { ...validComplaint.location, coordinates: { lat: 99, lng: 0 } },
+  });
+  assert.equal(invalid.success, false);
+});
+
+test("citizen must provide feedback when requesting reopening", () => {
+  assert.equal(verifyResolutionSchema.safeParse({ action: "reopen" }).success, false);
+  assert.equal(verifyResolutionSchema.safeParse({ action: "confirm" }).success, true);
+});

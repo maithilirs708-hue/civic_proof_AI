@@ -323,8 +323,8 @@ export default function CivicPulsePage() {
             CivicPulse — Public Accountability &amp; Analytics
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-slate-muted">
-            Charts and location markers are calculated from the current local
-            demo store. Markers use only coordinates supplied with a synthetic
+            Charts and location markers are calculated from records loaded from
+            the CivicProof backend. Markers use only coordinates supplied with a synthetic
             report; no ward boundaries, hotspot polygons, or jurisdiction
             claims are inferred.
           </p>
@@ -339,7 +339,7 @@ export default function CivicPulsePage() {
           <>
             <Card>
               <CardHeader
-                title="Filter demo records"
+                title="Filter backend records"
                 description="Filters update all summaries, charts, the location list, and map markers."
                 action={
                   <button

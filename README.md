@@ -1,53 +1,83 @@
 # CivicProof AI
 
-CivicProof AI is a frontend-only civic reporting and accountability prototype set in Moodabidri, Karnataka. The application demonstrates a citizen complaint workflow, an officer workbench, resolution evidence review, and CivicPulse summaries using synthetic records.
+CivicProof AI is a civic reporting and accountability prototype set in Moodabidri, Karnataka. The Next.js application uses a separate Express API and MongoDB backend for complaint data. The interface remains a demonstration; role switching is not authentication.
 
 ## Run locally
 
+Install dependencies. Copy the example environment file only if no `.env` exists, then configure MongoDB:
+
 ```bash
 npm ci
-npm run dev
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Open the local URL printed by Next.js. The project also provides:
+Start MongoDB, then run the frontend and backend in separate terminals:
 
 ```bash
+npm run dev
+npm run api:dev
+```
+
+The API listens on port `4000` by default. `npm run api:start` runs it without file watching. Configure `MONGODB_URI`, `PORT`, `CLIENT_ORIGIN`, `UPLOAD_DIR`, and `MAX_FILE_SIZE` in `.env`. `NEXT_PUBLIC_API_BASE_URL` points the browser to the API. Never put MongoDB credentials in a `NEXT_PUBLIC_*` variable.
+
+## Backend API
+
+All API responses use `{ "data": ... }`; errors use `{ "error": { "code", "message", "details?" }, "requestId" }`. Complaint and analysis response fields mirror `src/types/` and `src/services/contracts.ts`. The frontend's demo service contract is not wired to HTTP.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/health` | API and MongoDB connection status; returns `503` while disconnected |
+| GET, POST | `/api/complaints` | List/filter complaints or create a complaint and rule-based analysis |
+| GET, PATCH | `/api/complaints/:id` | Read a complaint or update officer status/assignment |
+| GET | `/api/complaints/reference/:referenceId` | Find a complaint by its reference |
+| POST | `/api/complaints/:id/analyze` | Return the stored text-only rule-based demo analysis |
+| PATCH | `/api/complaints/:id/review` | Record officer category/priority review |
+| PATCH | `/api/complaints/:id/status` | Apply an allowed status transition |
+| POST | `/api/complaints/:id/remarks` | Add an officer timeline remark |
+| GET | `/api/complaints/:id/timeline` | Read complaint timeline |
+| GET | `/api/complaints/:id/analysis` | Read the complaint's advisory analysis |
+| PATCH | `/api/analyses/:analysisId/review` | Record an officer review and optional category override |
+| GET, POST | `/api/complaints/:id/resolution` | Get or submit resolution evidence |
+| POST | `/api/complaints/:id/verify` | Citizen confirms the latest resolution |
+| POST | `/api/complaints/:id/dispute` | Citizen disputes the latest resolution |
+| GET | `/api/notifications` | List persisted notifications |
+| GET | `/api/analytics/summary`, `/categories`, `/trends`, `/wards`, `/map` | Filterable database-derived aggregates |
+| POST | `/api/uploads` | Multipart image upload (`file`, JPEG/PNG/WebP; 5 MiB default) |
+
+Complaint list filters include `status`, `categoryId`, `severity`, `wardNumber`, `search`, `limit` (maximum 200), and `skip`. Upload URLs are served under `/uploads/`. Resolution submissions are made through JSON using the uploaded photo URL. Use an authenticated API client before exposing this prototype beyond a trusted local environment.
+
+## Backend structure
+
+- `backend/src/models/` defines persisted complaint, analysis, resolution, and notification records.
+- `backend/src/routes/`, `controllers/`, and `validators/` implement the REST API and input checks.
+- `backend/src/services/` contains persistence workflows, contract response mapping, deterministic rule-based analysis, resolution evidence checks, and analytics.
+- `backend/src/middleware/` provides uploads and a consistent error envelope.
+- `backend/test/` holds Node's built-in test-runner unit and HTTP tests.
+
+Analysis is deterministic and advisory: it never calls an AI provider or inspects image contents. Suggestions require municipal officer review. Resolution checks flag missing/uncertain evidence and do not establish that work was performed. Ward/locality data are historical references; current boundaries and municipal jurisdiction are not verified.
+
+## Frontend integration
+
+The UI uses `src/services/apiClient.ts` and `src/services/demoStore.tsx` to load and update backend records. Uploaded images use the local API upload route. The top banner's refresh action reloads backend data and does not delete database records.
+
+1. Visit **My Complaints** to submit a synthetic report to MongoDB.
+2. Visit **Officer Workbench** to review and update backend complaints.
+3. Submit resolution evidence and use the complaint tracking page to confirm or dispute it.
+4. Visit **CivicPulse** for backend-derived complaint data.
+
+Role switching only previews the user interface. It is not authentication or authorization.
+
+## Validation
+
+```bash
+npm test
 npm run typecheck
 npm run lint
 npm run build
 ```
 
-## Demo walkthrough
+API tests do not require MongoDB and do not verify database persistence. A successful `/api/health` response with `database: "connected"` indicates a live Mongoose connection, but does not replace deployment or persistence testing.
 
-1. Use **Reset demo data** in the demonstration banner to restore the initial synthetic records.
-2. Visit **My Complaints** or submit a new report. The generated `DEMO-MDB` reference and report appear in the centralized browser demo store.
-3. Open **Officer Workbench**. Search and filter records, review the advisory category suggestion, assign a functional service group, set an officer operational priority, and advance the workflow.
-4. For an in-progress complaint, submit a resolution photo, work summary, and optional location details.
-5. Open that complaint's tracking page to compare the submitted and resolution evidence. The citizen can confirm the resolution or request reopening with an explanation.
-6. Visit **CivicPulse** to view metrics and charts derived from the same current demo records.
-7. Reset demo data to restore the repeatable starting state.
+To run the MongoDB lifecycle test against a disposable local MongoDB server, set `MONGODB_TEST_URI` to its server URI and run `npm test`. The test creates a uniquely named `civicproof_backend_test_*` database and drops it when complete; do not point this test at a production cluster.
 
-Role switching only previews the user interface. It is not authentication or authorization.
-
-## Architecture
-
-- `src/types/` defines complaint, analysis, jurisdiction, and resolution evidence models.
-- `src/data/mock/seedComplaints.ts` contains clearly labeled synthetic starting records.
-- `src/services/demoStore.tsx` is the centralized client-side store. It persists demo state in browser `localStorage` under `civicproof_synthetic_demo_state_v1`.
-- `src/services/demoAnalysisService.ts` provides deterministic rule-based suggestions from complaint text and metadata.
-- `src/services/resolutionIntegrityService.ts` checks evidence completeness and raises items for human review; it does not determine whether work is genuine or complete.
-- `src/app/officer/page.tsx`, `src/app/complaints/[id]/page.tsx`, and `src/app/pulse/page.tsx` present the officer workflow, citizen tracking, and store-derived analytics.
-
-## Important limitations
-
-- All application records and roles are synthetic. Data saved in `localStorage` is local to this browser profile and is not shared with a municipality or another user.
-- There is no production authentication, backend, database, notification service, municipal integration, or live AI model/API in this prototype.
-- Complaint analysis is a deterministic demonstration simulation. Suggestions are advisory; confidence scores and image-content analysis are not provided.
-- Officer priority is a human-entered demo workflow value. It is separate from citizen-reported severity and any analysis suggestion.
-- Resolution checks identify missing or uncertain evidence metadata and request human review. Photos and text do not prove that work was performed.
-- Service groups and SLA targets are configurable demonstration values, not verified municipal departments or service guarantees.
-- Ward numbers and locality names are historical references. Current ward boundaries and Moodabidri TMC jurisdiction have not been verified. The wider Moodabidri Local Planning Area is not treated as the TMC.
-- CivicPulse charts use current synthetic browser records. Map points are supplied complaint coordinates only; the map draws no official boundary, ward polygon, or inferred hotspot.
-- OpenStreetMap tiles require an internet connection and are subject to the tile provider's terms and availability.
-
-Use the **Reset demo data** control to clear locally created demo records and restore the synthetic seed data.
+Uploads are stored on local disk for this demonstration. Production deployment should use object storage and authenticated/authorized API access.

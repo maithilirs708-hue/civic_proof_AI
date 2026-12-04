@@ -123,7 +123,7 @@ export function ImageUpload({
             </p>
             <p className="text-xs text-slate-muted">
               {description ??
-                `JPG, PNG, or WebP up to 5 MB each (maximum ${maxImages} photos). Previews stay locally in your browser demo store.`}
+                `JPG, PNG, or WebP up to 5 MB each (maximum ${maxImages} photos). Previews remain in this page until submission.`}
             </p>
           </div>
         </div>

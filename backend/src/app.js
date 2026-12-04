@@ -1,0 +1,40 @@
+const express = require("express");
+const cors = require("cors");
+const { randomUUID } = require("node:crypto");
+const path = require("node:path");
+const { env } = require("./config/env");
+const apiRoutes = require("./routes/apiRoutes");
+const { errorHandler } = require("./middleware/errorHandler");
+const { HttpError } = require("./utils/httpError");
+
+const app = express();
+const allowedOrigins = env.corsOrigin.split(",").map((origin) => origin.trim());
+
+app.disable("x-powered-by");
+app.use((req, res, next) => {
+  req.requestId = randomUUID();
+  res.setHeader("X-Request-Id", req.requestId);
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  next();
+});
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new HttpError(403, "CORS_ORIGIN_DENIED", "Origin is not allowed."));
+    }
+  },
+}));
+app.use(express.json({ limit: "10mb" }));
+app.use("/uploads", express.static(path.resolve(env.uploadDir), { fallthrough: false, index: false }));
+app.use("/api", apiRoutes);
+app.use((req, _res, next) => {
+  const error = new Error(`Route ${req.method} ${req.path} was not found.`);
+  error.status = 404;
+  error.code = "ROUTE_NOT_FOUND";
+  next(error);
+});
+app.use(errorHandler);
+
+module.exports = { app };
