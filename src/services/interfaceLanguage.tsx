@@ -4,9 +4,12 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
 } from "react";
+import { usePathname } from "next/navigation";
+import { translateInterfaceText } from "@/services/interfaceTranslations";
 
 export type InterfaceLanguage = "en" | "kn";
 
@@ -27,7 +30,7 @@ const messages = {
     "nav.closeMenu": "Close navigation menu",
     "nav.language": "Display language",
     "nav.languageScope":
-      "Kannada is available for shared navigation, workspace labels, and complaint form guidance. Other screens, footer text, category names, complaint data, and server messages may remain in English.",
+      "This language selection applies throughout the application.",
     "sidebar.label": "Workspace navigation",
     "sidebar.workspaces": "Workspaces",
     "sidebar.overview": "Platform overview",
@@ -68,7 +71,7 @@ const messages = {
       "Describe the issue clearly, add a photo if available, and provide location details. Unverified ward boundaries are never auto-assigned.",
     "report.back": "Back to My complaints",
     "report.scope":
-      "Kannada guidance is available on this form. Service categories, source locality names, complaint data, and some server messages may remain in English.",
+      "This language selection applies throughout the application.",
     "report.detailsTitle": "1. Problem details",
     "report.detailsDescription":
       "Use plain, specific language so field staff can understand what needs attention.",
@@ -166,7 +169,7 @@ const messages = {
     "nav.closeMenu": "ನ್ಯಾವಿಗೇಷನ್ ಮೆನು ಮುಚ್ಚಿ",
     "nav.language": "ಪ್ರದರ್ಶನ ಭಾಷೆ",
     "nav.languageScope":
-      "ಕನ್ನಡವು ಮುಖ್ಯ ನ್ಯಾವಿಗೇಷನ್, ಕಾರ್ಯಕ್ಷೇತ್ರದ ಹೆಸರುಗಳು ಮತ್ತು ದೂರು ನಮೂನೆಯ ಮಾರ್ಗದರ್ಶನಕ್ಕೆ ಲಭ್ಯವಿದೆ. ಇತರೆ ಪುಟಗಳು, ಅಡಿಪಠ್ಯ, ವರ್ಗದ ಹೆಸರುಗಳು, ದೂರು ಮಾಹಿತಿ ಮತ್ತು ಸರ್ವರ್ ಸಂದೇಶಗಳು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿರಬಹುದು.",
+      "ಈ ಭಾಷೆಯ ಆಯ್ಕೆ ಸಂಪೂರ್ಣ ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಅನ್ವಯಿಸುತ್ತದೆ.",
     "sidebar.label": "ಕಾರ್ಯಕ್ಷೇತ್ರ ನ್ಯಾವಿಗೇಷನ್",
     "sidebar.workspaces": "ಕಾರ್ಯಕ್ಷೇತ್ರಗಳು",
     "sidebar.overview": "ವೇದಿಕೆಯ ಅವಲೋಕನ",
@@ -207,7 +210,7 @@ const messages = {
       "ಸಮಸ್ಯೆಯನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ವಿವರಿಸಿ, ಸಾಧ್ಯವಾದರೆ ಫೋಟೋ ಸೇರಿಸಿ ಮತ್ತು ಸ್ಥಳದ ವಿವರ ನೀಡಿ. ಪರಿಶೀಲಿಸದ ವಾರ್ಡ್ ಗಡಿಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನಿಯೋಜಿಸುವುದಿಲ್ಲ.",
     "report.back": "ನನ್ನ ದೂರುಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
     "report.scope":
-      "ಈ ನಮೂನೆಯ ಮಾರ್ಗದರ್ಶನ ಕನ್ನಡದಲ್ಲಿದೆ. ಸೇವಾ ವರ್ಗಗಳು, ಮೂಲ ಸ್ಥಳನಾಮಗಳು, ದೂರು ಮಾಹಿತಿ ಮತ್ತು ಕೆಲವು ಸರ್ವರ್ ಸಂದೇಶಗಳು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿರಬಹುದು.",
+      "ಈ ಭಾಷೆಯ ಆಯ್ಕೆ ಸಂಪೂರ್ಣ ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಅನ್ವಯಿಸುತ್ತದೆ.",
     "report.detailsTitle": "1. ಸಮಸ್ಯೆಯ ವಿವರಗಳು",
     "report.detailsDescription":
       "ಕ್ಷೇತ್ರ ಸಿಬ್ಬಂದಿಗೆ ಸಮಸ್ಯೆ ಅರ್ಥವಾಗಲು ಸರಳವಾಗಿ ಮತ್ತು ನಿರ್ದಿಷ್ಟವಾಗಿ ಬರೆಯಿರಿ.",
@@ -296,24 +299,120 @@ interface InterfaceLanguageContextValue {
   readonly language: InterfaceLanguage;
   readonly setLanguage: (language: InterfaceLanguage) => void;
   readonly t: (key: InterfaceMessageKey) => string;
+  readonly text: (value: string) => string;
 }
 
 const InterfaceLanguageContext =
   createContext<InterfaceLanguageContextValue | null>(null);
+
+const LANGUAGE_STORAGE_KEY = "civicproof-language";
+const languageListeners = new Set<() => void>();
+let currentLanguage: InterfaceLanguage = "en";
+let hasReadStoredLanguage = false;
+
+function getLanguageSnapshot(): InterfaceLanguage {
+  if (!hasReadStoredLanguage) {
+    hasReadStoredLanguage = true;
+    try {
+      const savedLanguage = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+      if (savedLanguage === "en" || savedLanguage === "kn") {
+        currentLanguage = savedLanguage;
+      }
+    } catch (error) {
+      console.error("Could not restore the saved interface language.", error);
+    }
+  }
+  return currentLanguage;
+}
+
+function notifyLanguageListeners() {
+  languageListeners.forEach((listener) => listener());
+}
+
+function handleStoredLanguageChange(event: StorageEvent) {
+  if (event.key !== LANGUAGE_STORAGE_KEY && event.key !== null) return;
+  currentLanguage =
+    event.key === LANGUAGE_STORAGE_KEY && event.newValue === "kn" ? "kn" : "en";
+  hasReadStoredLanguage = true;
+  notifyLanguageListeners();
+}
+
+function subscribeToLanguage(listener: () => void) {
+  languageListeners.add(listener);
+  if (languageListeners.size === 1) {
+    window.addEventListener("storage", handleStoredLanguageChange);
+  }
+  return () => {
+    languageListeners.delete(listener);
+    if (languageListeners.size === 0) {
+      window.removeEventListener("storage", handleStoredLanguageChange);
+    }
+  };
+}
+
+function setInterfaceLanguage(language: InterfaceLanguage) {
+  currentLanguage = language;
+  hasReadStoredLanguage = true;
+  try {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  } catch (error) {
+    console.error("Could not save the selected interface language.", error);
+  }
+  notifyLanguageListeners();
+}
 
 export function InterfaceLanguageProvider({
   children,
 }: {
   readonly children: React.ReactNode;
 }) {
-  const [language, setLanguage] = useState<InterfaceLanguage>("en");
+  const pathname = usePathname();
+  const language = useSyncExternalStore(
+    subscribeToLanguage,
+    getLanguageSnapshot,
+    (): InterfaceLanguage => "en"
+  );
+  useEffect(() => {
+    const title =
+      language === "kn"
+        ? "CivicProof AI — ಮೂಡುಬಿದಿರೆ ನಾಗರಿಕ ದೂರು ಮತ್ತು ಹೊಣೆಗಾರಿಕೆ ವೇದಿಕೆ"
+        : "CivicProof AI — Moodabidri Civic Grievance & Accountability Platform";
+    const descriptionText =
+      language === "kn"
+        ? "ಸ್ಥಳೀಯ ಸಮಸ್ಯೆ ವರದಿ ಮಾಡಿ, ನಗರಸಭೆಯ ಪರಿಶೀಲನೆಯನ್ನು ಅನುಸರಿಸಿ ಮತ್ತು ಪರಿಹಾರದ ಸಾಕ್ಷ್ಯವನ್ನು ಪರಿಶೀಲಿಸಿ."
+        : "Report a local problem, follow municipal review, and verify resolution evidence for Moodabidri, Karnataka.";
+    const updateDocumentMetadata = () => {
+      if (document.documentElement.lang !== language) {
+        document.documentElement.lang = language;
+      }
+      if (document.title !== title) document.title = title;
+      const description = document.querySelector<HTMLMetaElement>(
+        'meta[name="description"]'
+      );
+      if (description && description.content !== descriptionText) {
+        description.content = descriptionText;
+      }
+    };
+    updateDocumentMetadata();
+    const observer = new MutationObserver(updateDocumentMetadata);
+    observer.observe(document.head, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+    return () => observer.disconnect();
+  }, [language, pathname]);
   const t = useCallback(
     (key: InterfaceMessageKey) => messages[language][key],
     [language]
   );
+  const text = useCallback(
+    (value: string) => translateInterfaceText(value, language),
+    [language]
+  );
   const value = useMemo(
-    () => ({ language, setLanguage, t }),
-    [language, t]
+    () => ({ language,     setLanguage: setInterfaceLanguage, t, text }),
+    [language, t, text]
   );
 
   return (

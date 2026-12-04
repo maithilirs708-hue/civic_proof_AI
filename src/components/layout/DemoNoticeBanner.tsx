@@ -13,7 +13,7 @@ export function DemoNoticeBanner() {
   const router = useRouter();
   const { user, isLoading: isAuthLoading, logout } = useAuth();
   const { storageWarning, isLoading } = useDemoStore();
-  const { language, t } = useInterfaceLanguage();
+  const { language, t, text } = useInterfaceLanguage();
   const [logoutError, setLogoutError] = useState<string | null>(null);
 
   return (
@@ -26,12 +26,12 @@ export function DemoNoticeBanner() {
           />
           <p className="leading-snug">
             <span className="font-semibold text-[var(--civic-warning-text)]">
-              <span lang="en">{user ? "Authenticated account" : "Account required"}</span>
+              <span lang={language}>{text(user ? "Authenticated account" : "Account required")}</span>
             </span>{" "}
-            <span lang="en">
+            <span lang={language}>
               {user
-                ? `Signed in as ${user.role}. Complaint records are demonstration data.`
-                : "Sign in as a citizen to file complaints. Complaint records are demonstration data."}
+                ? text(`Signed in as ${user.role}. Complaint records are demonstration data.`)
+                : text("Sign in as a citizen to file complaints. Complaint records are demonstration data.")}
             </span>
           </p>
         </div>
@@ -54,7 +54,7 @@ export function DemoNoticeBanner() {
                 }
               }}
             >
-              Sign out
+              {text("Sign out")}
             </Button>
           </div>
         ) : !isAuthLoading ? (
@@ -63,13 +63,13 @@ export function DemoNoticeBanner() {
               href="/auth/sign-in"
               className="font-medium text-forest underline-offset-4 hover:underline"
             >
-              Sign in
+              {text("Sign in")}
             </Link>
             <Link
               href="/auth/register"
               className="font-medium text-forest underline-offset-4 hover:underline"
             >
-              Create account
+              {text("Create account")}
             </Link>
           </div>
         ) : null}
@@ -82,7 +82,7 @@ export function DemoNoticeBanner() {
           {language === "kn" ? (
             <>
               <span lang="kn">{t("demo.loadError")}</span>{" "}
-              <span lang="en">{storageWarning}</span>
+              <span lang={language}>{text(storageWarning)}</span>
             </>
           ) : (
             <span lang="en">{storageWarning}</span>
@@ -94,7 +94,7 @@ export function DemoNoticeBanner() {
           role="alert"
           className="mx-auto max-w-7xl px-4 pb-2 text-xs font-medium text-[var(--civic-danger-text)] sm:px-6 lg:px-8"
         >
-          {logoutError}
+          {text(logoutError)}
         </p>
       ) : null}
       {isLoading ? (

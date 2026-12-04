@@ -14,7 +14,7 @@ import { getAuthPageHref, getCitizenReturnPath, getPostAuthPath } from "@/servic
 
 export default function SignInPage() {
   const router = useRouter();
-  const { language, t } = useInterfaceLanguage();
+  const { language, t, text } = useInterfaceLanguage();
   const { login, error: sessionError, isLoading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,8 +31,8 @@ export default function SignInPage() {
     } catch (requestError) {
       setError(
         requestError instanceof Error
-          ? requestError.message
-          : "Unable to sign in. Please try again."
+          ? text(requestError.message)
+          : text("Unable to sign in. Please try again.")
       );
     } finally {
       setIsSubmitting(false);
@@ -44,7 +44,7 @@ export default function SignInPage() {
       <div className="mx-auto max-w-2xl space-y-6">
         <div>
           <Badge tone="neutral">
-            <span lang={language}>Secure account access</span>
+            <span lang={language}>{text("Secure account access")}</span>
           </Badge>
           <h1 className="mt-2 font-heading text-2xl font-bold text-charcoal sm:text-3xl">
             <span lang={language}>{t("signIn.title")}</span>
@@ -57,19 +57,19 @@ export default function SignInPage() {
         <div className="flex items-start gap-2.5 rounded-xl border border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] p-4 text-xs text-[var(--civic-warning-text)]">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p className="leading-relaxed">
-            <strong>Notice:</strong>{" "}
+            <strong>{text("Notice:")}</strong>{" "}
             <span lang={language}>
-              Sign in with your CivicProof account. Citizens can register; officer accounts are provisioned by the municipality.
+              {text("Sign in with your CivicProof account. Citizens can register; officer accounts are provisioned by the municipality.")}
             </span>
           </p>
         </div>
 
         <Card>
-          <CardHeader title="Sign in to CivicProof" description="Use your registered email and password." />
+          <CardHeader title={text("Sign in to CivicProof")} description={text("Use your registered email and password.")} />
           <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
             <div>
               <label htmlFor="sign-in-email" className="mb-1 block text-sm font-medium text-charcoal">
-                Email address
+                {text("Email address")}
               </label>
               <input
                 id="sign-in-email"
@@ -85,7 +85,7 @@ export default function SignInPage() {
             </div>
             <div>
               <label htmlFor="sign-in-password" className="mb-1 block text-sm font-medium text-charcoal">
-                Password
+                {text("Password")}
               </label>
               <input
                 id="sign-in-password"
@@ -101,11 +101,11 @@ export default function SignInPage() {
             </div>
             {error || sessionError ? (
               <p role="alert" className="text-sm text-[var(--civic-danger-text)]">
-                {error ?? sessionError}
+                {text(error ?? sessionError ?? "")}
               </p>
             ) : null}
             <Button type="submit" className="w-full" disabled={isSubmitting || isLoading} aria-busy={isSubmitting}>
-              {isSubmitting ? "Signing in…" : "Sign in"}
+              {text(isSubmitting ? "Signing in…" : "Sign in")}
             </Button>
           </form>
         </Card>

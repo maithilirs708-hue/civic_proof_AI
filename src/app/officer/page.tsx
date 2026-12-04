@@ -38,6 +38,7 @@ import { StatusBadge } from "@/components/complaints/StatusBadge";
 import { LocationPickerMap, type MapCoordinates } from "@/components/maps/LocationPickerMap";
 import { CoordinateInputFields } from "@/components/maps/CoordinateInputFields";
 import { getLocalityById } from "@/data/moodabidri";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 const STATUSES: readonly ComplaintStatus[] = [
   "Submitted",
@@ -71,9 +72,10 @@ function OfficerPriorityBadge({
 }: {
   readonly priority: OfficerPriority | null;
 }) {
+  const { text } = useInterfaceLanguage();
   return (
     <Badge tone={priority === "Urgent" || priority === "High" ? "warning" : "neutral"}>
-      Officer priority: {priority ?? "Unassigned"}
+      {text(`Officer priority: ${priority ?? "Unassigned"}`)}
     </Badge>
   );
 }
@@ -83,6 +85,7 @@ function OfficerAnalysisReview({
 }: {
   readonly complaint: Complaint;
 }) {
+  const { text } = useInterfaceLanguage();
   const { aiAnalyses, updateAnalysisReview } = useDemoStore();
   const analysis = aiAnalyses.find(
     (item) => item.complaintId === complaint.id
@@ -122,9 +125,9 @@ function OfficerAnalysisReview({
   if (!analysis) {
     return (
       <Card>
-        <CardHeader title="Advisory analysis review" />
+        <CardHeader title={text("Advisory analysis review")} />
         <p className="text-sm text-slate-muted">
-          No analysis record is available. Review the complaint manually.
+          {text("No analysis record is available. Review the complaint manually.")}
         </p>
       </Card>
     );
@@ -170,16 +173,16 @@ function OfficerAnalysisReview({
       setNotice({
         version,
         message: updated
-          ? "Human review saved to the CivicProof backend."
-          : "The analysis record could not be found.",
+          ? text("Human review saved to the CivicProof backend.")
+          : text("The analysis record could not be found."),
       });
     } catch (error) {
       setNotice({
         version: analysisVersion,
         message:
           error instanceof Error
-            ? error.message
-            : "The review could not be saved.",
+            ? text(error.message)
+            : text("The review could not be saved."),
       });
     } finally {
       setIsSaving(false);
@@ -189,88 +192,87 @@ function OfficerAnalysisReview({
   return (
     <Card>
       <CardHeader
-        title="Advisory analysis review"
-        description="Deterministic demo suggestions only; not a live AI result or official decision."
-        action={<Badge tone="neutral">{analysis.humanReviewStatus}</Badge>}
+        title={text("Advisory analysis review")}
+        description={text("Deterministic demo suggestions only; not a live AI result or official decision.")}
+        action={<Badge tone="neutral">{text(analysis.humanReviewStatus)}</Badge>}
       />
       <div className="space-y-4 text-sm">
         <div className="grid gap-3 rounded-lg border border-border-subtle bg-ivory p-3 sm:grid-cols-2">
           <div>
             <p className="text-xs font-medium text-slate-muted">
-              Citizen-reported category
+              {text("Citizen-reported category")}
             </p>
             <p className="mt-1 font-semibold text-charcoal">
-              {getCategoryById(complaint.categoryId)?.name ?? "Not available"}
+              {text(getCategoryById(complaint.categoryId)?.name ?? "Not available")}
             </p>
           </div>
           <div>
             <p className="text-xs font-medium text-slate-muted">
-              Advisory category suggestion
+              {text("Advisory category suggestion")}
             </p>
             <p className="mt-1 font-semibold text-charcoal">
               {analysis.suggestedCategoryId
-                ? getCategoryById(analysis.suggestedCategoryId)?.name ??
-                  "Not available"
-                : "No suggestion"}
+                ? text(getCategoryById(analysis.suggestedCategoryId)?.name ??
+                  "Not available")
+                : text("No suggestion")}
             </p>
           </div>
           <div>
             <p className="text-xs font-medium text-slate-muted">
-              Citizen-reported severity
+              {text("Citizen-reported severity")}
             </p>
             <p className="mt-1 font-semibold text-charcoal">
-              {complaint.severity}
+              {text(complaint.severity)}
             </p>
           </div>
           <div>
             <p className="text-xs font-medium text-slate-muted">
-              Advisory severity suggestion
+              {text("Advisory severity suggestion")}
             </p>
             <p className="mt-1 font-semibold text-charcoal">
-              {analysis.suggestedSeverity ?? "No suggestion"}
+              {text(analysis.suggestedSeverity ?? "No suggestion")}
             </p>
           </div>
         </div>
 
         <p className="text-xs leading-relaxed text-slate-muted">
-          {analysis.categoryExplanation} {analysis.priorityExplanation}
+          {text(analysis.categoryExplanation)} {text(analysis.priorityExplanation)}
         </p>
         <div className="grid gap-2 rounded-lg border border-border-subtle bg-ivory p-3 text-xs text-slate-muted sm:grid-cols-2">
           <p>
-            Category heuristic score:{" "}
+            {text("Category heuristic score:")}{" "}
             {analysis.categoryConfidenceScore === null
-              ? "Unavailable"
+              ? text("Unavailable")
               : `${Math.round(analysis.categoryConfidenceScore * 100)}%`}
           </p>
           <p>
-            Severity heuristic score:{" "}
+            {text("Severity heuristic score:")}{" "}
             {analysis.severityConfidenceScore === null
-              ? "Unavailable"
+              ? text("Unavailable")
               : `${Math.round(analysis.severityConfidenceScore * 100)}%`}
           </p>
           {analysis.alternativeCategoryId ? (
             <p className="sm:col-span-2">
-              Alternative category to verify:{" "}
-              {getCategoryById(analysis.alternativeCategoryId)?.name ??
-                "Not available"}
+              {text("Alternative category to verify:")}{" "}
+              {text(getCategoryById(analysis.alternativeCategoryId)?.name ??
+                "Not available")}
             </p>
           ) : null}
           <p className="sm:col-span-2">
-            These scores are uncalibrated rule indicators, not probabilities or
-            verified facts.
+            {text("These scores are uncalibrated rule indicators, not probabilities or verified facts.")}
           </p>
         </div>
         {analysis.relatedComplaints.length > 0 ? (
           <div className="rounded-lg border border-border-subtle p-3 text-xs">
             <p className="font-medium text-charcoal">
-              Possible related reports — verify manually; no complaints are merged.
+              {text("Possible related reports — verify manually; no complaints are merged.")}
             </p>
             <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-muted">
               {analysis.relatedComplaints.map((match) => (
                 <li key={match.referenceNumber}>
                   {match.referenceNumber} (
-                  {Math.round(match.similarityScore * 100)}% heuristic similarity):{" "}
-                  {match.reason}
+                  {Math.round(match.similarityScore * 100)}% {text("heuristic similarity")}):{" "}
+                  {text(match.reason)}
                 </li>
               ))}
             </ul>
@@ -278,11 +280,11 @@ function OfficerAnalysisReview({
         ) : null}
         {analysis.severityDimensions.length > 0 ? (
           <div className="text-xs text-slate-muted">
-            <p className="font-medium text-charcoal">Urgency dimensions checked</p>
+            <p className="font-medium text-charcoal">{text("Urgency dimensions checked")}</p>
             <ul className="mt-1 list-disc space-y-1 pl-4">
               {analysis.severityDimensions.map((dimension) => (
                 <li key={dimension.id}>
-                  {dimension.label}: {dimension.status}
+                  {text(dimension.label)}: {text(dimension.status)}
                   {dimension.evidence.length
                     ? ` (${dimension.evidence.map((item) => item.matchedText).join(", ")})`
                     : ""}
@@ -294,31 +296,31 @@ function OfficerAnalysisReview({
         {analysis.clarificationQuestions.length > 0 ? (
           <div className="text-xs text-slate-muted">
             <p className="font-medium text-charcoal">
-              Clarification questions
+              {text("Clarification questions")}
             </p>
             <ul className="mt-1 list-disc space-y-1 pl-4">
               {analysis.clarificationQuestions.map((question) => (
-                <li key={question}>{question}</li>
+                <li key={question}>{text(question)}</li>
               ))}
             </ul>
           </div>
         ) : null}
         {analysis.explainability?.uncertain.length ? (
           <div className="text-xs text-slate-muted">
-            <p className="font-medium text-charcoal">Known uncertainties</p>
+            <p className="font-medium text-charcoal">{text("Known uncertainties")}</p>
             <ul className="mt-1 list-disc space-y-1 pl-4">
               {analysis.explainability.uncertain.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item}>{text(item)}</li>
               ))}
             </ul>
           </div>
         ) : null}
         {analysis.explainability?.officerVerification.length ? (
           <div className="text-xs text-slate-muted">
-            <p className="font-medium text-charcoal">Officer verification</p>
+            <p className="font-medium text-charcoal">{text("Officer verification")}</p>
             <ul className="mt-1 list-disc space-y-1 pl-4">
               {analysis.explainability.officerVerification.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item}>{text(item)}</li>
               ))}
             </ul>
           </div>
@@ -329,7 +331,7 @@ function OfficerAnalysisReview({
             htmlFor="officer-analysis-decision"
             className="block text-xs font-medium text-charcoal"
           >
-            Human review decision
+            {text("Human review decision")}
           </label>
           <select
             id="officer-analysis-decision"
@@ -344,7 +346,7 @@ function OfficerAnalysisReview({
           >
             {REVIEW_STATUSES.map((status) => (
               <option key={status} value={status}>
-                {status}
+                {text(status)}
               </option>
             ))}
           </select>
@@ -357,7 +359,7 @@ function OfficerAnalysisReview({
               htmlFor="officer-review-category"
               className="block text-xs font-medium text-charcoal"
             >
-              Officer-assessed category
+              {text("Officer-assessed category")}
             </label>
             <select
               id="officer-review-category"
@@ -369,7 +371,7 @@ function OfficerAnalysisReview({
             >
               {CIVIC_SERVICE_CATEGORIES.map((category) => (
                 <option key={category.id} value={category.id}>
-                  {category.name}
+                  {text(category.name)}
                 </option>
               ))}
             </select>
@@ -379,7 +381,7 @@ function OfficerAnalysisReview({
               htmlFor="officer-review-severity"
               className="block text-xs font-medium text-charcoal"
             >
-              Officer-assessed severity
+              {text("Officer-assessed severity")}
             </label>
             <select
               id="officer-review-severity"
@@ -398,7 +400,7 @@ function OfficerAnalysisReview({
             >
               {["Low", "Medium", "High", "Critical"].map((severity) => (
                 <option key={severity} value={severity}>
-                  {severity}
+                  {text(severity)}
                 </option>
               ))}
             </select>
@@ -411,7 +413,7 @@ function OfficerAnalysisReview({
             htmlFor="officer-review-note"
             className="block text-xs font-medium text-charcoal"
           >
-            Officer review note
+            {text("Officer review note")}
           </label>
           <textarea
             id="officer-review-note"
@@ -421,31 +423,30 @@ function OfficerAnalysisReview({
             }
             rows={3}
             maxLength={500}
-            placeholder="Explain any modified or dismissed suggestion."
+            placeholder={text("Explain any modified or dismissed suggestion.")}
             className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-charcoal"
           />
         </div>
 
         {analysis.officerCategoryOverrideId ? (
           <p className="rounded-lg border border-emerald-deep/20 bg-emerald-soft px-3 py-2 text-xs text-forest">
-            Human-reviewed category:{" "}
-            {getCategoryById(analysis.officerCategoryOverrideId)?.name}
+            {text("Human-reviewed category:")}{" "}
+            {text(getCategoryById(analysis.officerCategoryOverrideId)?.name ?? "")}
           </p>
         ) : null}
         {analysis.officerSeverityOverride ? (
           <p className="rounded-lg border border-emerald-deep/20 bg-emerald-soft px-3 py-2 text-xs text-forest">
-            Officer-assessed severity: {analysis.officerSeverityOverride}. The
-            original advisory suggestion remains unchanged.
+            {text(`Officer-assessed severity: ${analysis.officerSeverityOverride}. The original advisory suggestion remains unchanged.`)}
           </p>
         ) : null}
         {notice?.version === analysisVersion ? (
           <p role="status" className="text-xs text-charcoal">
-            {notice.message}
+            {text(notice.message)}
           </p>
         ) : null}
         <Button onClick={() => void saveReview()} disabled={isSaving}>
           <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-          {isSaving ? "Saving review..." : "Save human review"}
+          {text(isSaving ? "Saving review..." : "Save human review")}
         </Button>
       </div>
     </Card>
@@ -458,6 +459,7 @@ function OfficerResolutionForm({
   readonly complaint: Complaint;
 }) {
   const { submitResolution } = useDemoStore();
+  const { text } = useInterfaceLanguage();
   const [photos, setPhotos] = useState<readonly UploadedPhotoItem[]>([]);
   const [locationLabel, setLocationLabel] = useState(
     complaint.location.landmarkOrAddress ||
@@ -476,18 +478,18 @@ function OfficerResolutionForm({
     setMessage("");
     if (coordinatesInvalid) {
       setMessageIsError(true);
-      setMessage("Enter a valid latitude and longitude, or clear both fields.");
+      setMessage(text("Enter a valid latitude and longitude, or clear both fields."));
       document.getElementById("resolution-latitude")?.focus();
       return;
     }
     if (photos.length !== 1) {
       setMessageIsError(true);
-      setMessage("Upload one resolution photo before submitting.");
+      setMessage(text("Upload one resolution photo before submitting."));
       return;
     }
     if (summary.trim().length < 10) {
       setMessageIsError(true);
-      setMessage("Describe the completed work in at least 10 characters.");
+      setMessage(text("Describe the completed work in at least 10 characters."));
       return;
     }
     setIsSubmitting(true);
@@ -501,15 +503,15 @@ function OfficerResolutionForm({
       const evidence = await submitResolution({
         complaintId: complaint.id,
         resolutionPhotoUrl,
-        resolutionPhotoAlt: `Resolution evidence: ${photos[0].name}`,
+        resolutionPhotoAlt: `${text("Resolution evidence:")} ${photos[0].name}`,
         resolutionLocationLabel: locationLabel.trim() || null,
         resolutionCoordinates: coordinates,
         officerSummary: summary,
       });
       setMessage(
         evidence.verificationStatus === "Awaiting Citizen Verification"
-          ? "Resolution submitted. It is awaiting citizen verification."
-          : "Resolution submitted with a human-review warning; the citizen can inspect the evidence."
+          ? text("Resolution submitted. It is awaiting citizen verification.")
+          : text("Resolution submitted with a human-review warning; the citizen can inspect the evidence.")
       );
       setMessageIsError(false);
       setPhotos([]);
@@ -518,8 +520,8 @@ function OfficerResolutionForm({
       setMessageIsError(true);
       setMessage(
         error instanceof Error
-          ? error.message
-          : "Resolution evidence could not be submitted."
+        ? text(error.message)
+        : text("Resolution evidence could not be submitted.")
       );
     } finally {
       setIsSubmitting(false);
@@ -529,23 +531,23 @@ function OfficerResolutionForm({
   return (
     <Card>
       <CardHeader
-        title="Submit resolution evidence"
-        description="A photo, work summary, and location details are saved in MongoDB as resolution evidence."
+        title={text("Submit resolution evidence")}
+        description={text("A photo, work summary, and location details are saved in MongoDB as resolution evidence.")}
       />
       <div className="space-y-4" aria-busy={isSubmitting}>
         <ImageUpload
           photos={photos}
           onChange={setPhotos}
           maxImages={1}
-          title="Upload resolution photograph (required)"
-          description="One JPG, PNG, or WebP up to 5 MB. No automated image-content analysis is performed."
+          title={text("Upload resolution photograph (required)")}
+          description={text("One JPG, PNG, or WebP up to 5 MB. No automated image-content analysis is performed.")}
         />
         <div>
           <label
             htmlFor="resolution-summary"
             className="block text-sm font-medium text-charcoal"
           >
-            Work completed <span aria-hidden="true" className="text-[var(--civic-danger-text)]">*</span>
+            {text("Work completed")} <span aria-hidden="true" className="text-[var(--civic-danger-text)]">*</span>
           </label>
           <textarea
             id="resolution-summary"
@@ -558,11 +560,11 @@ function OfficerResolutionForm({
             aria-required="true"
             aria-invalid={Boolean(messageIsError && summary.trim().length < 10)}
             aria-describedby="resolution-summary-help"
-            placeholder="Describe the work completed and what the citizen should review."
+            placeholder={text("Describe the work completed and what the citizen should review.")}
             className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-charcoal"
           />
           <p id="resolution-summary-help" className="mt-1 text-xs text-slate-muted">
-            Describe the work completed and what the citizen should review.
+            {text("Describe the work completed and what the citizen should review.")}
           </p>
         </div>
         <div>
@@ -570,7 +572,7 @@ function OfficerResolutionForm({
             htmlFor="resolution-location"
             className="block text-sm font-medium text-charcoal"
           >
-            Resolution location label (optional)
+            {text("Resolution location label (optional)")}
           </label>
           <input
             id="resolution-location"
@@ -582,11 +584,10 @@ function OfficerResolutionForm({
         </div>
         <div className="space-y-2">
           <p className="text-sm font-medium text-charcoal">
-            Resolution location pin (optional)
+            {text("Resolution location pin (optional)")}
           </p>
           <p className="text-xs text-slate-muted">
-            Select the site if known. No ward boundaries are drawn, and a pin
-            does not verify municipal jurisdiction.
+            {text("Select the site if known. No ward boundaries are drawn, and a pin does not verify municipal jurisdiction.")}
           </p>
           <LocationPickerMap
             coordinates={coordinates}
@@ -604,7 +605,7 @@ function OfficerResolutionForm({
               size="sm"
               onClick={() => setCoordinates(null)}
             >
-              Clear resolution pin
+              {text("Clear resolution pin")}
             </Button>
           ) : null}
         </div>
@@ -618,7 +619,7 @@ function OfficerResolutionForm({
           </p>
         ) : null}
         <Button onClick={() => void handleSubmit()} disabled={isSubmitting}>
-          {isSubmitting ? "Submitting evidence..." : "Submit resolution evidence"}
+          {text(isSubmitting ? "Submitting evidence..." : "Submit resolution evidence")}
         </Button>
       </div>
     </Card>
@@ -631,6 +632,7 @@ function OfficerComplaintPanel({
   readonly complaint: Complaint;
 }) {
   const { updateComplaint, resolutions } = useDemoStore();
+  const { text } = useInterfaceLanguage();
   type OfficerDraft = {
     readonly version: string;
     readonly status: ComplaintStatus;
@@ -693,13 +695,13 @@ function OfficerComplaintPanel({
       });
       setNotice({
         version: updated.updatedAt,
-        message: "Officer update saved to the CivicProof backend.",
+        message: text("Officer update saved to the CivicProof backend."),
       });
     } catch (error) {
       setNotice({
         version: complaint.updatedAt,
         message:
-          error instanceof Error ? error.message : "The officer update failed.",
+          error instanceof Error ? text(error.message) : text("The officer update failed."),
       });
     } finally {
       setIsSaving(false);
@@ -713,7 +715,7 @@ function OfficerComplaintPanel({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="neutral">{complaint.referenceNumber}</Badge>
-              <Badge tone="neutral">Synthetic demo</Badge>
+              <Badge tone="neutral">{text("Synthetic demo")}</Badge>
               <StatusBadge status={complaint.status} />
             </div>
             <h2 className="mt-3 font-heading text-xl font-bold text-charcoal">
@@ -727,34 +729,32 @@ function OfficerComplaintPanel({
             href={`/complaints/${complaint.id}`}
             className="text-sm font-semibold text-forest underline-offset-4 hover:underline"
           >
-            Open citizen tracking
+            {text("Open citizen tracking")}
           </Link>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2">
           <Badge tone="neutral">
-            Citizen severity: {complaint.severity}
+            {text(`Citizen severity: ${complaint.severity}`)}
           </Badge>
           <OfficerPriorityBadge priority={complaint.officerPriority} />
           <Badge tone="neutral">
-            Reported category: {category?.name ?? "Not available"}
+            {text(`Reported category: ${category?.name ?? "Not available"}`)}
           </Badge>
           <Badge tone={demoTargetElapsed ? "warning" : "neutral"}>
-            Demo target: {complaint.slaTargetHours}h
-            {demoTargetElapsed ? " exceeded at last update" : ""}
+            {text(`Demo target: ${complaint.slaTargetHours}h`)}
+            {demoTargetElapsed ? text(" exceeded at last update") : ""}
           </Badge>
         </div>
         <p className="mt-2 text-xs text-slate-muted">
-          SLA values are configurable demonstration targets, not official service
-          guarantees.
+          {text("SLA values are configurable demonstration targets, not official service guarantees.")}
         </p>
 
         {jurisdictionNeedsReview ? (
           <div className="mt-4 flex items-start gap-2 rounded-lg border border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] p-3 text-xs text-[var(--civic-warning-text)]">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <p>
-              {complaint.location.jurisdictionMessage} Do not assign this case
-              to the TMC until jurisdiction is verified.
+              {text(complaint.location.jurisdictionMessage)} {text("Do not assign this case to the TMC until jurisdiction is verified.")}
             </p>
           </div>
         ) : null}
@@ -762,8 +762,8 @@ function OfficerComplaintPanel({
 
       <Card>
         <CardHeader
-          title="Officer assignment & operational priority"
-          description="Separate from citizen-reported severity and advisory analysis."
+          title={text("Officer assignment & operational priority")}
+          description={text("Separate from citizen-reported severity and advisory analysis.")}
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -771,7 +771,7 @@ function OfficerComplaintPanel({
               htmlFor="officer-status"
               className="block text-xs font-medium text-charcoal"
             >
-              Workflow status
+              {text("Workflow status")}
             </label>
             <select
               id="officer-status"
@@ -784,23 +784,23 @@ function OfficerComplaintPanel({
               }
               className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
             >
-              <option value={complaint.status}>{complaint.status} (current)</option>
+              <option value={complaint.status}>{text(`${complaint.status} (current)`)}</option>
               {complaint.status === "Submitted" ? (
-                <option value="Under Review">Under Review</option>
+                <option value="Under Review">{text("Under Review")}</option>
               ) : null}
               {complaint.status === "Under Review" &&
               !jurisdictionNeedsReview ? (
-                <option value="Assigned">Assigned</option>
+                <option value="Assigned">{text("Assigned")}</option>
               ) : null}
               {!jurisdictionNeedsReview &&
               (complaint.status === "Assigned" ||
                 complaint.status === "Reopened") ? (
-                <option value="In Progress">In Progress</option>
+                <option value="In Progress">{text("In Progress")}</option>
               ) : null}
             </select>
             {complaint.status === "Under Review" && jurisdictionNeedsReview ? (
               <p className="mt-1 text-[11px] text-[var(--civic-warning-text)]">
-                Assignment is locked until jurisdiction is verified.
+                {text("Assignment is locked until jurisdiction is verified.")}
               </p>
             ) : null}
           </div>
@@ -809,7 +809,7 @@ function OfficerComplaintPanel({
               htmlFor="officer-service-group"
               className="block text-xs font-medium text-charcoal"
             >
-              Functional service group
+              {text("Functional service group")}
             </label>
             <select
               id="officer-service-group"
@@ -820,10 +820,10 @@ function OfficerComplaintPanel({
               disabled={jurisdictionNeedsReview}
               className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70"
             >
-              <option value="">Unassigned</option>
+              <option value="">{text("Unassigned")}</option>
               {FUNCTIONAL_SERVICE_GROUPS.map((group) => (
                 <option key={group} value={group}>
-                  {group}
+                  {text(group)}
                 </option>
               ))}
             </select>
@@ -833,7 +833,7 @@ function OfficerComplaintPanel({
               htmlFor="officer-priority"
               className="block text-xs font-medium text-charcoal"
             >
-              Officer operational priority
+              {text("Officer operational priority")}
             </label>
             <select
               id="officer-priority"
@@ -846,10 +846,10 @@ function OfficerComplaintPanel({
               }
               className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
             >
-              <option value="">Not assigned</option>
+              <option value="">{text("Not assigned")}</option>
               {PRIORITIES.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {text(item)}
                 </option>
               ))}
             </select>
@@ -859,7 +859,7 @@ function OfficerComplaintPanel({
               htmlFor="officer-category"
               className="block text-xs font-medium text-charcoal"
             >
-              Officer-assessed category (optional)
+              {text("Officer-assessed category (optional)")}
             </label>
             <select
               id="officer-category"
@@ -872,10 +872,10 @@ function OfficerComplaintPanel({
               }
               className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
             >
-              <option value="">Not separately assessed</option>
+              <option value="">{text("Not separately assessed")}</option>
               {CIVIC_SERVICE_CATEGORIES.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.name}
+                  {text(item.name)}
                 </option>
               ))}
             </select>
@@ -886,7 +886,7 @@ function OfficerComplaintPanel({
             htmlFor="officer-status-note"
             className="block text-xs font-medium text-charcoal"
           >
-            Update note (optional)
+            {text("Update note (optional)")}
           </label>
           <textarea
             id="officer-status-note"
@@ -896,7 +896,7 @@ function OfficerComplaintPanel({
             }
             rows={3}
             maxLength={500}
-            placeholder="Add a note visible in the citizen tracking timeline."
+            placeholder={text("Add a note visible in the citizen tracking timeline.")}
             className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-charcoal"
           />
         </div>
@@ -910,7 +910,7 @@ function OfficerComplaintPanel({
           onClick={() => void saveUpdate()}
           disabled={isSaving}
         >
-          {isSaving ? "Saving update..." : "Save officer update"}
+          {text(isSaving ? "Saving update..." : "Save officer update")}
         </Button>
       </Card>
 
@@ -921,8 +921,8 @@ function OfficerComplaintPanel({
       ) : complaint.status === "Resolved" && latestResolution ? (
         <Card>
           <CardHeader
-            title="Resolution evidence submitted"
-            description="The citizen tracking page contains the evidence comparison and response actions."
+            title={text("Resolution evidence submitted")}
+            description={text("The citizen tracking page contains the evidence comparison and response actions.")}
             action={
               <Badge
                 tone={
@@ -932,7 +932,7 @@ function OfficerComplaintPanel({
                     : "neutral"
                 }
               >
-                {latestResolution.verificationStatus}
+                {text(latestResolution.verificationStatus)}
               </Badge>
             }
           />
@@ -940,7 +940,7 @@ function OfficerComplaintPanel({
             href={`/complaints/${complaint.id}`}
             className="text-sm font-semibold text-forest underline-offset-4 hover:underline"
           >
-            View resolution tracking
+            {text("View resolution tracking")}
           </Link>
         </Card>
       ) : null}
@@ -950,6 +950,7 @@ function OfficerComplaintPanel({
 
 export default function OfficerWorkbenchPage() {
   const { complaints, aiAnalyses, isLoading, storageWarning } = useDemoStore();
+  const { language, text } = useInterfaceLanguage();
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | ComplaintStatus>(
@@ -1048,16 +1049,14 @@ export default function OfficerWorkbenchPage() {
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap gap-2">
-              <Badge tone="neutral">Synthetic demonstration workspace</Badge>
-              <Badge tone="warning">Not an authenticated officer system</Badge>
+              <Badge tone="neutral">{text("Synthetic demonstration workspace")}</Badge>
+              <Badge tone="warning">{text("Not an authenticated officer system")}</Badge>
             </div>
             <h1 className="mt-2 font-heading text-2xl font-bold text-charcoal sm:text-3xl">
-              Municipal Officer Workbench
+              {text("Municipal Officer Workbench")}
             </h1>
             <p className="mt-1 max-w-3xl text-sm text-slate-muted">
-              Triage demo complaints, review advisory analysis with human
-              judgment, record an operational priority, and submit evidence.
-              Role switching is only a UI preview, not access control.
+              {text("Triage demo complaints, review advisory analysis with human judgment, record an operational priority, and submit evidence. Role switching is only a UI preview, not access control.")}
             </p>
           </div>
         </header>
@@ -1065,7 +1064,7 @@ export default function OfficerWorkbenchPage() {
         <div className="grid gap-3 sm:grid-cols-3">
           <Card>
             <p className="text-xs font-medium text-slate-muted">
-              Reports loaded from backend
+              {text("Reports loaded from backend")}
             </p>
             <p className="mt-1 font-heading text-2xl font-bold text-charcoal">
               {complaints.length}
@@ -1073,7 +1072,7 @@ export default function OfficerWorkbenchPage() {
           </Card>
           <Card>
             <p className="text-xs font-medium text-slate-muted">
-              Unassigned active reports
+              {text("Unassigned active reports")}
             </p>
             <p className="mt-1 font-heading text-2xl font-bold text-emerald-deep">
               {unassignedCount}
@@ -1081,7 +1080,7 @@ export default function OfficerWorkbenchPage() {
           </Card>
           <Card>
             <p className="text-xs font-medium text-slate-muted">
-              Pending human analysis reviews
+              {text("Pending human analysis reviews")}
             </p>
             <p className="mt-1 font-heading text-2xl font-bold text-[var(--civic-warning-text)]">
               {pendingReviews}
@@ -1090,14 +1089,14 @@ export default function OfficerWorkbenchPage() {
         </div>
 
         <div className="grid gap-6 xl:grid-cols-12">
-          <section aria-label="Complaint queue" className="space-y-4 xl:col-span-5">
+          <section aria-label={text("Complaint queue")} className="space-y-4 xl:col-span-5">
             <Card>
               <CardHeader
-                title="Filterable complaint queue"
-                description="Search and filter the current synthetic records."
+                title={text("Filterable complaint queue")}
+                description={text("Search and filter the current synthetic records.")}
                 action={
                   <span className="text-xs text-slate-muted">
-                    {queue.length} shown
+                    {text(`${queue.length} shown`)}
                   </span>
                 }
               />
@@ -1108,34 +1107,34 @@ export default function OfficerWorkbenchPage() {
                     aria-hidden="true"
                   />
                   <label htmlFor="officer-queue-search" className="sr-only">
-                    Search the officer complaint queue
+                    {text("Search the officer complaint queue")}
                   </label>
                   <input
                     id="officer-queue-search"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Search reference, description, or locality"
+                    placeholder={text("Search reference, description, or locality")}
                     className="h-10 w-full rounded-lg border border-border bg-ivory pl-9 pr-3 text-sm text-charcoal"
                   />
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="text-xs font-medium text-charcoal">
-                    Category
+                    {text("Category")}
                     <select
                       value={categoryFilter}
                       onChange={(event) => setCategoryFilter(event.target.value)}
                       className="mt-1 block h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm font-normal"
                     >
-                      <option value="">All categories</option>
+                      <option value="">{text("All categories")}</option>
                       {CIVIC_SERVICE_CATEGORIES.map((category) => (
                         <option key={category.id} value={category.id}>
-                          {category.name}
+                          {text(category.name)}
                         </option>
                       ))}
                     </select>
                   </label>
                   <label className="text-xs font-medium text-charcoal">
-                    Status
+                    {text("Status")}
                     <select
                       value={statusFilter}
                       onChange={(event) =>
@@ -1143,37 +1142,37 @@ export default function OfficerWorkbenchPage() {
                       }
                       className="mt-1 block h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm font-normal"
                     >
-                      <option value="All">All statuses</option>
+                      <option value="All">{text("All statuses")}</option>
                       {STATUSES.map((status) => (
                         <option key={status} value={status}>
-                          {status}
+                          {text(status)}
                         </option>
                       ))}
                     </select>
                   </label>
                   <label className="text-xs font-medium text-charcoal">
-                    Historical ward identifier
+                    {text("Historical ward identifier")}
                     <select
                       value={wardFilter}
                       onChange={(event) => setWardFilter(event.target.value)}
                       className="mt-1 block h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm font-normal"
                     >
-                      <option value="">All wards / unassigned</option>
+                      <option value="">{text("All wards / unassigned")}</option>
                       {wardOptions.map((ward) => (
                         <option key={ward} value={ward}>
-                          Ward {ward}
+                          {text(`Ward ${ward}`)}
                         </option>
                       ))}
                     </select>
                   </label>
                   <label className="text-xs font-medium text-charcoal">
-                    Historical locality
+                    {text("Historical locality")}
                     <select
                       value={localityFilter}
                       onChange={(event) => setLocalityFilter(event.target.value)}
                       className="mt-1 block h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm font-normal"
                     >
-                      <option value="">All localities</option>
+                      <option value="">{text("All localities")}</option>
                       {localityOptions.map((id) => {
                         const locality = getLocalityById(id);
                         return (
@@ -1186,30 +1185,30 @@ export default function OfficerWorkbenchPage() {
                   </label>
                 </div>
                 <Button variant="ghost" size="sm" onClick={resetFilters}>
-                  Clear filters
+                  {text("Clear filters")}
                 </Button>
               </div>
             </Card>
 
             {isLoading && complaints.length === 0 ? (
-              <LoadingState label="Loading the complaint queue…" />
+              <LoadingState label={text("Loading the complaint queue…")} />
             ) : storageWarning && complaints.length === 0 ? (
               <ErrorState
-                title="The complaint queue could not be loaded"
-                description={storageWarning}
+                title={text("The complaint queue could not be loaded")}
+                description={text(storageWarning)}
               />
             ) : queue.length === 0 ? (
               <EmptyState
-                title={complaints.length === 0 ? "No demo complaints" : "No matching reports"}
+                title={text(complaints.length === 0 ? "No demo complaints" : "No matching reports")}
                 description={
                   complaints.length === 0
-                    ? "Synthetic complaints will appear here after submission to the CivicProof backend."
-                    : "Adjust or clear the filters to see matching complaints."
+                    ? text("Synthetic complaints will appear here after submission to the CivicProof backend.")
+                    : text("Adjust or clear the filters to see matching complaints.")
                 }
                 action={
                   complaints.length > 0 ? (
                     <Button variant="outline" onClick={resetFilters}>
-                      Clear filters
+                      {text("Clear filters")}
                     </Button>
                   ) : null
                 }
@@ -1241,8 +1240,8 @@ export default function OfficerWorkbenchPage() {
                           {complaint.title}
                         </p>
                         <p className="mt-1 text-xs text-slate-muted">
-                          {category?.name ?? complaint.categoryId} ·{" "}
-                          {complaint.location.localityDisplayLabel}
+                          {text(category?.name ?? complaint.categoryId)} ·{" "}
+                          {text(complaint.location.localityDisplayLabel)}
                         </p>
                         <div className="mt-3 flex flex-wrap gap-2">
                           <OfficerPriorityBadge
@@ -1250,11 +1249,11 @@ export default function OfficerWorkbenchPage() {
                           />
                           {complaint.location.jurisdictionStatus !==
                           "Moodabidri TMC (Historical Ward Reference)" ? (
-                            <Badge tone="warning">Verify jurisdiction</Badge>
+                            <Badge tone="warning">{text("Verify jurisdiction")}</Badge>
                           ) : null}
                         </div>
                         <p className="mt-2 text-[11px] text-slate-muted">
-                          Updated {formatShortDate(complaint.updatedAt)}
+                          {text("Updated")} {formatShortDate(complaint.updatedAt, language)}
                         </p>
                       </button>
                     </li>
@@ -1267,17 +1266,14 @@ export default function OfficerWorkbenchPage() {
               <div className="flex items-start gap-2 rounded-lg border border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] p-3 text-xs text-[var(--civic-warning-text)]">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <p>
-                  {jurisdictionCount} synthetic report
-                  {jurisdictionCount === 1 ? "" : "s"} need jurisdiction
-                  verification. The wider Moodabidri Local Planning Area is not
-                  assumed to be within Moodabidri TMC.
+                  {text(`${jurisdictionCount} synthetic report${jurisdictionCount === 1 ? "" : "s"} need jurisdiction verification. The wider Moodabidri Local Planning Area is not assumed to be within Moodabidri TMC.`)}
                 </p>
               </div>
             ) : null}
           </section>
 
           <section
-            aria-label="Selected complaint details"
+            aria-label={text("Selected complaint details")}
             className="min-w-0 space-y-5 xl:col-span-7"
           >
             {selectedComplaint ? (
@@ -1287,8 +1283,8 @@ export default function OfficerWorkbenchPage() {
               />
             ) : (
               <EmptyState
-                title="Select a complaint"
-                description="Choose a report from the queue to review its details and update the demo workflow."
+                title={text("Select a complaint")}
+                description={text("Choose a report from the queue to review its details and update the demo workflow.")}
               />
             )}
           </section>

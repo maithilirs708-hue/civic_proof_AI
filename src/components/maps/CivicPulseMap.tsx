@@ -10,6 +10,7 @@ import {
   type SpatialCluster,
 } from "@/lib/geospatialAnalytics";
 import type { ComplaintStatus } from "@/types";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 export interface CivicPulseMapPoint {
   readonly id: string;
@@ -25,29 +26,32 @@ export interface CivicPulseMapPoint {
 
 function popupContent(
   points: readonly CivicPulseMapPoint[],
-  isProximityCluster: boolean
+  isProximityCluster: boolean,
+  language: "en" | "kn",
+  text: (value: string) => string
 ): HTMLElement {
   const container = L.DomUtil.create("div", "civic-pulse-popup");
+  container.lang = language;
   const heading = L.DomUtil.create("strong", "", container);
   heading.textContent = isProximityCluster
-    ? `Potential proximity cluster · ${points.length} reports`
-    : `${points.length} report${points.length === 1 ? "" : "s"} at the same supplied point`;
+    ? `${text("Potential proximity cluster")} · ${points.length} ${text("reports")}`
+    : `${points.length} ${text(points.length === 1 ? "report" : "reports")} ${text("at the same supplied point")}`;
   const explanation = L.DomUtil.create("p", "", container);
   explanation.style.margin = "6px 0";
   explanation.textContent = isProximityCluster
-    ? `Reports are grouped within ${SPATIAL_CLUSTER_RADIUS_METERS} m of an actual supplied complaint coordinate. The highlighted pin is a submitted location, not an inferred centroid or boundary.`
-    : "This marker uses the coordinate supplied with the complaint; it does not verify the address or jurisdiction.";
+    ? text(`Reports are grouped within ${SPATIAL_CLUSTER_RADIUS_METERS} m of an actual supplied complaint coordinate. The highlighted pin is a submitted location, not an inferred centroid or boundary.`)
+    : text("This marker uses the coordinate supplied with the complaint; it does not verify the address or jurisdiction.");
   const list = L.DomUtil.create("ul", "", container);
   list.style.margin = "6px 0 0";
   list.style.paddingLeft = "18px";
 
   points.slice(0, 5).forEach((point) => {
     const item = L.DomUtil.create("li", "", list);
-    item.textContent = `${point.category} · ${point.status} · ${point.locality} · ${point.jurisdictionCaution}`;
+    item.textContent = `${text(point.category)} · ${text(point.status)} · ${text(point.locality)} · ${text(point.jurisdictionCaution)}`;
   });
   if (points.length > 5) {
     const more = L.DomUtil.create("li", "", list);
-    more.textContent = `${points.length - 5} additional reports in this group`;
+    more.textContent = text(`${points.length - 5} additional reports in this group`);
   }
   return container;
 }
@@ -59,6 +63,7 @@ export function CivicPulseMap({
   readonly points: readonly CivicPulseMapPoint[];
   readonly clusters: readonly SpatialCluster<CivicPulseMapPoint>[];
 }) {
+  const { language, text } = useInterfaceLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
@@ -124,7 +129,7 @@ export function CivicPulseMap({
           weight: 2,
         }
       )
-        .bindPopup(popupContent(group, false), { maxWidth: 320 })
+        .bindPopup(popupContent(group, false, language, text), { maxWidth: 320 })
         .addTo(layer);
     });
 
@@ -139,7 +144,7 @@ export function CivicPulseMap({
           weight: 3,
         }
       )
-        .bindPopup(popupContent(cluster.points, true), { maxWidth: 360 })
+        .bindPopup(popupContent(cluster.points, true, language, text), { maxWidth: 360 })
         .addTo(layer);
     });
 
@@ -158,13 +163,14 @@ export function CivicPulseMap({
         15
       );
     }
-  }, [clusters, points]);
+  }, [clusters, language, points, text]);
 
   return (
     <div
       ref={containerRef}
       role="img"
-      aria-label="CivicPulse map showing supplied complaint coordinates and proximity clusters without jurisdiction boundaries"
+      aria-label={text("CivicPulse map showing supplied complaint coordinates and proximity clusters without jurisdiction boundaries")}
+      lang={language}
       className="h-80 w-full rounded-xl border border-border bg-surface-muted sm:h-96"
       style={{ contain: "paint", overflow: "clip" }}
     />

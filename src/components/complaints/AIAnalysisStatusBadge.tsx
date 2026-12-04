@@ -1,6 +1,7 @@
 import React from "react";
 import type { AIAnalysisStatus } from "@/types";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 const STATUS_TONE: Record<AIAnalysisStatus, BadgeTone> = {
   Pending: "neutral",
@@ -14,5 +15,6 @@ export function AIAnalysisStatusBadge({
 }: {
   readonly status: AIAnalysisStatus;
 }) {
-  return <Badge tone={STATUS_TONE[status]}>AI analysis: {status}</Badge>;
+  const { text } = useInterfaceLanguage();
+  return <Badge tone={STATUS_TONE[status]}>{text(`AI analysis: ${status}`)}</Badge>;
 }

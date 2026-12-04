@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { ExternalLink, Info } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -11,28 +13,27 @@ import {
   MOODABIDRI_SOURCES,
   MOODABIDRI_WARDS,
 } from "@/data/moodabidri";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 export default function LocalContextPage() {
+  const { text } = useInterfaceLanguage();
   return (
     <AppShell showSidebar>
       <div className="space-y-6">
         <div>
-          <Badge tone="emerald">Centralized Local Data Layer</Badge>
+          <Badge tone="emerald">{text("Centralized Local Data Layer")}</Badge>
           <h1 className="mt-2 font-heading text-2xl font-bold text-charcoal sm:text-3xl">
-            Moodabidri Administrative Context &amp; Provenance
+            {text("Moodabidri Administrative Context & Provenance")}
           </h1>
           <p className="mt-1 max-w-3xl text-sm text-slate-muted">
-            Every ward identifier, historical locality reference, and planning
-            area note below is sourced explicitly and tagged with its current
-            verification status. Historical references are never presented as
-            verified official ward names or boundaries.
+            {text("Every ward identifier, historical locality reference, and planning area note below is sourced explicitly and tagged with its current verification status. Historical references are never presented as verified official ward names or boundaries.")}
           </p>
         </div>
 
         <Card>
           <CardHeader
-            title="Urban Local Body Identity"
-            description="Official administrative hierarchy for the Moodabidri demonstration."
+            title={text("Urban Local Body Identity")}
+            description={text("Official administrative hierarchy for the Moodabidri demonstration.")}
             action={
               <VerificationBadge
                 status={MOODABIDRI_MUNICIPALITY.verificationStatus}
@@ -42,29 +43,29 @@ export default function LocalContextPage() {
           <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <dt className="text-xs font-medium text-slate-muted">
-                Urban Local Body
+                {text("Urban Local Body")}
               </dt>
               <dd className="mt-0.5 font-semibold text-charcoal">
-                {MOODABIDRI_MUNICIPALITY.urbanLocalBody} (
-                {MOODABIDRI_MUNICIPALITY.shortName})
+                {text(MOODABIDRI_MUNICIPALITY.urbanLocalBody)} (
+                {text(MOODABIDRI_MUNICIPALITY.shortName)})
               </dd>
             </div>
             <div>
               <dt className="text-xs font-medium text-slate-muted">
-                Taluk &amp; District
+                {text("Taluk & District")}
               </dt>
               <dd className="mt-0.5 font-semibold text-charcoal">
-                {MOODABIDRI_MUNICIPALITY.taluk},{" "}
-                {MOODABIDRI_MUNICIPALITY.district}
+                {text(MOODABIDRI_MUNICIPALITY.taluk)},{" "}
+                {text(MOODABIDRI_MUNICIPALITY.district)}
               </dd>
             </div>
             <div>
               <dt className="text-xs font-medium text-slate-muted">
-                State &amp; Country
+                {text("State & Country")}
               </dt>
               <dd className="mt-0.5 font-semibold text-charcoal">
-                {MOODABIDRI_MUNICIPALITY.state},{" "}
-                {MOODABIDRI_MUNICIPALITY.country}
+                {text(MOODABIDRI_MUNICIPALITY.state)},{" "}
+                {text(MOODABIDRI_MUNICIPALITY.country)}
               </dd>
             </div>
           </dl>
@@ -72,8 +73,8 @@ export default function LocalContextPage() {
 
         <Card>
           <CardHeader
-            title="Ward Identifiers (Ward 1 – Ward 23)"
-            description="Census of India records document 23 numbered wards. Wards without supplied historical localities show only their numbered identifier."
+            title={text("Ward Identifiers (Ward 1 – Ward 23)")}
+            description={text("Census of India records document 23 numbered wards. Wards without supplied historical localities show only their numbered identifier.")}
             action={<VerificationBadge status="Awaiting verification" />}
           />
           <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
@@ -88,21 +89,21 @@ export default function LocalContextPage() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-heading text-sm font-semibold text-charcoal">
-                      {ward.identifier}
+                      {text(ward.identifier)}
                     </span>
                     <Badge
                       tone={localities.length > 0 ? "lime" : "warning"}
                       className="text-[10px]"
                     >
                       {localities.length > 0
-                        ? "Historical ref"
-                        : "Numbered only"}
+                        ? text("Historical ref")
+                        : text("Numbered only")}
                     </Badge>
                   </div>
                   <p className="mt-1.5 text-xs text-slate-muted">
                     {localities.length > 0
                       ? localities.map((l) => l.localityName).join("; ")
-                      : "No locality reference supplied; boundary awaiting verification."}
+                      : text("No locality reference supplied; boundary awaiting verification.")}
                   </p>
                 </div>
               );
@@ -112,8 +113,8 @@ export default function LocalContextPage() {
 
         <Card>
           <CardHeader
-            title="Local Planning Area vs. Moodabidri TMC Jurisdiction"
-            description="Separate configurable dataset ensuring peripheral villages are not automatically assigned to Moodabidri TMC."
+            title={text("Local Planning Area vs. Moodabidri TMC Jurisdiction")}
+            description={text("Separate configurable dataset ensuring peripheral villages are not automatically assigned to Moodabidri TMC.")}
           />
           <div className="space-y-3">
             {MOODABIDRI_PLANNING_AREA_SETTLEMENTS.map((settlement) => (
@@ -123,10 +124,10 @@ export default function LocalContextPage() {
               >
                 <div>
                   <p className="font-heading text-sm font-semibold text-charcoal">
-                    {settlement.name}
+                    {text(settlement.name)}
                   </p>
                   <p className="text-xs text-slate-muted">
-                    {settlement.scopeDescription}
+                    {text(settlement.scopeDescription)}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -138,10 +139,10 @@ export default function LocalContextPage() {
                         : "emerald"
                     }
                   >
-                    {settlement.warningMessage ===
+                    {text(settlement.warningMessage ===
                     "Jurisdiction verification required."
                       ? settlement.warningMessage
-                      : settlement.jurisdictionStatus}
+                      : settlement.jurisdictionStatus)}
                   </Badge>
                 </div>
               </div>
@@ -151,8 +152,8 @@ export default function LocalContextPage() {
 
         <Card>
           <CardHeader
-            title="Official Reference Sources"
-            description="Source attributions preserved in the local configuration layer."
+            title={text("Official Reference Sources")}
+            description={text("Source attributions preserved in the local configuration layer.")}
           />
           <div className="space-y-3">
             {MOODABIDRI_SOURCES.map((source) => (
@@ -163,19 +164,19 @@ export default function LocalContextPage() {
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-heading text-sm font-semibold text-charcoal">
-                      {source.title}
+                      {text(source.title)}
                     </h3>
                     <VerificationBadge status={source.verificationStatus} />
                   </div>
                   <p className="text-xs text-slate-muted">
-                    {source.publisher} · {source.sourceDate}
+                    {source.publisher} · {text(source.sourceDate)}
                   </p>
                   <p className="flex items-start gap-1.5 text-xs text-charcoal">
                     <Info
                       className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-deep"
                       aria-hidden="true"
                     />
-                    <span>{source.notes}</span>
+                    <span>{text(source.notes)}</span>
                   </p>
                 </div>
                 <a
@@ -184,7 +185,7 @@ export default function LocalContextPage() {
                   rel="noopener noreferrer"
                   className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-forest underline-offset-4 hover:underline"
                 >
-                  <span>Source URL</span>
+                  <span>{text("Source URL")}</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>

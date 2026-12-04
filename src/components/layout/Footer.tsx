@@ -2,8 +2,10 @@ import React from "react";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { MOODABIDRI_MUNICIPALITY } from "@/data/moodabidri";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 export function Footer() {
+  const { text } = useInterfaceLanguage();
   return (
     <footer className="mt-16 border-t border-border bg-surface">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -18,25 +20,23 @@ export function Footer() {
               </span>
             </div>
             <p className="text-xs leading-relaxed text-slate-muted">
-              Civic grievance reporting, AI-assisted triage, and evidence-based
-              resolution verification configured for{" "}
+              {text("Civic grievance reporting, AI-assisted triage, and evidence-based resolution verification configured for")}{" "}
               <span className="font-medium text-charcoal">
-                {MOODABIDRI_MUNICIPALITY.urbanLocalBody}
+                {text(MOODABIDRI_MUNICIPALITY.urbanLocalBody)}
               </span>{" "}
-              ({MOODABIDRI_MUNICIPALITY.taluk} Taluk,{" "}
-              {MOODABIDRI_MUNICIPALITY.district} District,{" "}
-              {MOODABIDRI_MUNICIPALITY.state}).
+              ({text(MOODABIDRI_MUNICIPALITY.taluk)} {text("Taluk")},{" "}
+              {text(MOODABIDRI_MUNICIPALITY.district)} {text("District")},{" "}
+              {text(MOODABIDRI_MUNICIPALITY.state)}).
             </p>
             <p className="text-[11px] leading-relaxed text-slate-muted">
-              Independent 24-hour engineering hackathon prototype. Not an
-              official government portal; not endorsed by or integrated with{" "}
-              {MOODABIDRI_MUNICIPALITY.shortName} systems.
+              {text("Independent 24-hour engineering hackathon prototype. Not an official government portal; not endorsed by or integrated with")}{" "}
+              {text(MOODABIDRI_MUNICIPALITY.shortName)} {text("systems")}.
             </p>
           </div>
 
           <div className="space-y-2.5 md:col-span-3">
             <h2 className="font-heading text-xs font-semibold uppercase tracking-wider text-charcoal">
-              Platform Workspaces
+              {text("Platform Workspaces")}
             </h2>
             <ul className="space-y-2 text-xs">
               <li>
@@ -44,7 +44,7 @@ export function Footer() {
                   href="/citizen/report"
                   className="text-slate-muted hover:text-forest hover:underline"
                 >
-                  Report a civic problem
+                  {text("Report a civic problem")}
                 </Link>
               </li>
               <li>
@@ -52,7 +52,7 @@ export function Footer() {
                   href="/citizen"
                   className="text-slate-muted hover:text-forest hover:underline"
                 >
-                  Citizen portal
+                  {text("Citizen portal")}
                 </Link>
               </li>
               <li>
@@ -60,7 +60,7 @@ export function Footer() {
                   href="/officer"
                   className="text-slate-muted hover:text-forest hover:underline"
                 >
-                  Municipal officer workbench
+                  {text("Municipal officer workbench")}
                 </Link>
               </li>
               <li>
@@ -68,7 +68,7 @@ export function Footer() {
                   href="/pulse"
                   className="text-slate-muted hover:text-forest hover:underline"
                 >
-                  CivicPulse (Synthetic demo)
+                  {text("CivicPulse (Synthetic demo)")}
                 </Link>
               </li>
             </ul>
@@ -76,7 +76,7 @@ export function Footer() {
 
           <div className="space-y-2.5 md:col-span-4">
             <h2 className="font-heading text-xs font-semibold uppercase tracking-wider text-charcoal">
-              Transparency &amp; Contact
+              {text("Transparency & Contact")}
             </h2>
             <ul className="space-y-2 text-xs">
               <li>
@@ -84,7 +84,7 @@ export function Footer() {
                   href="/local-context"
                   className="text-slate-muted hover:text-forest hover:underline"
                 >
-                  Moodabidri data sources &amp; verification status
+                  {text("Moodabidri data sources & verification status")}
                 </Link>
               </li>
               <li>
@@ -92,11 +92,11 @@ export function Footer() {
                   href="/auth/sign-in"
                   className="text-slate-muted hover:text-forest hover:underline"
                 >
-                  Sign in or create an account
+                  {text("Sign in or create an account")}
                 </Link>
               </li>
               <li className="text-slate-muted">
-                Engineering project repository:{" "}
+                {text("Engineering project repository:")}{" "}
                 <a
                   href="https://github.com/maithilirs708-hue/civic_proof_AI"
                   target="_blank"

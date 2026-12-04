@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
 import { ComplaintCard } from "@/components/complaints/ComplaintCard";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 const STATUS_FILTERS: ReadonlyArray<"All" | ComplaintStatus> = [
   "All",
@@ -33,6 +34,7 @@ const STATUS_FILTERS: ReadonlyArray<"All" | ComplaintStatus> = [
 ];
 
 export default function CitizenDashboardPage() {
+  const { language, text } = useInterfaceLanguage();
   const {
     complaints,
     aiAnalyses,
@@ -145,15 +147,14 @@ export default function CitizenDashboardPage() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="neutral">Synthetic demonstration data</Badge>
-              <Badge tone="lime">Citizen Portal</Badge>
+              <Badge tone="neutral">{text("Synthetic demonstration data")}</Badge>
+              <Badge tone="lime">{text("Citizen Portal")}</Badge>
             </div>
             <h1 className="mt-2 font-heading text-2xl font-bold text-charcoal sm:text-3xl">
-              My complaints
+              {text("My complaints")}
             </h1>
             <p className="mt-1 text-sm text-slate-muted">
-              Track submitted issues in Moodabidri, review officer updates, and
-              follow resolution evidence.
+              {text("Track submitted issues in Moodabidri, review officer updates, and follow resolution evidence.")}
             </p>
           </div>
 
@@ -162,56 +163,56 @@ export default function CitizenDashboardPage() {
             className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-forest px-4 text-sm font-semibold text-ivory transition-colors hover:bg-forest-hover"
           >
             <FilePlus2 className="h-4 w-4" aria-hidden="true" />
-            <span>Report a problem</span>
+            <span>{text("Report a problem")}</span>
           </Link>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Card>
             <p className="text-xs font-medium text-slate-muted">
-              Total demo reports
+              {text("Total demo reports")}
             </p>
             <p className="mt-1 font-heading text-2xl font-bold text-charcoal">
               {summary.total}
             </p>
             <p className="mt-1 text-[11px] text-slate-muted">
-              Loaded from CivicProof backend
+              {text("Loaded from CivicProof backend")}
             </p>
           </Card>
 
           <Card>
             <p className="text-xs font-medium text-slate-muted">
-              Active / In progress
+              {text("Active / In progress")}
             </p>
             <p className="mt-1 font-heading text-2xl font-bold text-emerald-deep">
               {summary.active}
             </p>
             <p className="mt-1 text-[11px] text-slate-muted">
-              Submitted through In Progress
+              {text("Submitted through In Progress")}
             </p>
           </Card>
 
           <Card>
             <p className="text-xs font-medium text-slate-muted">
-              Awaiting your verification
+              {text("Awaiting your verification")}
             </p>
             <p className="mt-1 font-heading text-2xl font-bold text-forest">
               {summary.awaitingVerification}
             </p>
             <p className="mt-1 text-[11px] text-slate-muted">
-              Evidence awaiting confirmation or human review
+              {text("Evidence awaiting confirmation or human review")}
             </p>
           </Card>
 
           <Card>
             <p className="text-xs font-medium text-slate-muted">
-              Jurisdiction verification
+              {text("Jurisdiction verification")}
             </p>
             <p className="mt-1 font-heading text-2xl font-bold text-[var(--civic-warning-text)]">
               {summary.jurisdictionCheck}
             </p>
             <p className="mt-1 text-[11px] text-slate-muted">
-              Outside verified TMC reference
+              {text("Outside verified TMC reference")}
             </p>
           </Card>
         </div>
@@ -226,13 +227,10 @@ export default function CitizenDashboardPage() {
                 />
                 <div>
                   <h2 className="font-heading text-sm font-semibold text-forest">
-                    Pending actions: {pendingVerificationComplaints.length}{" "}
-                    complaint
-                    {pendingVerificationComplaints.length > 1 ? "s" : ""}{" "}
-                    awaiting resolution review
+                    {text(`Pending actions: ${pendingVerificationComplaints.length} ${pendingVerificationComplaints.length > 1 ? "complaints" : "complaint"} awaiting resolution review`)}
                   </h2>
                   <p className="text-xs text-charcoal">
-                    Inspect submitted resolution evidence and respond for{" "}
+                    {text("Inspect submitted resolution evidence and respond for")}{" "}
                     {pendingVerificationComplaints
                       .map((c) => c.referenceNumber)
                       .join(", ")}
@@ -244,7 +242,7 @@ export default function CitizenDashboardPage() {
                 href={`/complaints/${pendingVerificationComplaints[0].id}`}
                 className="inline-flex h-9 items-center rounded-lg bg-forest px-3.5 text-xs font-semibold text-ivory transition-colors hover:bg-forest-hover"
               >
-                Review latest resolution
+                {text("Review latest resolution")}
               </Link>
             </div>
           </div>
@@ -260,21 +258,21 @@ export default function CitizenDashboardPage() {
                     aria-hidden="true"
                   />
                   <label htmlFor="citizen-complaint-search" className="sr-only">
-                    Search complaints
+                    {text("Search complaints")}
                   </label>
                   <input
                     id="citizen-complaint-search"
                     type="search"
                     value={searchQuery}
                     onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder="Search by reference ID, title, or Moodabidri locality..."
+                    placeholder={text("Search by reference ID, title, or Moodabidri locality...")}
                     className="h-11 w-full rounded-lg border border-border bg-ivory pl-9 pr-3 text-sm text-charcoal placeholder:text-slate-muted"
                   />
                 </div>
 
                 <div>
                   <label htmlFor="citizen-status-filter" className="sr-only">
-                    Filter by status
+                    {text("Filter by status")}
                   </label>
                   <select
                     id="citizen-status-filter"
@@ -288,7 +286,7 @@ export default function CitizenDashboardPage() {
                   >
                     {STATUS_FILTERS.map((status) => (
                       <option key={status} value={status}>
-                        {status === "All" ? "All statuses" : status}
+                        {status === "All" ? text("All statuses") : text(status)}
                       </option>
                     ))}
                   </select>
@@ -297,19 +295,19 @@ export default function CitizenDashboardPage() {
             </Card>
 
             {isLoading && complaints.length === 0 ? (
-              <LoadingState label="Loading your complaints…" />
+              <LoadingState label={text("Loading your complaints…")} />
             ) : storageWarning && complaints.length === 0 ? (
               <ErrorState
-                title="Your complaints could not be loaded"
-                description={storageWarning}
+                title={text("Your complaints could not be loaded")}
+                description={text(storageWarning)}
               />
             ) : filteredComplaints.length === 0 ? (
               <EmptyState
-                title="No matching complaints"
+                title={text("No matching complaints")}
                 description={
                   complaints.length === 0
-                    ? "You have not submitted any complaints in this demo session yet."
-                    : "No complaints match your current search or status filter."
+                    ? text("You have not submitted any complaints in this demo session yet.")
+                    : text("No complaints match your current search or status filter.")
                 }
                 action={
                   complaints.length === 0 ? (
@@ -318,7 +316,7 @@ export default function CitizenDashboardPage() {
                       className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-forest px-4 text-sm font-medium text-ivory"
                     >
                       <FilePlus2 className="h-4 w-4" aria-hidden="true" />
-                      <span>Report a problem</span>
+                      <span>{text("Report a problem")}</span>
                     </Link>
                   ) : (
                     <Button
@@ -328,7 +326,7 @@ export default function CitizenDashboardPage() {
                         setStatusFilter("All");
                       }}
                     >
-                      Clear filters
+                      {text("Clear filters")}
                     </Button>
                   )
                 }
@@ -349,8 +347,8 @@ export default function CitizenDashboardPage() {
           <div className="space-y-4 lg:col-span-4">
             <Card>
               <CardHeader
-                title="Citizen Profile (Demo)"
-                description="Preview session — not real authentication."
+                title={text("Citizen Profile (Demo)")}
+                description={text("Preview session — not real authentication.")}
               />
               <div className="flex items-center gap-3 rounded-lg border border-border-subtle bg-ivory p-3">
                 <UserCircle2
@@ -359,22 +357,21 @@ export default function CitizenDashboardPage() {
                 />
                 <div className="min-w-0">
                   <p className="font-heading text-sm font-semibold text-charcoal">
-                    Demo Citizen
+                    {text("Demo Citizen")}
                   </p>
                   <p className="truncate text-xs text-slate-muted">
-                    Moodabidri, Dakshina Kannada
+                    {text("Moodabidri, Dakshina Kannada")}
                   </p>
                 </div>
               </div>
               <p className="mt-3 text-xs leading-relaxed text-slate-muted">
-                Synthetic submissions are stored by the CivicProof backend and
-                remain available after a page refresh.
+                {text("Synthetic submissions are stored by the CivicProof backend and remain available after a page refresh.")}
               </p>
             </Card>
 
             <Card>
               <CardHeader
-                title={`Notifications (${unreadCount} unread)`}
+                title={text(`Notifications (${unreadCount} unread)`)}
                 action={
                   unreadCount > 0 ? (
                     <Button
@@ -382,7 +379,7 @@ export default function CitizenDashboardPage() {
                       size="sm"
                       onClick={markAllNotificationsRead}
                     >
-                      Mark all read
+                      {text("Mark all read")}
                     </Button>
                   ) : null
                 }
@@ -390,7 +387,7 @@ export default function CitizenDashboardPage() {
               {notifications.length === 0 ? (
                 <div className="flex items-center gap-2 text-xs text-slate-muted">
                   <Bell className="h-4 w-4" aria-hidden="true" />
-                  <span>No demo notifications yet.</span>
+                  <span>{text("No demo notifications yet.")}</span>
                 </div>
               ) : (
                 <ul className="space-y-2.5">
@@ -409,15 +406,15 @@ export default function CitizenDashboardPage() {
                           onClick={() => markNotificationRead(item.id)}
                           className="font-heading font-semibold text-forest hover:underline"
                         >
-                          {item.title}
+                          {text(item.title)}
                         </Link>
                         {!item.read ? (
                           <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-deep" />
                         ) : null}
                       </div>
-                      <p className="mt-1 leading-relaxed">{item.message}</p>
+                      <p className="mt-1 leading-relaxed">{text(item.message)}</p>
                       <p className="mt-1.5 text-[11px] text-slate-muted">
-                        {formatDateTime(item.createdAt)}
+                        {formatDateTime(item.createdAt, language)}
                       </p>
                     </li>
                   ))}
@@ -427,12 +424,12 @@ export default function CitizenDashboardPage() {
 
             <Card>
               <CardHeader
-                title="Recent activity"
-                description="Latest status events across your demo complaints."
+                title={text("Recent activity")}
+                description={text("Latest status events across your demo complaints.")}
               />
               {recentActivity.length === 0 ? (
                 <p className="text-xs text-slate-muted">
-                  Activity will appear after a complaint is submitted.
+                  {text("Activity will appear after a complaint is submitted.")}
                 </p>
               ) : (
                 <ul className="space-y-3">
@@ -448,10 +445,10 @@ export default function CitizenDashboardPage() {
                         {complaint.referenceNumber}
                       </Link>
                       <p className="mt-0.5 text-xs text-charcoal">
-                        {event.summary}
+                        {text(event.summary)}
                       </p>
                       <p className="mt-1 text-[11px] text-slate-muted">
-                        {formatDateTime(event.timestamp)}
+                        {formatDateTime(event.timestamp, language)}
                       </p>
                     </li>
                   ))}
@@ -466,12 +463,11 @@ export default function CitizenDashboardPage() {
                   aria-hidden="true"
                 />
                 <p className="leading-relaxed">
-                  Use the{" "}
+                  {text("Use the")}{" "}
                   <span className="font-medium text-charcoal">
-                    Refresh backend data
+                    {text("Refresh backend data")}
                   </span>{" "}
-                  button in the top banner to reload complaints stored by the
-                  CivicProof backend.
+                  {text("button in the top banner to reload complaints stored by the CivicProof backend.")}
                 </p>
               </div>
               <div className="mt-3 border-t border-border-subtle pt-3">
@@ -480,7 +476,7 @@ export default function CitizenDashboardPage() {
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-forest hover:underline"
                 >
                   <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>View Moodabidri ward &amp; source registry</span>
+                  <span>{text("View Moodabidri ward & source registry")}</span>
                 </Link>
               </div>
             </Card>

@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, ShieldCheck, Users } from "lucide-react";
 import { Card } from "@/components/ui/Card";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 const CITIZEN_BENEFITS = [
   "Submit structured issues with photo previews, category tags, and map pins.",
@@ -18,17 +19,18 @@ const OFFICER_BENEFITS = [
 ] as const;
 
 export function RoleBenefitsSection() {
+  const { text } = useInterfaceLanguage();
   return (
     <section aria-labelledby="role-benefits-heading" className="space-y-6">
       <div className="max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-wider text-emerald-deep">
-          Designed for both sides of public service
+          {text("Designed for both sides of public service")}
         </p>
         <h2
           id="role-benefits-heading"
           className="mt-1 font-heading text-2xl font-bold text-charcoal sm:text-3xl"
         >
-          Clear tools for residents and municipal officers
+          {text("Clear tools for residents and municipal officers")}
         </h2>
       </div>
 
@@ -41,10 +43,10 @@ export function RoleBenefitsSection() {
               </span>
               <div>
                 <h3 className="font-heading text-lg font-semibold text-charcoal">
-                  For Citizens
+                  {text("For Citizens")}
                 </h3>
                 <p className="text-xs text-slate-muted">
-                  Simple reporting and verifiable follow-through
+                  {text("Simple reporting and verifiable follow-through")}
                 </p>
               </div>
             </div>
@@ -56,7 +58,7 @@ export function RoleBenefitsSection() {
                     className="mt-0.5 h-4 w-4 shrink-0 text-emerald-deep"
                     aria-hidden="true"
                   />
-                  <span className="text-charcoal">{benefit}</span>
+                  <span className="text-charcoal">{text(benefit)}</span>
                 </li>
               ))}
             </ul>
@@ -67,14 +69,14 @@ export function RoleBenefitsSection() {
               href="/citizen/report"
               className="inline-flex h-10 items-center gap-2 rounded-lg bg-forest px-4 text-sm font-medium text-ivory transition-colors hover:bg-forest-hover"
             >
-              <span>Report a problem</span>
+              <span>{text("Report a problem")}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/citizen"
               className="inline-flex h-10 items-center rounded-lg border border-border bg-surface px-4 text-sm font-medium text-charcoal transition-colors hover:bg-surface-muted"
             >
-              <span>Open Citizen Portal</span>
+              <span>{text("Open Citizen Portal")}</span>
             </Link>
           </div>
         </Card>
@@ -87,10 +89,10 @@ export function RoleBenefitsSection() {
               </span>
               <div>
                 <h3 className="font-heading text-lg font-semibold text-charcoal">
-                  For Municipal Officers
+                  {text("For Municipal Officers")}
                 </h3>
                 <p className="text-xs text-slate-muted">
-                  Practical triage, service routing, and evidence logging
+                  {text("Practical triage, service routing, and evidence logging")}
                 </p>
               </div>
             </div>
@@ -102,7 +104,7 @@ export function RoleBenefitsSection() {
                     className="mt-0.5 h-4 w-4 shrink-0 text-emerald-deep"
                     aria-hidden="true"
                   />
-                  <span className="text-charcoal">{benefit}</span>
+                  <span className="text-charcoal">{text(benefit)}</span>
                 </li>
               ))}
             </ul>
@@ -113,14 +115,14 @@ export function RoleBenefitsSection() {
               href="/officer"
               className="inline-flex h-10 items-center gap-2 rounded-lg bg-emerald-deep px-4 text-sm font-medium text-ivory transition-colors hover:bg-forest"
             >
-              <span>Open Officer Workbench</span>
+              <span>{text("Open Officer Workbench")}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/auth/sign-in"
               className="inline-flex h-10 items-center rounded-lg border border-border bg-surface px-4 text-sm font-medium text-charcoal transition-colors hover:bg-surface-muted"
             >
-              <span>Demo role sign-in</span>
+              <span>{text("Demo role sign-in")}</span>
             </Link>
           </div>
         </Card>

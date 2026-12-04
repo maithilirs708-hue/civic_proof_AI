@@ -3,17 +3,17 @@ import { formatDateTime } from "@/lib/formatters";
 import type { TimelineEvent } from "@/types";
 import { Badge } from "@/components/ui/Badge";
 import { StatusBadge } from "./StatusBadge";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 export function Timeline({
   events,
 }: {
   readonly events: readonly TimelineEvent[];
 }) {
+  const { text, language } = useInterfaceLanguage();
   if (events.length === 0) {
     return (
-      <p className="text-sm text-slate-muted">
-        No status updates recorded yet.
-      </p>
+      <p className="text-sm text-slate-muted">{text("No status updates recorded yet.")}</p>
     );
   }
 
@@ -32,23 +32,23 @@ export function Timeline({
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={event.status} />
                 <span className="text-xs font-medium text-charcoal">
-                  {event.actorLabel} ({event.actorRole})
+                  {text(event.actorLabel)} ({text(event.actorRole)})
                 </span>
                 {event.actorIdentityStatus !== "Verified" ? (
-                  <Badge tone="warning">Identity unverified</Badge>
+                  <Badge tone="warning">{text("Identity unverified")}</Badge>
                 ) : null}
               </div>
               <time
                 dateTime={event.timestamp}
                 className="text-xs text-slate-muted"
               >
-                {formatDateTime(event.timestamp)}
+                {formatDateTime(event.timestamp, language)}
               </time>
             </div>
-            <p className="mt-2 text-sm text-charcoal">{event.summary}</p>
+            <p className="mt-2 text-sm text-charcoal">{text(event.summary)}</p>
             {event.previousStatus ? (
               <p className="mt-1 text-xs text-slate-muted">
-                Status changed: {event.previousStatus} → {event.status}
+                {text(`Status changed: ${event.previousStatus} → ${event.status}`)}
               </p>
             ) : null}
           </div>

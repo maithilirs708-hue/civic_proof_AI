@@ -8,6 +8,7 @@ import { AppSidebar } from "./AppSidebar";
 import { Footer } from "./Footer";
 import { SkipToMainLink } from "./SkipToMainLink";
 import { useAuth } from "@/services/authContext";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 export function AppShell({
   children,
@@ -19,6 +20,7 @@ export function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const { user, isLoading } = useAuth();
+  const { text } = useInterfaceLanguage();
   const requiresSignIn =
     pathname.startsWith("/citizen") ||
     pathname.startsWith("/officer") ||
@@ -60,7 +62,7 @@ export function AppShell({
         >
           {requiresSignIn && (isLoading || lacksAccess) ? (
             <p role="status" className="rounded-xl border border-border bg-surface p-4 text-sm text-slate-muted">
-              Checking your CivicProof account access…
+              {text("Checking your CivicProof account access…")}
             </p>
           ) : children}
         </main>

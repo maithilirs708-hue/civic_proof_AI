@@ -27,7 +27,7 @@ const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
 export function PublicNavbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { language, setLanguage, t } = useInterfaceLanguage();
+  const { language, setLanguage, t, text } = useInterfaceLanguage();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -57,7 +57,7 @@ export function PublicNavbar() {
               CivicProof AI
             </span>
             <span className="mt-0.5 hidden text-[11px] font-medium text-slate-muted sm:block">
-              Moodabidri, Karnataka
+              {text("Moodabidri, Karnataka")}
             </span>
           </span>
         </Link>

@@ -11,29 +11,27 @@ import {
   MOODABIDRI_PLANNING_AREA_SETTLEMENTS,
   MOODABIDRI_WARDS,
 } from "@/data/moodabidri";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 const FEATURED_HISTORICAL_LOCALITIES = MOODABIDRI_LOCALITIES.slice(0, 6);
 
 export function MoodabidriContextSection() {
+  const { text } = useInterfaceLanguage();
   return (
     <section aria-labelledby="moodabidri-context-heading" className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-wider text-emerald-deep">
-            Local grounding &amp; data transparency
+            {text("Local grounding & data transparency")}
           </p>
           <h2
             id="moodabidri-context-heading"
             className="mt-1 font-heading text-2xl font-bold text-charcoal sm:text-3xl"
           >
-            Configured for {MOODABIDRI_MUNICIPALITY.urbanLocalBody}
+            {text(`Configured for ${MOODABIDRI_MUNICIPALITY.urbanLocalBody}`)}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-muted">
-            Local context is driven by a centralized configuration layer for{" "}
-            {MOODABIDRI_MUNICIPALITY.taluk} Taluk,{" "}
-            {MOODABIDRI_MUNICIPALITY.district} District,{" "}
-            {MOODABIDRI_MUNICIPALITY.state}. Unverified boundaries and
-            historical references are labeled explicitly.
+            {text(`Local context is driven by a centralized configuration layer for ${MOODABIDRI_MUNICIPALITY.taluk} Taluk, ${MOODABIDRI_MUNICIPALITY.district} District, ${MOODABIDRI_MUNICIPALITY.state}. Unverified boundaries and historical references are labeled explicitly.`)}
           </p>
         </div>
         <Link
@@ -41,7 +39,7 @@ export function MoodabidriContextSection() {
           className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-surface px-4 text-sm font-medium text-charcoal transition-colors hover:bg-surface-muted"
         >
           <Database className="h-4 w-4 text-emerald-deep" aria-hidden="true" />
-          <span>View full source registry</span>
+          <span>{text("View full source registry")}</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
@@ -50,16 +48,16 @@ export function MoodabidriContextSection() {
         <Card>
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-heading text-base font-semibold text-charcoal">
-              {MOODABIDRI_WARDS.length} Numbered Wards
+              {text(`${MOODABIDRI_WARDS.length} Numbered Wards`)}
             </h3>
             <VerificationBadge status="Historical government reference" />
           </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-muted">
-            Census of India records document Ward 1 through Ward 23 for{" "}
-            {MOODABIDRI_MUNICIPALITY.shortName}. Current delimitation and
-            boundary polygons remain marked{" "}
+            {text("Census of India records document Ward 1 through Ward 23 for")}{" "}
+            {text(MOODABIDRI_MUNICIPALITY.shortName)}{" "}
+            {text(". Current delimitation and boundary polygons remain marked")}{" "}
             <span className="font-medium text-charcoal">
-              Awaiting verification
+              {text("Awaiting verification")}
             </span>
             .
           </p>
@@ -68,29 +66,28 @@ export function MoodabidriContextSection() {
         <Card>
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-heading text-base font-semibold text-charcoal">
-              {MOODABIDRI_LOCALITIES.length} Historical Locality References
+              {text(`${MOODABIDRI_LOCALITIES.length} Historical Locality References`)}
             </h3>
-            <Badge tone="lime">2022 Works Record</Badge>
+            <Badge tone="lime">{text("2022 Works Record")}</Badge>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-muted">
-            Includes{" "}
+            {text("Includes")}{" "}
             {FEATURED_HISTORICAL_LOCALITIES.map((l) => l.localityName).join(
               ", "
             )}
-            , and more—kept distinct from official ward names. Wards without
-            supplied locality data show numbered identifiers only.
+            {text(", and more—kept distinct from official ward names. Wards without supplied locality data show numbered identifiers only.")}
           </p>
         </Card>
 
         <Card>
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-heading text-base font-semibold text-charcoal">
-              Local Planning Area Safeguard
+              {text("Local Planning Area Safeguard")}
             </h3>
-            <Badge tone="warning">Jurisdiction Check</Badge>
+            <Badge tone="warning">{text("Jurisdiction Check")}</Badge>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-muted">
-            Peripheral settlements in the wider planning area (
+            {text("Peripheral settlements in the wider planning area (")}
             {MOODABIDRI_PLANNING_AREA_SETTLEMENTS.filter(
               (s) =>
                 s.jurisdictionStatus ===
@@ -98,23 +95,23 @@ export function MoodabidriContextSection() {
             )
               .map((s) => s.name.replace("Parts of ", ""))
               .join(", ")}
-            ) display{" "}
+            ) {text("display")}{" "}
             <span className="font-medium text-charcoal">
-              &ldquo;Jurisdiction verification required.&rdquo;
+              &ldquo;{text("Jurisdiction verification required.")}&rdquo;
             </span>{" "}
-            and are never auto-assigned to Moodabidri TMC.
+            {text("and are never auto-assigned to Moodabidri TMC.")}
           </p>
         </Card>
       </div>
 
       <Card>
         <CardHeader
-          title="Eight Configurable Civic Service Categories"
-          description="Application categories routed to functional service groups without inventing formal municipal department names."
+          title={text("Eight Configurable Civic Service Categories")}
+          description={text("Application categories routed to functional service groups without inventing formal municipal department names.")}
           action={
             <span className="inline-flex items-center gap-1.5 text-xs text-slate-muted">
               <Info className="h-3.5 w-3.5 text-emerald-deep" aria-hidden="true" />
-              <span>Configurable demo SLA targets</span>
+              <span>{text("Configurable demo SLA targets")}</span>
             </span>
           }
         />
@@ -130,14 +127,14 @@ export function MoodabidriContextSection() {
                   aria-hidden="true"
                 />
                 <h3 className="font-heading text-sm font-semibold text-charcoal">
-                  {category.name}
+                  {text(category.name)}
                 </h3>
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-muted">
-                {category.description}
+                {text(category.description)}
               </p>
               <p className="mt-2 text-[11px] font-medium text-forest">
-                {category.functionalServiceGroup}
+                {text(category.functionalServiceGroup)}
               </p>
             </div>
           ))}

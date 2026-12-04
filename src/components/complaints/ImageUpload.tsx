@@ -10,7 +10,6 @@ import {
 import { Button } from "@/components/ui/Button";
 import {
   useInterfaceLanguage,
-  type InterfaceLanguage,
 } from "@/services/interfaceLanguage";
 
 export interface UploadedPhotoItem {
@@ -40,20 +39,18 @@ export function ImageUpload({
   maxImages = MAX_UPLOAD_IMAGES,
   title = "Upload site photographs (optional)",
   description,
-  copyLanguage = "en",
 }: {
   readonly photos: readonly UploadedPhotoItem[];
   readonly onChange: (next: readonly UploadedPhotoItem[]) => void;
   readonly maxImages?: number;
   readonly title?: string;
   readonly description?: string;
-  readonly copyLanguage?: InterfaceLanguage;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isReading, setIsReading] = useState(false);
   const instanceId = useId();
-  const { language, t } = useInterfaceLanguage();
+  const { language, t, text } = useInterfaceLanguage();
   const inputId = `${instanceId}-image-input`;
   const titleId = `${instanceId}-image-title`;
   const descriptionId = `${instanceId}-image-description`;
@@ -65,9 +62,7 @@ export function ImageUpload({
 
     const remainingSlots = maxImages - photos.length;
     if (remainingSlots <= 0) {
-      setErrorMessage(
-        `You can attach up to ${maxImages} photograph${maxImages > 1 ? "s" : ""} here.`
-      );
+      setErrorMessage(text(`You can attach up to ${maxImages} photograph${maxImages > 1 ? "s" : ""} here.`));
       return;
     }
 
@@ -76,7 +71,7 @@ export function ImageUpload({
     const validFiles: File[] = [];
 
     for (const file of selected) {
-      const validationError = validateImageFile(file);
+      const validationError = validateImageFile(file, language);
       if (validationError) {
         errors.push(validationError);
       } else {
@@ -85,9 +80,7 @@ export function ImageUpload({
     }
 
     if (fileList.length > remainingSlots) {
-      errors.push(
-        `Only ${remainingSlots} additional photo${remainingSlots > 1 ? "s" : ""} could be added (maximum ${maxImages}).`
-      );
+      errors.push(text(`Only ${remainingSlots} additional photo${remainingSlots > 1 ? "s" : ""} could be added (maximum ${maxImages}).`));
     }
 
     if (validFiles.length > 0) {
@@ -102,7 +95,7 @@ export function ImageUpload({
         );
         onChange([...photos, ...loaded]);
       } catch {
-        errors.push("One or more image previews could not be loaded.");
+        errors.push(text("One or more image previews could not be loaded."));
       } finally {
         setIsReading(false);
       }
@@ -136,12 +129,12 @@ export function ImageUpload({
             <ImagePlus className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <p id={titleId} className="text-sm font-medium text-charcoal" lang={copyLanguage}>
-              {title}
+            <p id={titleId} className="text-sm font-medium text-charcoal" lang={language}>
+              {text(title)}
             </p>
-            <p id={descriptionId} className="text-xs text-slate-muted" lang={copyLanguage}>
-              {description ??
-                `JPG, PNG, or WebP up to 5 MB each (maximum ${maxImages} photos). Previews remain in this page until submission.`}
+            <p id={descriptionId} className="text-xs text-slate-muted" lang={language}>
+              {text(description ??
+                `JPG, PNG, or WebP up to 5 MB each (maximum ${maxImages} photos). Previews remain in this page until submission.`)}
             </p>
           </div>
         </div>
@@ -152,7 +145,7 @@ export function ImageUpload({
           type="file"
           accept="image/jpeg,image/png,image/webp"
           multiple={maxImages > 1}
-          aria-label={title}
+          aria-label={text(title)}
           aria-describedby={descriptionId}
           onChange={(event) => void handleFiles(event.target.files)}
           className="sr-only"
@@ -176,10 +169,10 @@ export function ImageUpload({
         <p
           id={errorId}
           role="alert"
-          lang="en"
+          lang={language}
           className="rounded-lg border border-[var(--civic-danger-border)] bg-[var(--civic-danger-bg)] px-3 py-2 text-xs font-medium text-[var(--civic-danger-text)]"
         >
-          {errorMessage}
+          {text(errorMessage)}
         </p>
       ) : null}
 
@@ -197,7 +190,7 @@ export function ImageUpload({
               <div className="relative h-36 w-full bg-surface-muted">
                 <Image
                   src={photo.dataUrl}
-                  alt={`Preview of ${photo.name}`}
+                  alt={`${text("Preview of")} ${photo.name}`}
                   fill
                   unoptimized
                   className="object-cover"

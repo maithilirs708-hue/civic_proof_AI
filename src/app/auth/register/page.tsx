@@ -9,9 +9,11 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { useAuth } from "@/services/authContext";
 import { getAuthPageHref, getCitizenReturnPath, getPostAuthPath } from "@/services/authNavigation";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { language, text } = useInterfaceLanguage();
   const { register, isLoading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,11 +25,11 @@ export default function RegisterPage() {
     event.preventDefault();
     setError(null);
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError(text("Passwords do not match."));
       return;
     }
     if (password.length < 12) {
-      setError("Use a password with at least 12 characters.");
+      setError(text("Use a password with at least 12 characters."));
       return;
     }
     setIsSubmitting(true);
@@ -37,8 +39,8 @@ export default function RegisterPage() {
     } catch (requestError) {
       setError(
         requestError instanceof Error
-          ? requestError.message
-          : "Unable to create the account. Please try again."
+          ? text(requestError.message)
+          : text("Unable to create the account. Please try again.")
       );
     } finally {
       setIsSubmitting(false);
@@ -49,24 +51,24 @@ export default function RegisterPage() {
     <AppShell>
       <div className="mx-auto max-w-xl space-y-6">
         <div>
-          <Badge tone="neutral">Citizen account</Badge>
+          <Badge tone="neutral">{text("Citizen account")}</Badge>
           <h1 className="mt-2 font-heading text-2xl font-bold text-charcoal sm:text-3xl">
-            Citizen Registration
+            {text("Citizen Registration")}
           </h1>
           <p className="mt-1 text-sm text-slate-muted">
-            Create a citizen account to submit and track your own complaints.
+            {text("Create a citizen account to submit and track your own complaints.")}
           </p>
         </div>
 
         <Card>
           <CardHeader
-            title="Create a citizen account"
-            description="Your credentials are handled by this CivicProof server."
+            title={text("Create a citizen account")}
+            description={text("Your credentials are handled by this CivicProof server.")}
           />
           <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
             <div>
               <label htmlFor="register-email" className="mb-1 block text-sm font-medium text-charcoal">
-                Email address
+                {text("Email address")}
               </label>
               <input
                 id="register-email"
@@ -82,7 +84,7 @@ export default function RegisterPage() {
             </div>
             <div>
               <label htmlFor="register-password" className="mb-1 block text-sm font-medium text-charcoal">
-                Password
+                {text("Password")}
               </label>
               <input
                 id="register-password"
@@ -97,13 +99,13 @@ export default function RegisterPage() {
                 aria-describedby="password-requirement"
                 className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
               />
-              <p id="password-requirement" className="mt-1 text-xs text-slate-muted">
-                Use at least 12 characters.
+              <p id="password-requirement" className="mt-1 text-xs text-slate-muted" lang={language}>
+                {text("Use at least 12 characters.")}
               </p>
             </div>
             <div>
               <label htmlFor="register-confirm-password" className="mb-1 block text-sm font-medium text-charcoal">
-                Confirm password
+                {text("Confirm password")}
               </label>
               <input
                 id="register-confirm-password"
@@ -123,7 +125,7 @@ export default function RegisterPage() {
               </p>
             ) : null}
             <Button type="submit" className="w-full" disabled={isSubmitting || isLoading} aria-busy={isSubmitting}>
-              {isSubmitting ? "Creating account…" : "Create account"}
+              {text(isSubmitting ? "Creating account…" : "Create account")}
             </Button>
           </form>
           <div className="mt-5">
@@ -138,7 +140,7 @@ export default function RegisterPage() {
               }}
               className="text-sm font-medium text-forest underline-offset-4 hover:underline"
             >
-              Already registered? Sign in
+              {text("Already registered? Sign in")}
             </Link>
           </div>
         </Card>

@@ -1,5 +1,6 @@
 import type { ComplaintLocation, ComplaintSeverity } from "@/types";
 import type { InterfaceLanguage } from "@/services/interfaceLanguage";
+import { translateInterfaceText } from "@/services/interfaceTranslations";
 
 export interface ComplaintFormValues {
   readonly title: string;
@@ -24,27 +25,38 @@ export const ACCEPTED_IMAGE_TYPES = [
   "image/webp",
 ] as const;
 
-export function validateImageFile(file: File): string | null {
+export function validateImageFile(
+  file: File,
+  language: InterfaceLanguage = "en"
+): string | null {
   if (
     !ACCEPTED_IMAGE_TYPES.includes(
       file.type as (typeof ACCEPTED_IMAGE_TYPES)[number]
     )
   ) {
-    return `"${file.name}" is not a supported image format. Use JPG, PNG, or WebP.`;
+    const message = `"${file.name}" is not a supported image format. Use JPG, PNG, or WebP.`;
+    return language === "kn"
+      ? `“${file.name}” ಬೆಂಬಲಿತ ಚಿತ್ರ ಸ್ವರೂಪವಲ್ಲ. JPG, PNG ಅಥವಾ WebP ಬಳಸಿ.`
+      : message;
   }
   if (file.size > MAX_IMAGE_SIZE_BYTES) {
-    return `"${file.name}" exceeds the 5 MB file size limit.`;
+    return language === "kn"
+      ? `“${file.name}” 5 MB ಗಾತ್ರದ ಮಿತಿಯನ್ನು ಮೀರಿದೆ.`
+      : `"${file.name}" exceeds the 5 MB file size limit.`;
   }
   return null;
 }
 
-export function validateImageDataUrl(dataUrl: string): string | null {
+export function validateImageDataUrl(
+  dataUrl: string,
+  language: InterfaceLanguage = "en"
+): string | null {
   const match =
     /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/.exec(
       dataUrl
     );
   if (!match) {
-    return "Upload a valid JPG, PNG, or WebP image.";
+    return translateInterfaceText("Upload a valid JPG, PNG, or WebP image.", language);
   }
 
   const padding = match[2].endsWith("==")
@@ -54,10 +66,10 @@ export function validateImageDataUrl(dataUrl: string): string | null {
       : 0;
   const sizeBytes = Math.floor((match[2].length * 3) / 4) - padding;
   if (sizeBytes > MAX_IMAGE_SIZE_BYTES) {
-    return "The image exceeds the 5 MB file size limit.";
+    return translateInterfaceText("The image exceeds the 5 MB file size limit.", language);
   }
   if (sizeBytes === 0) {
-    return "The image file is empty.";
+    return translateInterfaceText("The image file is empty.", language);
   }
   return null;
 }

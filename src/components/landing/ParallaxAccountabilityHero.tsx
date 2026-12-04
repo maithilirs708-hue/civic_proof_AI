@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { MOODABIDRI_MUNICIPALITY } from "@/data/moodabidri";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 const LEDGER_STEPS = [
   {
@@ -60,6 +61,7 @@ const LEDGER_STEPS = [
 ] as const;
 
 export function ParallaxAccountabilityHero() {
+  const { text } = useInterfaceLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
@@ -98,25 +100,24 @@ export function ParallaxAccountabilityHero() {
             <Badge tone="on-dark">
               <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
-                {MOODABIDRI_MUNICIPALITY.shortName} ·{" "}
-                {MOODABIDRI_MUNICIPALITY.district},{" "}
-                {MOODABIDRI_MUNICIPALITY.state}
+                {text(MOODABIDRI_MUNICIPALITY.shortName)} ·{" "}
+                {text(MOODABIDRI_MUNICIPALITY.district)},{" "}
+                {text(MOODABIDRI_MUNICIPALITY.state)}
               </span>
             </Badge>
             <Badge tone="on-dark-subtle">
-              Independent Civic Prototype
+              {text("Independent Civic Prototype")}
             </Badge>
           </div>
 
           <h1 className="font-heading text-3xl font-bold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">
-            Report a local problem. Follow its progress. Verify the repair.
+            {text("Report a local problem. Follow its progress. Verify the repair.")}
           </h1>
 
           <p className="max-w-2xl text-sm leading-relaxed text-ivory/85 sm:text-base">
-            CivicProof AI gives residents and municipal officers in{" "}
-            {MOODABIDRI_MUNICIPALITY.name} a single, evidence-backed record from
-            initial grievance submission through field action and citizen
-            verification—without closed-door status updates.
+            {text("CivicProof AI gives residents and municipal officers in")}{" "}
+            {text(MOODABIDRI_MUNICIPALITY.name)}{" "}
+            {text("a single, evidence-backed record from initial grievance submission through field action and citizen verification—without closed-door status updates.")}
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -125,26 +126,25 @@ export function ParallaxAccountabilityHero() {
               className="inline-flex h-11 items-center gap-2 rounded-lg bg-ivory px-5 text-sm font-semibold text-forest transition-colors hover:bg-surface-muted"
             >
               <FilePlus2 className="h-4 w-4" aria-hidden="true" />
-              <span>Report a problem</span>
+              <span>{text("Report a problem")}</span>
             </Link>
             <Link
               href="/citizen"
               className="inline-flex h-11 items-center gap-2 rounded-lg border border-ivory/30 bg-ivory/10 px-4 text-sm font-medium text-ivory transition-colors hover:bg-ivory/20"
             >
-              <span>Citizen portal</span>
+              <span>{text("Citizen portal")}</span>
             </Link>
             <Link
               href="/officer"
               className="inline-flex h-11 items-center gap-2 rounded-lg border border-ivory/25 px-4 text-sm font-medium text-ivory/90 transition-colors hover:bg-ivory/10"
             >
-              <span>Officer workbench</span>
+              <span>{text("Officer workbench")}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
           <p className="text-xs text-ivory/70">
-            No fake statistics or unverified municipal claims. Demonstration
-            records are clearly labeled as synthetic data.
+            {text("No fake statistics or unverified municipal claims. Demonstration records are clearly labeled as synthetic data.")}
           </p>
         </motion.div>
 
@@ -156,14 +156,14 @@ export function ParallaxAccountabilityHero() {
             <div className="flex items-start justify-between gap-2 border-b border-border pb-3">
               <div className="min-w-0">
                 <p className="font-heading text-sm font-semibold text-charcoal">
-                  Accountability Chain
+                  {text("Accountability Chain")}
                 </p>
                 <p className="text-xs text-slate-muted">
-                  Illustrative workflow (synthetic demonstration example)
+                  {text("Illustrative workflow (synthetic demonstration example)")}
                 </p>
               </div>
               <Badge tone="neutral" className="shrink-0 whitespace-nowrap text-[11px]">
-                Demo Flow
+                {text("Demo Flow")}
               </Badge>
             </div>
 
@@ -181,14 +181,14 @@ export function ParallaxAccountabilityHero() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
                         <span className="font-heading text-xs font-semibold text-charcoal">
-                          {item.step}. {item.label}
+                          {item.step}. {text(item.label)}
                         </span>
                         <span className="shrink-0 text-[11px] font-medium text-emerald-deep">
-                          {item.status}
+                          {text(item.status)}
                         </span>
                       </div>
                       <p className="mt-0.5 text-xs leading-snug text-slate-muted">
-                        {item.detail}
+                        {text(item.detail)}
                       </p>
                     </div>
                   </li>

@@ -1,9 +1,18 @@
-export function formatDateTime(isoString: string): string {
+import type { InterfaceLanguage } from "@/services/interfaceLanguage";
+
+function getLocale(language: InterfaceLanguage): string {
+  return language === "kn" ? "kn-IN" : "en-IN";
+}
+
+export function formatDateTime(
+  isoString: string,
+  language: InterfaceLanguage = "en"
+): string {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) {
     return isoString;
   }
-  return new Intl.DateTimeFormat("en-IN", {
+  return new Intl.DateTimeFormat(getLocale(language), {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -12,12 +21,15 @@ export function formatDateTime(isoString: string): string {
   }).format(date);
 }
 
-export function formatShortDate(isoString: string): string {
+export function formatShortDate(
+  isoString: string,
+  language: InterfaceLanguage = "en"
+): string {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) {
     return isoString;
   }
-  return new Intl.DateTimeFormat("en-IN", {
+  return new Intl.DateTimeFormat(getLocale(language), {
     day: "2-digit",
     month: "short",
     year: "numeric",

@@ -37,8 +37,8 @@
   --color-border: var(--civic-border);
   --color-border-subtle: var(--civic-border-subtle);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Noto Sans Kannada", "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-space-grotesk), "Noto Sans Kannada", "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {

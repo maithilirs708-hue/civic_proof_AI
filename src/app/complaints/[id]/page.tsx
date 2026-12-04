@@ -33,9 +33,11 @@ import {
   type UploadedPhotoItem,
 } from "@/components/complaints/ImageUpload";
 import { uploadImage } from "@/services/apiUpload";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 export default function ComplaintTrackingPage() {
   const params = useParams<{ id: string }>();
+  const { language, text } = useInterfaceLanguage();
   const {
     complaints,
     aiAnalyses,
@@ -57,7 +59,7 @@ export default function ComplaintTrackingPage() {
     if (isLoading) {
       return (
         <AppShell showSidebar>
-          <LoadingState label="Loading complaint tracking details…" />
+          <LoadingState label={text("Loading complaint tracking details…")} />
         </AppShell>
       );
     }
@@ -65,8 +67,8 @@ export default function ComplaintTrackingPage() {
       return (
         <AppShell showSidebar>
           <ErrorState
-            title="Complaint tracking could not be loaded"
-            description={storageWarning}
+            title={text("Complaint tracking could not be loaded")}
+            description={text(storageWarning)}
           />
         </AppShell>
       );
@@ -75,15 +77,15 @@ export default function ComplaintTrackingPage() {
       <AppShell showSidebar>
         <div className="space-y-4">
           <ErrorState
-            title="Complaint record not found"
-            description="This complaint ID is not present in the current demonstration store. It may have been cleared by resetting demo data."
+            title={text("Complaint record not found")}
+            description={text("This complaint ID is not present in the current demonstration store. It may have been cleared by resetting demo data.")}
             action={
               <Link
                 href="/citizen"
                 className="inline-flex h-10 items-center gap-2 rounded-lg bg-forest px-4 text-sm font-medium text-ivory"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Return to My complaints</span>
+                <span>{text("Return to My complaints")}</span>
               </Link>
             }
           />
@@ -183,14 +185,14 @@ export default function ComplaintTrackingPage() {
       setDisputePhotos([]);
       setVerificationMessage(
         action === "confirm"
-          ? "Resolution confirmation saved to the CivicProof backend."
-          : "Complaint reopened in the CivicProof backend."
+          ? text("Resolution confirmation saved to the CivicProof backend.")
+          : text("Complaint reopened in the CivicProof backend.")
       );
     } catch (error) {
       setVerificationMessage(
         error instanceof Error
-          ? error.message
-          : "Your response could not be recorded."
+          ? text(error.message)
+          : text("Your response could not be recorded.")
       );
     } finally {
       setIsVerifying(false);
@@ -206,7 +208,7 @@ export default function ComplaintTrackingPage() {
               <span className="font-heading text-sm font-bold text-forest">
                 {complaint.referenceNumber}
               </span>
-              <Badge tone="neutral">{complaint.verificationLabel}</Badge>
+              <Badge tone="neutral">{text(complaint.verificationLabel)}</Badge>
               <StatusBadge status={complaint.status} />
             </div>
             <h1 className="mt-2 font-heading text-2xl font-bold text-charcoal sm:text-3xl">
@@ -219,7 +221,7 @@ export default function ComplaintTrackingPage() {
             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 text-xs font-medium text-charcoal hover:bg-surface-muted"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Back to My complaints</span>
+            <span>{text("Back to My complaints")}</span>
           </Link>
         </div>
 
@@ -227,11 +229,11 @@ export default function ComplaintTrackingPage() {
           <div className="flex items-start gap-2.5 rounded-xl border border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] p-4 text-xs text-[var(--civic-warning-text)]">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <div>
-              <p className="font-semibold">{JURISDICTION_VERIFICATION_WARNING}</p>
+              <p className="font-semibold">{text(JURISDICTION_VERIFICATION_WARNING)}</p>
               {complaint.location.jurisdictionMessage !==
               JURISDICTION_VERIFICATION_WARNING ? (
                 <p className="mt-0.5 text-charcoal">
-                  {complaint.location.jurisdictionMessage}
+                  {text(complaint.location.jurisdictionMessage)}
                 </p>
               ) : null}
             </div>
@@ -241,7 +243,7 @@ export default function ComplaintTrackingPage() {
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-8">
             <Card>
-              <CardHeader title="Complaint Summary" />
+              <CardHeader title={text("Complaint Summary")} />
               <p className="text-sm leading-relaxed text-charcoal">
                 {complaint.description}
               </p>
@@ -249,74 +251,74 @@ export default function ComplaintTrackingPage() {
               <dl className="mt-5 grid gap-4 border-t border-border-subtle pt-4 text-xs sm:grid-cols-2">
                 <div>
                   <dt className="font-medium text-slate-muted">
-                    Service Category
+                    {text("Service Category")}
                   </dt>
                   <dd className="mt-0.5 font-semibold text-charcoal">
-                    {category?.name ?? complaint.categoryId}
+                    {text(category?.name ?? complaint.categoryId)}
                   </dd>
                 </div>
                 <div>
                   <dt className="font-medium text-slate-muted">
-                    Officer-assessed category
+                    {text("Officer-assessed category")}
                   </dt>
                   <dd className="mt-0.5 font-semibold text-charcoal">
-                    {complaint.officerCategoryId
+                    {text(complaint.officerCategoryId
                       ? getCategoryById(complaint.officerCategoryId)?.name ??
                         "Not available"
-                      : "Not separately assessed"}
+                      : "Not separately assessed")}
                   </dd>
                 </div>
                 <div>
                   <dt className="font-medium text-slate-muted">
-                    Assigned Functional Service Group
+                    {text("Assigned Functional Service Group")}
                   </dt>
                   <dd className="mt-0.5 font-semibold text-charcoal">
-                    {complaint.assignedServiceGroup ??
-                      "Pending municipal triage assignment"}
+                    {text(complaint.assignedServiceGroup ??
+                      "Pending municipal triage assignment")}
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-medium text-slate-muted">Priority</dt>
+                  <dt className="font-medium text-slate-muted">{text("Priority")}</dt>
                   <dd className="mt-1">
                     <PriorityIndicator severity={complaint.severity} />
                   </dd>
                 </div>
                 <div>
                   <dt className="font-medium text-slate-muted">
-                    Officer operational priority
+                    {text("Officer operational priority")}
                   </dt>
                   <dd className="mt-0.5 font-semibold text-charcoal">
-                    {complaint.officerPriority ?? "Not assigned"}
+                    {text(complaint.officerPriority ?? "Not assigned")}
                   </dd>
                 </div>
                 <div>
                   <dt className="font-medium text-slate-muted">
-                    Target Window ({complaint.slaPolicyStatus})
+                    {text(`Target Window (${complaint.slaPolicyStatus})`)}
                   </dt>
                   <dd className="mt-0.5 flex items-center gap-1.5 font-semibold text-charcoal">
                     <Clock
                       className="h-3.5 w-3.5 text-emerald-deep"
                       aria-hidden="true"
                     />
-                    <span>{formatSlaTarget(complaint.slaTargetHours)}</span>
+                    <span>{text(formatSlaTarget(complaint.slaTargetHours))}</span>
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-medium text-slate-muted">Submitted</dt>
+                  <dt className="font-medium text-slate-muted">{text("Date submitted")}</dt>
                   <dd className="mt-0.5 text-charcoal">
-                    {formatDateTime(complaint.submittedAt)}
+                    {formatDateTime(complaint.submittedAt, language)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-medium text-slate-muted">Reported by</dt>
+                  <dt className="font-medium text-slate-muted">{text("Reported by")}</dt>
                   <dd className="mt-0.5 break-all text-charcoal">
                     {complaint.reporterLabel}
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-medium text-slate-muted">Last Updated</dt>
+                  <dt className="font-medium text-slate-muted">{text("Last Updated")}</dt>
                   <dd className="mt-0.5 text-charcoal">
-                    {formatDateTime(complaint.updatedAt)}
+                    {formatDateTime(complaint.updatedAt, language)}
                   </dd>
                 </div>
               </dl>
@@ -324,8 +326,8 @@ export default function ComplaintTrackingPage() {
 
             <Card>
               <CardHeader
-                title="Submitted Photographs"
-                description="Evidence uploaded with the original citizen complaint."
+                title={text("Submitted Photographs")}
+                description={text("Evidence uploaded with the original citizen complaint.")}
               />
               {complaint.photoUrls.length > 0 ? (
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -339,7 +341,7 @@ export default function ComplaintTrackingPage() {
                           src={url}
                           alt={
                             complaint.photoAlts[index] ??
-                            `Submitted evidence photo ${index + 1}`
+                            text(`Submitted evidence photo ${index + 1}`)
                           }
                           fill
                           unoptimized
@@ -352,15 +354,15 @@ export default function ComplaintTrackingPage() {
               ) : (
                 <div className="flex items-center gap-2 rounded-lg border border-dashed border-border bg-ivory p-4 text-xs text-slate-muted">
                   <Camera className="h-4 w-4" aria-hidden="true" />
-                  <span>No photographs attached to this demonstration record.</span>
+                  <span>{text("No photographs attached to this demonstration record.")}</span>
                 </div>
               )}
             </Card>
 
             <Card>
               <CardHeader
-                title="Status History &amp; Timeline"
-                description="Chronological record of actions across Citizen and Municipal Officer steps."
+                title={text("Status History & Timeline")}
+                description={text("Chronological record of actions across Citizen and Municipal Officer steps.")}
               />
               <Timeline events={complaint.timeline} />
             </Card>
@@ -368,7 +370,7 @@ export default function ComplaintTrackingPage() {
 
           <div className="space-y-6 lg:col-span-4">
             <Card>
-              <CardHeader title="Location Details" />
+              <CardHeader title={text("Location Details")} />
               <div className="space-y-3 text-xs">
                 <div className="flex items-start gap-2">
                   <MapPin
@@ -377,7 +379,7 @@ export default function ComplaintTrackingPage() {
                   />
                   <div>
                     <p className="font-semibold text-charcoal">
-                      {complaint.location.localityDisplayLabel}
+                      {text(complaint.location.localityDisplayLabel)}
                     </p>
                     {complaint.location.landmarkOrAddress &&
                     complaint.location.landmarkOrAddress !==
@@ -387,7 +389,7 @@ export default function ComplaintTrackingPage() {
                       </p>
                     ) : null}
                     <p className="mt-1 text-slate-muted">
-                      Jurisdiction: {complaint.location.jurisdictionStatus}
+                      {text(`Jurisdiction: ${complaint.location.jurisdictionStatus}`)}
                     </p>
                   </div>
                 </div>
@@ -400,13 +402,13 @@ export default function ComplaintTrackingPage() {
                       heightClass="h-48"
                     />
                     <p className="font-mono text-[11px] text-slate-muted">
-                      Coordinates: {complaint.location.coordinates.lat},{" "}
+                      {text("Coordinates:")} {complaint.location.coordinates.lat},{" "}
                       {complaint.location.coordinates.lng}
                     </p>
                   </div>
                 ) : (
                   <p className="rounded-lg border border-border-subtle bg-ivory p-3 text-slate-muted">
-                    No map coordinates were pinned for this complaint.
+                    {text("No map coordinates were pinned for this complaint.")}
                   </p>
                 )}
               </div>
@@ -414,8 +416,8 @@ export default function ComplaintTrackingPage() {
 
             <Card>
               <CardHeader
-                title="AI-assisted complaint analysis"
-                description="Advisory simulation; it is not an official decision."
+                title={text("AI-assisted complaint analysis")}
+                description={text("Advisory simulation; it is not an official decision.")}
                 action={
                   <Sparkles
                     className="h-4 w-4 text-emerald-deep"
@@ -425,14 +427,14 @@ export default function ComplaintTrackingPage() {
               />
               <div className="space-y-4 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone="neutral">AI-analysis simulation</Badge>
+                  <Badge tone="neutral">{text("AI-analysis simulation")}</Badge>
                   <AIAnalysisStatusBadge
                     status={aiAnalysis?.analysisStatus ?? "Pending"}
                   />
                 </div>
                 <p className="leading-relaxed text-slate-muted">
-                  {aiAnalysis?.disclaimer ??
-                    "A deterministic demo analysis is pending. No live AI model or API is called."}
+                  {text(aiAnalysis?.disclaimer ??
+                    "A deterministic demo analysis is pending. No live AI model or API is called.")}
                 </p>
 
                 {aiAnalysis ? (
@@ -440,124 +442,123 @@ export default function ComplaintTrackingPage() {
                     <dl className="grid gap-3 rounded-lg border border-border-subtle bg-ivory p-3 sm:grid-cols-2">
                       <div>
                         <dt className="font-medium text-slate-muted">
-                          Suggested category
+                          {text("Suggested category")}
                         </dt>
                         <dd className="mt-1 font-semibold text-charcoal">
-                          {aiAnalysis.suggestedCategoryId
+                          {text(aiAnalysis.suggestedCategoryId
                             ? getCategoryById(aiAnalysis.suggestedCategoryId)
                                 ?.name ?? "Not available"
-                            : "Not available"}
+                            : "Not available")}
                         </dd>
                       </div>
                       <div>
                         <dt className="font-medium text-slate-muted">
-                          Suggested severity
+                          {text("Suggested severity")}
                         </dt>
                         <dd className="mt-1 font-semibold text-charcoal">
-                          {aiAnalysis.suggestedSeverity ?? "Not available"}
+                          {text(aiAnalysis.suggestedSeverity ?? "Not available")}
                         </dd>
                       </div>
                       <div>
                         <dt className="font-medium text-slate-muted">
-                          Category heuristic score
+                          {text("Category heuristic score")}
                         </dt>
                         <dd className="mt-1 font-semibold text-charcoal">
                           {aiAnalysis.categoryConfidenceScore === null
-                            ? "Unavailable"
+                            ? text("Unavailable")
                             : `${Math.round(aiAnalysis.categoryConfidenceScore * 100)}%`}
                         </dd>
                       </div>
                       <div>
                         <dt className="font-medium text-slate-muted">
-                          Severity heuristic score
+                          {text("Severity heuristic score")}
                         </dt>
                         <dd className="mt-1 font-semibold text-charcoal">
                           {aiAnalysis.severityConfidenceScore === null
-                            ? "Unavailable"
+                            ? text("Unavailable")
                             : `${Math.round(aiAnalysis.severityConfidenceScore * 100)}%`}
                         </dd>
                       </div>
                       {aiAnalysis.alternativeCategoryId ? (
                         <div className="sm:col-span-2">
                           <dt className="font-medium text-slate-muted">
-                            Alternative category to verify
+                            {text("Alternative category to verify")}
                           </dt>
                           <dd className="mt-1 font-semibold text-charcoal">
-                            {getCategoryById(aiAnalysis.alternativeCategoryId)
-                              ?.name ?? "Not available"}
+                            {text(getCategoryById(aiAnalysis.alternativeCategoryId)
+                              ?.name ?? "Not available")}
                           </dd>
                         </div>
                       ) : null}
                       <div className="sm:col-span-2">
                         <dt className="font-medium text-slate-muted">
-                          Suggested functional service group
+                          {text("Suggested functional service group")}
                         </dt>
                         <dd className="mt-1 font-semibold text-charcoal">
-                          {aiAnalysis.suggestedServiceGroup ?? "Not available"}
+                          {text(aiAnalysis.suggestedServiceGroup ?? "Not available")}
                         </dd>
                       </div>
                     </dl>
 
                     <div className="space-y-1.5">
                       <h3 className="font-semibold text-charcoal">
-                        Why these suggestions?
+                        {text("Why these suggestions?")}
                       </h3>
                       <p className="leading-relaxed text-slate-muted">
-                        {aiAnalysis.categoryExplanation}
+                        {text(aiAnalysis.categoryExplanation)}
                       </p>
                       <p className="leading-relaxed text-slate-muted">
-                        {aiAnalysis.priorityExplanation}
+                        {text(aiAnalysis.priorityExplanation)}
                       </p>
                       <p className="leading-relaxed text-slate-muted">
-                        Scores are uncalibrated rule indicators, not probabilities
-                        or verified facts.
+                        {text("Scores are uncalibrated rule indicators, not probabilities or verified facts.")}
                       </p>
                     </div>
 
                     <div>
                       <h3 className="font-semibold text-charcoal">
-                        Key information captured
+                        {text("Key information captured")}
                       </h3>
                       {aiAnalysis.extractedInfo.length > 0 ? (
                         <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-muted">
                           {aiAnalysis.extractedInfo.map((item) => (
-                            <li key={item}>{item}</li>
+                            <li key={item}>{text(item)}</li>
                           ))}
                         </ul>
                       ) : (
                         <p className="mt-1 text-slate-muted">
-                          No analysis details are available.
+                          {text("No analysis details are available.")}
                         </p>
                       )}
                     </div>
 
                     <div>
                       <h3 className="font-semibold text-charcoal">
-                        Clarifying details that could help
+                        {text("Clarifying details that could help")}
                       </h3>
                       {aiAnalysis.missingInformation.length > 0 ? (
                         <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-muted">
                           {aiAnalysis.missingInformation.map((item) => (
                             <li key={item.field}>
-                              {item.question} {item.reason}
+                              {text(item.question)} {text(item.reason)}
                             </li>
                           ))}
                         </ul>
                       ) : (
                         <p className="mt-1 text-slate-muted">
-                          No additional information gaps were identified by the demo rules.
+                          {text("No additional information gaps were identified by the demo rules.")}
                         </p>
                       )}
                     </div>
 
                     <div>
                       <h3 className="font-semibold text-charcoal">
-                        Urgency indicators checked
+                        {text("Urgency indicators checked")}
                       </h3>
                       <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-muted">
                         {aiAnalysis.severityDimensions.map((dimension) => (
                           <li key={dimension.id}>
-                            {dimension.label}: {dimension.status}
+                            {text(dimension.label)}: {text(dimension.status)}
                             {dimension.evidence.length
                               ? ` (${dimension.evidence.map((item) => item.matchedText).join(", ")})`
                               : ""}
@@ -566,9 +567,9 @@ export default function ComplaintTrackingPage() {
                       </ul>
                       {aiAnalysis.affectedPeopleMentioned ? (
                         <p className="mt-1 text-slate-muted">
-                          People affected mentioned in the report:{" "}
-                          {aiAnalysis.affectedPeopleMentioned}; this was not
-                          independently verified.
+                          {text("People affected mentioned in the report:")}{" "}
+                          {aiAnalysis.affectedPeopleMentioned};{" "}
+                          {text("this was not independently verified.")}
                         </p>
                       ) : null}
                     </div>
@@ -576,20 +577,19 @@ export default function ComplaintTrackingPage() {
                     {aiAnalysis.relatedComplaints.length > 0 ? (
                       <div>
                         <h3 className="font-semibold text-charcoal">
-                          Possible related complaints
+                          {text("Possible related complaints")}
                         </h3>
                         <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-muted">
                           {aiAnalysis.relatedComplaints.map((match) => (
                             <li key={match.referenceNumber}>
                               {match.referenceNumber} (
                               {Math.round(match.similarityScore * 100)}%
-                              heuristic similarity): {match.reason}
+                              {text("heuristic similarity")}: {text(match.reason)}
                             </li>
                           ))}
                         </ul>
                         <p className="mt-1 text-slate-muted">
-                          Similarity is not proof of a duplicate; reports are
-                          never merged automatically.
+                          {text("Similarity is not proof of a duplicate; reports are never merged automatically.")}
                         </p>
                       </div>
                     ) : null}
@@ -598,21 +598,21 @@ export default function ComplaintTrackingPage() {
                       <div className="space-y-2">
                         <div>
                           <h3 className="font-semibold text-charcoal">
-                            Uncertainties
+                            {text("Uncertainties")}
                           </h3>
                           <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-muted">
                             {aiAnalysis.explainability.uncertain.map((item) => (
-                              <li key={item}>{item}</li>
+                              <li key={item}>{text(item)}</li>
                             ))}
                           </ul>
                         </div>
                         <div>
                           <h3 className="font-semibold text-charcoal">
-                            What an officer should verify
+                            {text("What an officer should verify")}
                           </h3>
                           <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-muted">
                             {aiAnalysis.explainability.officerVerification.map(
-                              (item) => <li key={item}>{item}</li>
+                              (item) => <li key={item}>{text(item)}</li>
                             )}
                           </ul>
                         </div>
@@ -620,38 +620,33 @@ export default function ComplaintTrackingPage() {
                     ) : null}
 
                     <div className="space-y-1 border-t border-border-subtle pt-3 text-slate-muted">
-                      <p>{aiAnalysis.evidenceSummary}</p>
+                      <p>{text(aiAnalysis.evidenceSummary)}</p>
                       <p>
-                        Rule-based demo only. Scores are heuristic and
-                        uncalibrated; no trained model or provider was used.
+                        {text("Rule-based demo only. Scores are heuristic and uncalibrated; no trained model or provider was used.")}
                       </p>
                       <p>
-                        Human review: {aiAnalysis.humanReviewStatus}
+                        {text(`Human review: ${aiAnalysis.humanReviewStatus}`)}
                         {aiAnalysis.officerReviewNote
                           ? ` — ${aiAnalysis.officerReviewNote}`
                           : ""}
                       </p>
                       {aiAnalysis.officerCategoryOverrideId ? (
                         <p>
-                          Officer-assessed category:{" "}
-                          {getCategoryById(aiAnalysis.officerCategoryOverrideId)
-                            ?.name ?? "Not available"}
+                          {text(`Officer-assessed category: ${getCategoryById(aiAnalysis.officerCategoryOverrideId)
+                            ?.name ?? "Not available"}`)}
                         </p>
                       ) : null}
                       {aiAnalysis.officerSeverityOverride ? (
                         <p>
-                          Officer-assessed severity:{" "}
-                          {aiAnalysis.officerSeverityOverride}. The original
-                          suggestion remains unchanged.
+                          {text(`Officer-assessed severity: ${aiAnalysis.officerSeverityOverride}. The original suggestion remains unchanged.`)}
                         </p>
                       ) : null}
-                      <p>Analysis recorded: {formatDateTime(aiAnalysis.generatedAt)}</p>
+                      <p>{text("Analysis recorded:")} {formatDateTime(aiAnalysis.generatedAt, language)}</p>
                     </div>
                   </>
                 ) : (
                   <p className="leading-relaxed text-slate-muted">
-                    Analysis is pending. Your complaint remains available for
-                    tracking while it is pending.
+                    {text("Analysis is pending. Your complaint remains available for tracking while it is pending.")}
                   </p>
                 )}
               </div>
@@ -659,18 +654,18 @@ export default function ComplaintTrackingPage() {
 
             <Card>
               <CardHeader
-                title="Suggested next steps"
-                description="General demo guidance, not official municipal instructions."
+                title={text("Suggested next steps")}
+                description={text("General demo guidance, not official municipal instructions.")}
               />
               <ul className="list-disc space-y-2 pl-4 text-xs leading-relaxed text-slate-muted">
                 {nextSteps.map((step) => (
-                  <li key={step}>{step}</li>
+                  <li key={step}>{text(step)}</li>
                 ))}
               </ul>
             </Card>
 
             <Card>
-              <CardHeader title="Officer remarks" />
+              <CardHeader title={text("Officer remarks")} />
               {officerRemarks.length > 0 ? (
                 <ul className="space-y-3">
                   {officerRemarks.map((remark) => (
@@ -682,27 +677,26 @@ export default function ComplaintTrackingPage() {
                         {remark.summary}
                       </p>
                       <p className="mt-1.5 text-slate-muted">
-                        {formatDateTime(remark.timestamp)}
+                        {formatDateTime(remark.timestamp, language)}
                       </p>
                     </li>
                   ))}
                 </ul>
               ) : (
                 <p className="text-xs text-slate-muted">
-                  No officer remarks have been recorded for this complaint.
+                  {text("No officer remarks have been recorded for this complaint.")}
                 </p>
               )}
             </Card>
 
             <Card>
               <CardHeader
-                title="Resolution evidence & verification"
-                description="Evidence history is retained when a complaint is reopened and resolved again."
+                title={text("Resolution evidence & verification")}
+                description={text("Evidence history is retained when a complaint is reopened and resolved again.")}
               />
               {complaintResolutions.length === 0 ? (
                 <p className="text-xs leading-relaxed text-slate-muted">
-                  No officer resolution evidence has been submitted for this
-                  complaint yet.
+                  {text("No officer resolution evidence has been submitted for this complaint yet.")}
                 </p>
               ) : (
                 <ol className="space-y-4">
@@ -724,7 +718,7 @@ export default function ComplaintTrackingPage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <Badge tone="neutral">{item.id}</Badge>
                             <Badge tone="neutral">
-                              Version {item.currentVersion}
+                              {text(`Version ${item.currentVersion}`)}
                             </Badge>
                             <Badge
                               tone={
@@ -737,17 +731,17 @@ export default function ComplaintTrackingPage() {
                                     : "neutral"
                               }
                             >
-                              {item.verificationStatus}
+                              {text(item.verificationStatus)}
                             </Badge>
                             {index === 0 ? (
-                              <Badge tone="lime">Latest submission</Badge>
+                              <Badge tone="lime">{text("Latest submission")}</Badge>
                             ) : null}
                           </div>
                           <time
                             dateTime={item.submittedAt}
                             className="text-slate-muted"
                           >
-                            {formatDateTime(item.submittedAt)}
+                            {formatDateTime(item.submittedAt, language)}
                           </time>
                         </div>
 
@@ -758,7 +752,7 @@ export default function ComplaintTrackingPage() {
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div>
                             <h3 className="mb-1 font-semibold text-charcoal">
-                              Before: citizen evidence
+                              {text("Before: citizen evidence")}
                             </h3>
                             {item.originalPhotos.length > 0 ||
                             complaint.photoUrls.length > 0 ? (
@@ -788,8 +782,8 @@ export default function ComplaintTrackingPage() {
                                       />
                                     </div>
                                     <p className="text-[11px] text-slate-muted">
-                                      Recorded with complaint{" "}
-                                      {formatDateTime(photo.recordedAt)}
+                                      {text("Recorded with complaint")}{" "}
+                                      {formatDateTime(photo.recordedAt, language)}
                                     </p>
                                   </div>
                                 ))}
@@ -806,14 +800,13 @@ export default function ComplaintTrackingPage() {
                               </div>
                             ) : (
                               <p className="rounded-lg border border-dashed border-border bg-surface p-3 text-slate-muted">
-                                No original photograph was supplied with this
-                                synthetic complaint.
+                                {text("No original photograph was supplied with this synthetic complaint.")}
                               </p>
                             )}
                           </div>
                           <div>
                             <h3 className="mb-1 font-semibold text-charcoal">
-                              After: officer resolution evidence
+                              {text("After: officer resolution evidence")}
                             </h3>
                             {item.resolutionPhotoUrl ? (
                               <div className="relative h-40 overflow-hidden rounded-lg border border-border bg-surface-muted">
@@ -827,8 +820,7 @@ export default function ComplaintTrackingPage() {
                               </div>
                             ) : (
                               <p className="rounded-lg border border-dashed border-border bg-surface p-3 text-slate-muted">
-                                No resolution image was included in this
-                                synthetic seed record.
+                                {text("No resolution image was included in this synthetic seed record.")}
                               </p>
                             )}
                           </div>
@@ -837,7 +829,7 @@ export default function ComplaintTrackingPage() {
                         <dl className="grid gap-2 rounded-lg border border-border-subtle bg-surface p-3 sm:grid-cols-2">
                           <div>
                             <dt className="font-medium text-slate-muted">
-                              Reported location label
+                              {text("Reported location label")}
                             </dt>
                             <dd className="mt-1 text-charcoal">
                               {item.originalLocationLabel}
@@ -845,11 +837,11 @@ export default function ComplaintTrackingPage() {
                           </div>
                           <div>
                             <dt className="font-medium text-slate-muted">
-                              Resolution location label
+                              {text("Resolution location label")}
                             </dt>
                             <dd className="mt-1 text-charcoal">
                               {item.resolutionLocationLabel ??
-                                "Not supplied; requires human verification"}
+                                text("Not supplied; requires human verification")}
                             </dd>
                           </div>
                         </dl>
@@ -862,7 +854,7 @@ export default function ComplaintTrackingPage() {
                               heightClass="h-40"
                             />
                             <p className="font-mono text-[11px] text-slate-muted">
-                              Resolution pin: {item.resolutionCoordinates.lat},{" "}
+                              {text("Resolution pin:")} {item.resolutionCoordinates.lat},{" "}
                               {item.resolutionCoordinates.lng}
                             </p>
                           </div>
@@ -874,12 +866,12 @@ export default function ComplaintTrackingPage() {
                             className="rounded-lg border border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] p-3"
                           >
                             <p className="font-semibold text-[var(--civic-warning-text)]">
-                              Human review requested
+                              {text("Human review requested")}
                             </p>
                             <ul className="mt-1 list-disc space-y-1 pl-4 text-charcoal">
                               {item.discrepancies.map((discrepancy) => (
                                 <li key={discrepancy.id}>
-                                  {discrepancy.field}: {discrepancy.summary}
+                                  {text(discrepancy.field)}: {text(discrepancy.summary)}
                                 </li>
                               ))}
                             </ul>
@@ -889,7 +881,7 @@ export default function ComplaintTrackingPage() {
                         {item.previousVersions.length > 0 ? (
                           <section className="space-y-2 border-t border-border pt-3">
                             <h3 className="font-semibold text-charcoal">
-                              Earlier resolution submissions
+                              {text("Earlier resolution submissions")}
                             </h3>
                             {item.previousVersions.map((version) => (
                               <div
@@ -908,16 +900,16 @@ export default function ComplaintTrackingPage() {
                                 <div className="space-y-1">
                                   <div className="flex flex-wrap items-center gap-2">
                                     <Badge tone="neutral">
-                                      Version {version.versionNumber}
+                                      {text(`Version ${version.versionNumber}`)}
                                     </Badge>
                                     <Badge tone="neutral">
-                                      {version.verificationStatus}
+                                      {text(version.verificationStatus)}
                                     </Badge>
                                     <time
                                       dateTime={version.submittedAt}
                                       className="text-slate-muted"
                                     >
-                                      {formatDateTime(version.submittedAt)}
+                                      {formatDateTime(version.submittedAt, language)}
                                     </time>
                                   </div>
                                   <p className="text-charcoal">
@@ -925,7 +917,7 @@ export default function ComplaintTrackingPage() {
                                   </p>
                                   {version.citizenFeedback ? (
                                     <p className="text-slate-muted">
-                                      Citizen response: {version.citizenFeedback}
+                                      {text("Citizen response:")} {version.citizenFeedback}
                                     </p>
                                   ) : null}
                                 </div>
@@ -936,7 +928,7 @@ export default function ComplaintTrackingPage() {
 
                         <section className="space-y-2 border-t border-border pt-3">
                           <h3 className="font-semibold text-charcoal">
-                            Evidence action history
+                            {text("Evidence action history")}
                           </h3>
                           {item.auditHistory.length > 0 ? (
                             <ol className="space-y-2">
@@ -947,26 +939,26 @@ export default function ComplaintTrackingPage() {
                                 >
                                   <div className="flex flex-wrap items-center gap-2">
                                     <Badge tone="neutral">
-                                      Version {event.versionNumber}
+                                      {text(`Version ${event.versionNumber}`)}
                                     </Badge>
                                     <Badge tone="warning">
-                                      {event.actorIdentityStatus} identity
+                                      {text(`${event.actorIdentityStatus} identity`)}
                                     </Badge>
                                     <time
                                       dateTime={event.timestamp}
                                       className="text-slate-muted"
                                     >
-                                      {formatDateTime(event.timestamp)}
+                                      {formatDateTime(event.timestamp, language)}
                                     </time>
                                   </div>
                                   <p className="mt-1 text-charcoal">
-                                    {event.summary}
+                                    {text(event.summary)}
                                   </p>
                                   {event.supportingPhotoUrl ? (
                                     <div className="relative mt-2 h-32 w-full max-w-xs overflow-hidden rounded-lg border border-border bg-surface-muted">
                                       <Image
                                         src={event.supportingPhotoUrl}
-                                        alt="Photograph attached to the citizen dispute"
+                                        alt={text("Photograph attached to the citizen dispute")}
                                         fill
                                         unoptimized
                                         className="object-cover"
@@ -978,21 +970,18 @@ export default function ComplaintTrackingPage() {
                             </ol>
                           ) : (
                             <p className="text-slate-muted">
-                              No resolution action history is available for this
-                              legacy record.
+                              {text("No resolution action history is available for this legacy record.")}
                             </p>
                           )}
                         </section>
 
                         <p className="text-slate-muted">
-                          Evidence checks are deterministic completeness checks.
-                          They do not prove the work was completed; no image
-                          contents are automatically analyzed.
+                          {text("Evidence checks are deterministic completeness checks. They do not prove the work was completed; no image contents are automatically analyzed.")}
                         </p>
 
                         {item.citizenFeedback ? (
                           <p className="rounded-lg border border-border bg-surface p-3 text-charcoal">
-                            Citizen response: {item.citizenFeedback}
+                            {text("Citizen response:")} {item.citizenFeedback}
                           </p>
                         ) : null}
 
@@ -1002,8 +991,7 @@ export default function ComplaintTrackingPage() {
                               htmlFor="resolution-citizen-feedback"
                               className="block font-medium text-charcoal"
                             >
-                              If requesting reopening, explain what remains
-                              unresolved (at least 8 characters)
+                              {text("If requesting reopening, explain what remains unresolved (at least 8 characters)")}
                             </label>
                             <textarea
                               id="resolution-citizen-feedback"
@@ -1019,8 +1007,8 @@ export default function ComplaintTrackingPage() {
                               photos={disputePhotos}
                               onChange={setDisputePhotos}
                               maxImages={1}
-                              title="Attach supporting photograph (optional)"
-                              description="The photo is stored as supporting dispute evidence; it is not automatically analyzed."
+                              title={text("Attach supporting photograph (optional)")}
+                              description={text("The photo is stored as supporting dispute evidence; it is not automatically analyzed.")}
                             />
                             <div className="flex flex-wrap gap-2">
                               <Button
@@ -1029,7 +1017,7 @@ export default function ComplaintTrackingPage() {
                                 }
                                 disabled={isVerifying}
                               >
-                                Confirm resolution
+                                {text("Confirm resolution")}
                               </Button>
                               <Button
                                 variant="outline"
@@ -1038,7 +1026,7 @@ export default function ComplaintTrackingPage() {
                                 }
                                 disabled={isVerifying}
                               >
-                                Request reopening
+                                {text("Request reopening")}
                               </Button>
                             </div>
                           </div>

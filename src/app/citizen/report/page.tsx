@@ -50,7 +50,7 @@ const SEVERITY_OPTIONS: readonly ComplaintSeverity[] = [
 
 export default function CitizenReportPage() {
   const { createComplaint } = useDemoStore();
-  const { language, t } = useInterfaceLanguage();
+  const { language, t, text } = useInterfaceLanguage();
   const errorSummaryRef = useRef<HTMLDivElement>(null);
 
   const [title, setTitle] = useState("");
@@ -150,8 +150,8 @@ export default function CitizenReportPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="neutral">Synthetic demonstration workflow</Badge>
-              <Badge tone="lime">Moodabidri TMC</Badge>
+              <Badge tone="neutral">{text("Synthetic demonstration workflow")}</Badge>
+              <Badge tone="lime">{text("Moodabidri TMC")}</Badge>
             </div>
             <h1 className="mt-2 font-heading text-2xl font-bold text-charcoal sm:text-3xl">
               <span lang={language}>{t("report.title")}</span>
@@ -187,7 +187,7 @@ export default function CitizenReportPage() {
                   <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <Badge tone="neutral">Synthetic demo reference ID</Badge>
+                  <Badge tone="neutral">{text("Synthetic demo reference ID")}</Badge>
                   <h2 className="mt-2 font-heading text-xl font-bold text-charcoal">
                     <span lang={language}>{t("report.success")}</span>{" "}
                     <span lang="en">{submittedComplaint.referenceNumber}</span>
@@ -211,16 +211,16 @@ export default function CitizenReportPage() {
                   <dt className="font-medium text-slate-muted" lang={language}>
                     {t("report.resultLocation")}
                   </dt>
-                  <dd className="mt-0.5 font-semibold text-charcoal" lang="en">
-                    {submittedComplaint.location.localityDisplayLabel}
+                  <dd className="mt-0.5 font-semibold text-charcoal" lang={language}>
+                    {text(submittedComplaint.location.localityDisplayLabel)}
                   </dd>
                 </div>
                 <div>
                   <dt className="font-medium text-slate-muted" lang={language}>
                     {t("report.resultJurisdiction")}
                   </dt>
-                  <dd className="mt-0.5 font-semibold text-charcoal" lang="en">
-                    {submittedComplaint.location.jurisdictionStatus}
+                  <dd className="mt-0.5 font-semibold text-charcoal" lang={language}>
+                    {text(submittedComplaint.location.jurisdictionStatus)}
                   </dd>
                 </div>
               </dl>
@@ -229,7 +229,7 @@ export default function CitizenReportPage() {
               "Moodabidri TMC (Historical Ward Reference)" ? (
                 <div className="flex items-center gap-2 rounded-lg border border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] px-3.5 py-2.5 text-xs font-medium text-[var(--civic-warning-text)]">
                   <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span lang="en">{submittedComplaint.location.jurisdictionMessage}</span>
+                  <span lang={language}>{text(submittedComplaint.location.jurisdictionMessage)}</span>
                 </div>
               ) : null}
 
@@ -260,7 +260,7 @@ export default function CitizenReportPage() {
             aria-busy={isSubmitting}
             className="space-y-6"
           >
-            {submitError ? <ErrorState description={submitError} /> : null}
+            {submitError ? <ErrorState description={text(submitError)} /> : null}
 
             {Object.keys(errors).length > 0 ? (
               <div
@@ -384,7 +384,7 @@ export default function CitizenReportPage() {
                       <option value="" lang={language}>{t("report.categoryPlaceholder")}</option>
                       {CIVIC_SERVICE_CATEGORIES.map((category) => (
                         <option key={category.id} value={category.id} lang="en">
-                          {category.name}
+                          {text(category.name)}
                         </option>
                       ))}
                     </select>
@@ -398,10 +398,10 @@ export default function CitizenReportPage() {
                       </p>
                     ) : null}
                     {selectedCategory ? (
-                      <p className="mt-1.5 text-xs text-slate-muted" lang="en">
-                        {selectedCategory.description} (Routes to{" "}
+                      <p className="mt-1.5 text-xs text-slate-muted" lang={language}>
+                        {text(selectedCategory.description)} ({text("Routes to")}{" "}
                         <span className="font-medium text-charcoal">
-                          {selectedCategory.functionalServiceGroup}
+                          {text(selectedCategory.functionalServiceGroup)}
                         </span>
                         )
                       </p>
@@ -496,7 +496,6 @@ export default function CitizenReportPage() {
                 onChange={setPhotos}
                 title={t("report.photoUploadTitle")}
                 description={t("report.photosDescription")}
-                copyLanguage={language}
               />
             </Card>
 

@@ -107,7 +107,7 @@ export function LocationSelector({
   readonly onCoordinatesInvalidChange?: (isInvalid: boolean) => void;
   readonly error?: string;
 }) {
-  const { language, t } = useInterfaceLanguage();
+  const { language, t, text } = useInterfaceLanguage();
   const isPeripheralSettlement =
     value.planningAreaSettlementId !== null &&
     value.planningAreaSettlementId !== "lpa-moodabidri-municipal" &&
@@ -219,14 +219,12 @@ export function LocationSelector({
           >
             <option value="" lang={language}>{t("location.scopePlaceholder")}</option>
             {MOODABIDRI_PLANNING_AREA_SETTLEMENTS.map((settlement) => (
-              <option key={settlement.id} value={settlement.id} lang="en">
-                {settlement.name}
+              <option key={settlement.id} value={settlement.id} lang={language}>
+                {text(settlement.name)}
               </option>
             ))}
             <option value="unsure-outside" lang={language}>
-              {language === "kn"
-                ? "ಖಚಿತವಿಲ್ಲ / ಮೂಡುಬಿದಿರೆ TMC ಪ್ರದೇಶದ ಹೊರಗೆ"
-                : "Unsure / Outside Moodabidri TMC area"}
+              {text("Unsure / Outside Moodabidri TMC area")}
             </option>
           </select>
         </div>
@@ -250,15 +248,11 @@ export function LocationSelector({
             className="mt-1.5 h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70"
           >
             <option value="" lang={language}>
-              {language === "kn"
-                ? "ಖಚಿತವಿಲ್ಲ / ವಾರ್ಡ್ ನಿಯೋಜಿಸದೆ ಬಿಡಿ"
-                : "Not sure / Leave ward unassigned"}
+              {text("Not sure / Leave ward unassigned")}
             </option>
             {MOODABIDRI_WARDS.map((ward) => (
               <option key={ward.wardNumber} value={ward.wardNumber} lang={language}>
-                {language === "kn"
-                  ? `${ward.identifier} (ಗಡಿ ಪರಿಶೀಲನೆ ಬಾಕಿ)`
-                  : `${ward.identifier} (boundary awaiting verification)`}
+                {text(`${ward.identifier} (boundary awaiting verification)`)}
               </option>
             ))}
           </select>
@@ -286,23 +280,17 @@ export function LocationSelector({
           >
             <option value="" lang={language}>
               {value.wardNumber !== null && wardLocalities.length === 0
-                ? language === "kn"
-                  ? `${value.wardNumber}ನೇ ವಾರ್ಡ್‌ಗೆ ಹಿಂದಿನ ಸ್ಥಳದ ಉಲ್ಲೇಖ ಲಭ್ಯವಿಲ್ಲ`
-                  : `No historical locality reference supplied for Ward ${value.wardNumber}`
-                : language === "kn"
-                  ? "ಅನ್ವಯಿಸಿದರೆ ಹಿಂದಿನ ಸ್ಥಳದ ಉಲ್ಲೇಖ ಆಯ್ಕೆಮಾಡಿ"
-                  : "Select a historical locality reference (if applicable)"}
+                ? text(`No historical locality reference supplied for Ward ${value.wardNumber}`)
+                : text("Select a historical locality reference (if applicable)")}
             </option>
             {wardLocalities.map((locality) => (
-              <option key={locality.id} value={locality.id} lang="en">
-                {locality.localityName} ({locality.wardIdentifier})
+              <option key={locality.id} value={locality.id} lang={language}>
+                {text(`${locality.localityName} (${locality.wardIdentifier})`)}
               </option>
             ))}
           </select>
           <p className="mt-1 text-[11px] text-slate-muted" lang={language}>
-            {language === "kn"
-              ? "ಇವು ಹಿಂದಿನ ಪುರಸಭೆ ಕಾಮಗಾರಿಗಳ ಉಲ್ಲೇಖಗಳು ಮಾತ್ರ; ಅಧಿಕೃತ ವಾರ್ಡ್ ಹೆಸರುಗಳಲ್ಲ."
-              : "Historical municipal works references only; not official ward names."}
+            {text("Historical municipal works references only; not official ward names.")}
           </p>
         </div>
 
@@ -344,11 +332,9 @@ export function LocationSelector({
         >
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div>
-            <p className="font-semibold" lang="en">{JURISDICTION_VERIFICATION_WARNING}</p>
+            <p className="font-semibold" lang={language}>{text(JURISDICTION_VERIFICATION_WARNING)}</p>
             <p className="mt-0.5 text-charcoal" lang={language}>
-              {language === "kn"
-                ? "ಈ ಸ್ಥಳದ ವ್ಯಾಪ್ತಿ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ ಅಥವಾ ಪರಿಶೀಲಿತ ಮೂಡುಬಿದಿರೆ TMC ಗಡಿಯ ಹೊರಗಿರಬಹುದು. ದೃಢೀಕರಣದವರೆಗೆ ಇದನ್ನು TMC ವಾರ್ಡ್‌ಗೆ ನಿಯೋಜಿಸುವುದಿಲ್ಲ."
-                : "This location is pending verification or may be outside the verified Moodabidri TMC boundary. It will not be assigned to a Moodabidri TMC ward until confirmed."}
+              {text("This location is pending verification or may be outside the verified Moodabidri TMC boundary. It will not be assigned to a Moodabidri TMC ward until confirmed.")}
             </p>
           </div>
         </div>

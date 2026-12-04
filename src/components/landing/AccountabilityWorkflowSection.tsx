@@ -9,6 +9,7 @@ import {
   ImagePlus,
   Sparkles,
 } from "lucide-react";
+import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 const WORKFLOW_STAGES = [
   {
@@ -54,23 +55,23 @@ const WORKFLOW_STAGES = [
 ] as const;
 
 export function AccountabilityWorkflowSection() {
+  const { text } = useInterfaceLanguage();
   const prefersReducedMotion = useReducedMotion();
 
   return (
     <section aria-labelledby="how-it-works-heading" className="space-y-6">
       <div className="max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-wider text-emerald-deep">
-          How CivicProof AI works
+          {text("How CivicProof AI works")}
         </p>
         <h2
           id="how-it-works-heading"
           className="mt-1 font-heading text-2xl font-bold text-charcoal sm:text-3xl"
         >
-          Five documented steps from report to verified repair
+          {text("Five documented steps from report to verified repair")}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-muted">
-          Every stage creates an auditable record shared between citizens and
-          municipal staff, replacing opaque ticket closures with visible proof.
+          {text("Every stage creates an auditable record shared between citizens and municipal staff, replacing opaque ticket closures with visible proof.")}
         </p>
       </div>
 
@@ -95,18 +96,18 @@ export function AccountabilityWorkflowSection() {
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span className="font-heading text-xs font-bold text-slate-muted">
-                    STEP {stage.number}
+                    {text(`STEP ${stage.number}`)}
                   </span>
                 </div>
                 <h3 className="mt-4 font-heading text-base font-semibold text-charcoal">
-                  {stage.title}
+                  {text(stage.title)}
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-slate-muted">
-                  {stage.description}
+                  {text(stage.description)}
                 </p>
               </div>
               <p className="mt-4 border-t border-border-subtle pt-3 text-[11px] font-medium text-forest">
-                {stage.note}
+                {text(stage.note)}
               </p>
             </motion.article>
           );
