@@ -1,17 +1,395 @@
-import React from "react";
-import { FoundationPlaceholder } from "@/components/layout/FoundationPlaceholder";
+"use client";
 
-export default function CitizenDashboardFoundationPage() {
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  Bell,
+  CheckCheck,
+  ClipboardList,
+  FilePlus2,
+  Search,
+  ShieldAlert,
+  UserCircle2,
+} from "lucide-react";
+import { normalizeMoodabidriQuery } from "@/data/moodabidri";
+import { formatDateTime } from "@/lib/formatters";
+import { useDemoStore } from "@/services/demoStore";
+import type { ComplaintStatus } from "@/types";
+import { AppShell } from "@/components/layout/AppShell";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card, CardHeader } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/States";
+import { ComplaintCard } from "@/components/complaints/ComplaintCard";
+
+const STATUS_FILTERS: ReadonlyArray<"All" | ComplaintStatus> = [
+  "All",
+  "Submitted",
+  "Under Review",
+  "Assigned",
+  "In Progress",
+  "Resolved",
+  "Reopened",
+];
+
+export default function CitizenDashboardPage() {
+  const {
+    complaints,
+    notifications,
+    markNotificationRead,
+    markAllNotificationsRead,
+  } = useDemoStore();
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"All" | ComplaintStatus>(
+    "All"
+  );
+
+  const summary = useMemo(() => {
+    const activeStatuses: ComplaintStatus[] = [
+      "Submitted",
+      "Under Review",
+      "Assigned",
+      "In Progress",
+      "Reopened",
+    ];
+    return {
+      total: complaints.length,
+      active: complaints.filter((c) => activeStatuses.includes(c.status)).length,
+      awaitingVerification: complaints.filter((c) => c.status === "Resolved")
+        .length,
+      jurisdictionCheck: complaints.filter(
+        (c) =>
+          c.location.jurisdictionStatus !==
+          "Moodabidri TMC (Historical Ward Reference)"
+      ).length,
+    };
+  }, [complaints]);
+
+  const pendingVerificationComplaints = useMemo(
+    () => complaints.filter((c) => c.status === "Resolved"),
+    [complaints]
+  );
+
+  const filteredComplaints = useMemo(() => {
+    const normalizedQuery = normalizeMoodabidriQuery(searchQuery);
+    return complaints.filter((complaint) => {
+      if (statusFilter !== "All" && complaint.status !== statusFilter) {
+        return false;
+      }
+      if (!normalizedQuery) return true;
+      const haystack = normalizeMoodabidriQuery(
+        `${complaint.referenceNumber} ${complaint.title} ${complaint.location.localityDisplayLabel} ${complaint.location.landmarkOrAddress}`
+      );
+      return haystack.includes(normalizedQuery);
+    });
+  }, [complaints, searchQuery, statusFilter]);
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
   return (
-    <FoundationPlaceholder
-      title="Citizen Portal — My Complaints"
-      description="Citizen summary, recent complaints, pending verification actions, and notifications."
-      phaseLabel="Scheduled for Phase 4"
-      plannedItems={[
-        "Complaint summary metrics (derived from demo/API store, no fabricated counts)",
-        "Recent complaints list with status badges and quick navigation to tracking",
-        "Pending resolution verification prompts and notifications",
-      ]}
-    />
+    <AppShell showSidebar>
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="neutral">Synthetic demonstration data</Badge>
+              <Badge tone="lime">Citizen Portal</Badge>
+            </div>
+            <h1 className="mt-2 font-heading text-2xl font-bold text-charcoal sm:text-3xl">
+              My complaints
+            </h1>
+            <p className="mt-1 text-sm text-slate-muted">
+              Track submitted issues in Moodabidri, review officer updates, and
+              follow resolution evidence.
+            </p>
+          </div>
+
+          <Link
+            href="/citizen/report"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-forest px-4 text-sm font-semibold text-ivory transition-colors hover:bg-forest-hover"
+          >
+            <FilePlus2 className="h-4 w-4" aria-hidden="true" />
+            <span>Report a problem</span>
+          </Link>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Card>
+            <p className="text-xs font-medium text-slate-muted">
+              Total demo reports
+            </p>
+            <p className="mt-1 font-heading text-2xl font-bold text-charcoal">
+              {summary.total}
+            </p>
+            <p className="mt-1 text-[11px] text-slate-muted">
+              Stored in local demo state
+            </p>
+          </Card>
+
+          <Card>
+            <p className="text-xs font-medium text-slate-muted">
+              Active / In progress
+            </p>
+            <p className="mt-1 font-heading text-2xl font-bold text-emerald-deep">
+              {summary.active}
+            </p>
+            <p className="mt-1 text-[11px] text-slate-muted">
+              Submitted through In Progress
+            </p>
+          </Card>
+
+          <Card>
+            <p className="text-xs font-medium text-slate-muted">
+              Awaiting your verification
+            </p>
+            <p className="mt-1 font-heading text-2xl font-bold text-forest">
+              {summary.awaitingVerification}
+            </p>
+            <p className="mt-1 text-[11px] text-slate-muted">
+              Marked resolved with evidence
+            </p>
+          </Card>
+
+          <Card>
+            <p className="text-xs font-medium text-slate-muted">
+              Jurisdiction verification
+            </p>
+            <p className="mt-1 font-heading text-2xl font-bold text-[var(--civic-warning-text)]">
+              {summary.jurisdictionCheck}
+            </p>
+            <p className="mt-1 text-[11px] text-slate-muted">
+              Outside verified TMC reference
+            </p>
+          </Card>
+        </div>
+
+        {pendingVerificationComplaints.length > 0 ? (
+          <div className="rounded-xl border border-emerald-deep/25 bg-emerald-soft p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <CheckCheck
+                  className="mt-0.5 h-5 w-5 shrink-0 text-forest"
+                  aria-hidden="true"
+                />
+                <div>
+                  <h2 className="font-heading text-sm font-semibold text-forest">
+                    Pending actions: {pendingVerificationComplaints.length}{" "}
+                    complaint
+                    {pendingVerificationComplaints.length > 1 ? "s" : ""}{" "}
+                    awaiting resolution review
+                  </h2>
+                  <p className="text-xs text-charcoal">
+                    Inspect submitted resolution notes and evidence for{" "}
+                    {pendingVerificationComplaints
+                      .map((c) => c.referenceNumber)
+                      .join(", ")}
+                    .
+                  </p>
+                </div>
+              </div>
+              <Link
+                href={`/complaints/${pendingVerificationComplaints[0].id}`}
+                className="inline-flex h-9 items-center rounded-lg bg-forest px-3.5 text-xs font-semibold text-ivory transition-colors hover:bg-forest-hover"
+              >
+                Review latest resolution
+              </Link>
+            </div>
+          </div>
+        ) : null}
+
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-8">
+            <Card>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative flex-1">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-muted"
+                    aria-hidden="true"
+                  />
+                  <label htmlFor="citizen-complaint-search" className="sr-only">
+                    Search complaints
+                  </label>
+                  <input
+                    id="citizen-complaint-search"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder="Search by reference ID, title, or Moodabidri locality..."
+                    className="h-10 w-full rounded-lg border border-border bg-ivory pl-9 pr-3 text-sm text-charcoal placeholder:text-slate-muted/70"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="citizen-status-filter" className="sr-only">
+                    Filter by status
+                  </label>
+                  <select
+                    id="citizen-status-filter"
+                    value={statusFilter}
+                    onChange={(event) =>
+                      setStatusFilter(
+                        event.target.value as "All" | ComplaintStatus
+                      )
+                    }
+                    className="h-10 w-full rounded-lg border border-border bg-ivory px-3 text-sm text-charcoal sm:w-44"
+                  >
+                    {STATUS_FILTERS.map((status) => (
+                      <option key={status} value={status}>
+                        {status === "All" ? "All statuses" : status}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </Card>
+
+            {filteredComplaints.length === 0 ? (
+              <EmptyState
+                title="No matching complaints"
+                description={
+                  complaints.length === 0
+                    ? "You have not submitted any complaints in this demo session yet."
+                    : "No complaints match your current search or status filter."
+                }
+                action={
+                  complaints.length === 0 ? (
+                    <Link
+                      href="/citizen/report"
+                      className="inline-flex h-10 items-center gap-2 rounded-lg bg-forest px-4 text-sm font-medium text-ivory"
+                    >
+                      <FilePlus2 className="h-4 w-4" aria-hidden="true" />
+                      <span>Report a problem</span>
+                    </Link>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setStatusFilter("All");
+                      }}
+                    >
+                      Clear filters
+                    </Button>
+                  )
+                }
+              />
+            ) : (
+              <div className="space-y-4">
+                {filteredComplaints.map((complaint) => (
+                  <ComplaintCard key={complaint.id} complaint={complaint} />
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-4 lg:col-span-4">
+            <Card>
+              <CardHeader
+                title="Citizen Profile (Demo)"
+                description="Preview session — not real authentication."
+              />
+              <div className="flex items-center gap-3 rounded-lg border border-border-subtle bg-ivory p-3">
+                <UserCircle2
+                  className="h-9 w-9 shrink-0 text-forest"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <p className="font-heading text-sm font-semibold text-charcoal">
+                    Demo Citizen
+                  </p>
+                  <p className="truncate text-xs text-slate-muted">
+                    Moodabidri, Dakshina Kannada
+                  </p>
+                </div>
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-slate-muted">
+                Submissions during this session are saved in your browser demo
+                store and appear immediately on your dashboard and tracking page.
+              </p>
+            </Card>
+
+            <Card>
+              <CardHeader
+                title={`Notifications (${unreadCount} unread)`}
+                action={
+                  unreadCount > 0 ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={markAllNotificationsRead}
+                    >
+                      Mark all read
+                    </Button>
+                  ) : null
+                }
+              />
+              {notifications.length === 0 ? (
+                <div className="flex items-center gap-2 text-xs text-slate-muted">
+                  <Bell className="h-4 w-4" aria-hidden="true" />
+                  <span>No demo notifications yet.</span>
+                </div>
+              ) : (
+                <ul className="space-y-2.5">
+                  {notifications.map((item) => (
+                    <li
+                      key={item.id}
+                      className={`rounded-lg border p-3 text-xs ${
+                        item.read
+                          ? "border-border-subtle bg-ivory text-slate-muted"
+                          : "border-emerald-deep/25 bg-emerald-soft/60 text-charcoal"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <Link
+                          href={`/complaints/${item.complaintId}`}
+                          onClick={() => markNotificationRead(item.id)}
+                          className="font-heading font-semibold text-forest hover:underline"
+                        >
+                          {item.title}
+                        </Link>
+                        {!item.read ? (
+                          <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-deep" />
+                        ) : null}
+                      </div>
+                      <p className="mt-1 leading-relaxed">{item.message}</p>
+                      <p className="mt-1.5 text-[11px] text-slate-muted">
+                        {formatDateTime(item.createdAt)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+
+            <Card>
+              <div className="flex items-start gap-2.5 text-xs text-slate-muted">
+                <ShieldAlert
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--civic-warning-text)]"
+                  aria-hidden="true"
+                />
+                <p className="leading-relaxed">
+                  Use the{" "}
+                  <span className="font-medium text-charcoal">
+                    Reset demo data
+                  </span>{" "}
+                  button in the top banner at any time to clear locally created
+                  demo reports and restore initial seed records.
+                </p>
+              </div>
+              <div className="mt-3 border-t border-border-subtle pt-3">
+                <Link
+                  href="/local-context"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-forest hover:underline"
+                >
+                  <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>View Moodabidri ward &amp; source registry</span>
+                </Link>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </AppShell>
   );
 }

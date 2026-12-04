@@ -7,6 +7,7 @@ import React, {
   useMemo,
   useSyncExternalStore,
 } from "react";
+import { getCategoryById } from "@/data/moodabidri";
 import {
   SYNTHETIC_DEMO_AI_ANALYSES,
   SYNTHETIC_DEMO_COMPLAINTS,
@@ -19,7 +20,7 @@ import type {
   DemoNotification,
   ResolutionEvidence,
 } from "@/types";
-import type { DemoRole } from "./contracts";
+import type { CreateComplaintInput, DemoRole } from "./contracts";
 
 export const DEMO_STORAGE_KEY = "civicproof_synthetic_demo_state_v1";
 
@@ -118,6 +119,15 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
+function getNextSequenceNumber(complaints: readonly Complaint[]): number {
+  const maxExisting = complaints.reduce((max, item) => {
+    const match = /(\d+)$/.exec(item.referenceNumber);
+    const num = match ? Number.parseInt(match[1], 10) : 100;
+    return Number.isFinite(num) && num > max ? num : max;
+  }, 103);
+  return maxExisting + 1;
+}
+
 interface DemoStoreContextValue {
   readonly isDemoMode: true;
   readonly activeRole: DemoRole;
@@ -126,6 +136,9 @@ interface DemoStoreContextValue {
   readonly resolutions: readonly ResolutionEvidence[];
   readonly notifications: readonly DemoNotification[];
   readonly switchDemoRole: (role: DemoRole) => void;
+  readonly createComplaint: (input: CreateComplaintInput) => Complaint;
+  readonly markNotificationRead: (id: string) => void;
+  readonly markAllNotificationsRead: () => void;
   readonly resetDemoState: () => void;
 }
 
@@ -150,6 +163,95 @@ export function DemoStoreProvider({
     });
   }, []);
 
+  const createComplaint = useCallback(
+    (input: CreateComplaintInput): Complaint => {
+      const current = readClientSnapshot();
+      const seq = getNextSequenceNumber(current.complaints);
+      const paddedSeq = String(seq).padStart(4, "0");
+      const nowIso = new Date().toISOString();
+      const category = getCategoryById(input.categoryId);
+      const id = `cmp-demo-${seq}`;
+      const referenceNumber = `DEMO-MDB-2026-${paddedSeq}`;
+
+      const newComplaint: Complaint = {
+        id,
+        referenceNumber,
+        isSyntheticDemo: true,
+        verificationLabel: "Synthetic demonstration data",
+        title: input.title.trim(),
+        description: input.description.trim(),
+        categoryId: input.categoryId,
+        status: "Submitted",
+        severity: input.severity ?? "Moderate",
+        assignedServiceGroup: null,
+        location: input.location,
+        photoUrls: input.photoUrls ?? [],
+        photoAlts: input.photoAlts ?? [],
+        submittedAt: nowIso,
+        updatedAt: nowIso,
+        slaTargetHours: category?.demoSlaTargetHours ?? 72,
+        slaPolicyStatus: "Configurable demonstration target",
+        timeline: [
+          {
+            id: `evt-${seq}-1`,
+            timestamp: nowIso,
+            status: "Submitted",
+            actorRole: "Citizen",
+            actorLabel: input.reporterLabel ?? "Demo Citizen",
+            summary:
+              input.location.jurisdictionStatus ===
+                "Jurisdiction verification required" ||
+              input.location.jurisdictionStatus ===
+                "Local Planning Area (Outside Verified TMC Boundary)"
+                ? "Submitted synthetic demo complaint; flagged for jurisdiction verification before assignment."
+                : "Submitted synthetic demonstration complaint.",
+          },
+        ],
+        aiAnalysisId: null,
+        resolutionEvidenceId: null,
+        reporterLabel: input.reporterLabel ?? "Demo Citizen",
+      };
+
+      const newNotification: DemoNotification = {
+        id: `notif-demo-${seq}`,
+        complaintId: id,
+        referenceNumber,
+        title: "Complaint recorded in demonstration store",
+        message: `${referenceNumber} (${input.location.localityDisplayLabel}) is now visible on your dashboard.`,
+        createdAt: nowIso,
+        read: false,
+        isSyntheticDemo: true,
+      };
+
+      writeClientState({
+        ...current,
+        complaints: [newComplaint, ...current.complaints],
+        notifications: [newNotification, ...current.notifications],
+      });
+
+      return newComplaint;
+    },
+    []
+  );
+
+  const markNotificationRead = useCallback((id: string) => {
+    const current = readClientSnapshot();
+    writeClientState({
+      ...current,
+      notifications: current.notifications.map((n) =>
+        n.id === id ? { ...n, read: true } : n
+      ),
+    });
+  }, []);
+
+  const markAllNotificationsRead = useCallback(() => {
+    const current = readClientSnapshot();
+    writeClientState({
+      ...current,
+      notifications: current.notifications.map((n) => ({ ...n, read: true })),
+    });
+  }, []);
+
   const resetDemoState = useCallback(() => {
     cachedClientState = DEFAULT_DEMO_STATE;
     try {
@@ -169,9 +271,19 @@ export function DemoStoreProvider({
       resolutions: state.resolutions,
       notifications: state.notifications,
       switchDemoRole,
+      createComplaint,
+      markNotificationRead,
+      markAllNotificationsRead,
       resetDemoState,
     }),
-    [state, switchDemoRole, resetDemoState]
+    [
+      state,
+      switchDemoRole,
+      createComplaint,
+      markNotificationRead,
+      markAllNotificationsRead,
+      resetDemoState,
+    ]
   );
 
   return (
