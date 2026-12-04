@@ -37,6 +37,30 @@ export function validateImageFile(file: File): string | null {
   return null;
 }
 
+export function validateImageDataUrl(dataUrl: string): string | null {
+  const match =
+    /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/.exec(
+      dataUrl
+    );
+  if (!match) {
+    return "Upload a valid JPG, PNG, or WebP image.";
+  }
+
+  const padding = match[2].endsWith("==")
+    ? 2
+    : match[2].endsWith("=")
+      ? 1
+      : 0;
+  const sizeBytes = Math.floor((match[2].length * 3) / 4) - padding;
+  if (sizeBytes > MAX_IMAGE_SIZE_BYTES) {
+    return "The image exceeds the 5 MB file size limit.";
+  }
+  if (sizeBytes === 0) {
+    return "The image file is empty.";
+  }
+  return null;
+}
+
 export function validateComplaintForm(
   values: ComplaintFormValues,
   location: ComplaintLocation

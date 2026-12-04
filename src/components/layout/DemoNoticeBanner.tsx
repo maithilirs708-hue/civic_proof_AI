@@ -13,7 +13,12 @@ const ROLE_OPTIONS: ReadonlyArray<{ value: DemoRole; label: string }> = [
 ];
 
 export function DemoNoticeBanner() {
-  const { activeRole, switchDemoRole, resetDemoState } = useDemoStore();
+  const {
+    activeRole,
+    switchDemoRole,
+    resetDemoState,
+    storageWarning,
+  } = useDemoStore();
 
   return (
     <div className="border-b border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] text-charcoal">
@@ -63,6 +68,14 @@ export function DemoNoticeBanner() {
           </Button>
         </div>
       </div>
+      {storageWarning ? (
+        <p
+          role="status"
+          className="mx-auto max-w-7xl px-4 pb-2 text-xs font-medium text-[var(--civic-danger-text)] sm:px-6 lg:px-8"
+        >
+          {storageWarning}
+        </p>
+      ) : null}
     </div>
   );
 }

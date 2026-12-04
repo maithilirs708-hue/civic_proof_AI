@@ -9,6 +9,8 @@ export type ComplaintStatus =
   | "Resolved"
   | "Reopened";
 
+export type OfficerPriority = "Routine" | "Standard" | "High" | "Urgent";
+
 export interface TimelineEvent {
   readonly id: string;
   readonly timestamp: string;
@@ -42,6 +44,8 @@ export interface Complaint {
   readonly categoryId: string;
   readonly status: ComplaintStatus;
   readonly severity: ComplaintSeverity;
+  readonly officerPriority: OfficerPriority | null;
+  readonly officerCategoryId: string | null;
   readonly assignedServiceGroup: string | null;
   readonly location: ComplaintLocation;
   readonly photoUrls: readonly string[];

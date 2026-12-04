@@ -6,6 +6,8 @@ import type {
   ComplaintStatus,
   DemoNotification,
   HumanReviewStatus,
+  OfficerPriority,
+  ResolutionCoordinates,
   ResolutionEvidence,
 } from "@/types";
 
@@ -24,9 +26,11 @@ export interface CreateComplaintInput {
 
 export interface UpdateComplaintInput {
   readonly complaintId: string;
-  readonly status: ComplaintStatus;
+  readonly status?: ComplaintStatus;
   readonly assignedServiceGroup?: string | null;
-  readonly note: string;
+  readonly officerPriority?: OfficerPriority | null;
+  readonly officerCategoryId?: string | null;
+  readonly note?: string;
 }
 
 export interface SubmitResolutionInput {
@@ -34,11 +38,13 @@ export interface SubmitResolutionInput {
   readonly resolutionPhotoUrl: string;
   readonly resolutionPhotoAlt: string;
   readonly resolutionLocationLabel: string | null;
+  readonly resolutionCoordinates?: ResolutionCoordinates | null;
   readonly officerSummary: string;
 }
 
 export interface CitizenVerificationInput {
   readonly complaintId: string;
+  readonly resolutionId: string;
   readonly action: "confirm" | "reopen";
   readonly feedback?: string;
 }
@@ -52,7 +58,8 @@ export interface ComplaintServiceContract {
   updateAnalysisReview(
     analysisId: string,
     reviewStatus: HumanReviewStatus,
-    note?: string
+    note?: string,
+    officerCategoryOverrideId?: string | null
   ): Promise<AIAnalysisResult | null>;
   getResolutionForComplaint(
     complaintId: string

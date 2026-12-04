@@ -92,6 +92,13 @@ export function ComplaintCard({
                   Suggested severity: {analysis.suggestedSeverity}
                 </Badge>
               ) : null}
+              {analysis.officerCategoryOverrideId ? (
+                <Badge tone="emerald">
+                  Officer-reviewed category:{" "}
+                  {getCategoryById(analysis.officerCategoryOverrideId)?.name ??
+                    "Not available"}
+                </Badge>
+              ) : null}
             </>
           ) : null}
         </div>
@@ -107,6 +114,9 @@ export function ComplaintCard({
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-3">
         <div className="flex flex-wrap items-center gap-3">
           <PriorityIndicator severity={complaint.severity} />
+          <Badge tone="neutral">
+            Officer priority: {complaint.officerPriority ?? "Unassigned"}
+          </Badge>
           <span className="text-xs text-slate-muted">
             {formatShortDate(complaint.submittedAt)}
           </span>

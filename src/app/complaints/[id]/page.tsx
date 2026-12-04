@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -20,6 +20,7 @@ import { formatDateTime, formatSlaTarget } from "@/lib/formatters";
 import { useDemoStore } from "@/services/demoStore";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/States";
 import { AIAnalysisStatusBadge } from "@/components/complaints/AIAnalysisStatusBadge";
@@ -30,7 +31,11 @@ import { LocationPickerMap } from "@/components/maps/LocationPickerMap";
 
 export default function ComplaintTrackingPage() {
   const params = useParams<{ id: string }>();
-  const { complaints, aiAnalyses, resolutions } = useDemoStore();
+  const { complaints, aiAnalyses, resolutions, verifyResolution } =
+    useDemoStore();
+  const [verificationFeedback, setVerificationFeedback] = useState("");
+  const [verificationMessage, setVerificationMessage] = useState("");
+  const [isVerifying, setIsVerifying] = useState(false);
 
   const complaint = complaints.find((item) => item.id === params.id);
 
@@ -58,7 +63,14 @@ export default function ComplaintTrackingPage() {
 
   const category = getCategoryById(complaint.categoryId);
   const aiAnalysis = aiAnalyses.find((a) => a.complaintId === complaint.id);
-  const resolution = resolutions.find((r) => r.complaintId === complaint.id);
+  const complaintResolutions = resolutions
+    .filter((item) => item.complaintId === complaint.id)
+    .sort(
+      (left, right) =>
+        new Date(right.submittedAt).getTime() -
+        new Date(left.submittedAt).getTime()
+    );
+  const resolution = complaintResolutions[0] ?? null;
   const needsJurisdictionCheck =
     complaint.location.jurisdictionStatus !==
     "Moodabidri TMC (Historical Ward Reference)";
@@ -67,7 +79,7 @@ export default function ComplaintTrackingPage() {
       ? [
           {
             id: `analysis-${aiAnalysis.id}`,
-            timestamp: aiAnalysis.generatedAt,
+            timestamp: aiAnalysis.officerReviewedAt ?? aiAnalysis.generatedAt,
             summary: aiAnalysis.officerReviewNote,
           },
         ]
@@ -99,7 +111,12 @@ export default function ComplaintTrackingPage() {
       : []),
     ...(complaint.status === "Resolved"
       ? [
-          "Review any resolution evidence shown here. Citizen confirm/reopen actions are not enabled in this demo.",
+          resolution &&
+          (resolution.verificationStatus === "Awaiting Citizen Verification" ||
+            resolution.verificationStatus ===
+              "Discrepancy Flagged for Human Review")
+            ? "Review the latest resolution evidence below. You can confirm it or request reopening with a short explanation."
+            : "Review the latest status and timeline for this complaint.",
         ]
       : complaint.status === "Assigned" ||
           complaint.status === "In Progress"
@@ -108,6 +125,34 @@ export default function ComplaintTrackingPage() {
           ? ["Review the timeline for the latest officer update and any requested details."]
           : ["Check this tracking page for status and timeline updates."]),
   ];
+
+  const respondToResolution = async (action: "confirm" | "reopen") => {
+    if (!resolution) return;
+    setVerificationMessage("");
+    setIsVerifying(true);
+    try {
+      await verifyResolution({
+        complaintId: complaint.id,
+        resolutionId: resolution.id,
+        action,
+        feedback: action === "reopen" ? verificationFeedback : undefined,
+      });
+      setVerificationFeedback("");
+      setVerificationMessage(
+        action === "confirm"
+          ? "Resolution confirmed in the synthetic demo store."
+          : "Complaint reopened in the synthetic demo store."
+      );
+    } catch (error) {
+      setVerificationMessage(
+        error instanceof Error
+          ? error.message
+          : "Your response could not be recorded."
+      );
+    } finally {
+      setIsVerifying(false);
+    }
+  };
 
   return (
     <AppShell showSidebar>
@@ -169,6 +214,17 @@ export default function ComplaintTrackingPage() {
                 </div>
                 <div>
                   <dt className="font-medium text-slate-muted">
+                    Officer-assessed category
+                  </dt>
+                  <dd className="mt-0.5 font-semibold text-charcoal">
+                    {complaint.officerCategoryId
+                      ? getCategoryById(complaint.officerCategoryId)?.name ??
+                        "Not available"
+                      : "Not separately assessed"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-medium text-slate-muted">
                     Assigned Functional Service Group
                   </dt>
                   <dd className="mt-0.5 font-semibold text-charcoal">
@@ -180,6 +236,14 @@ export default function ComplaintTrackingPage() {
                   <dt className="font-medium text-slate-muted">Priority</dt>
                   <dd className="mt-1">
                     <PriorityIndicator severity={complaint.severity} />
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-medium text-slate-muted">
+                    Officer operational priority
+                  </dt>
+                  <dd className="mt-0.5 font-semibold text-charcoal">
+                    {complaint.officerPriority ?? "Not assigned"}
                   </dd>
                 </div>
                 <div>
@@ -409,6 +473,13 @@ export default function ComplaintTrackingPage() {
                           ? ` — ${aiAnalysis.officerReviewNote}`
                           : ""}
                       </p>
+                      {aiAnalysis.officerCategoryOverrideId ? (
+                        <p>
+                          Officer-assessed category:{" "}
+                          {getCategoryById(aiAnalysis.officerCategoryOverrideId)
+                            ?.name ?? "Not available"}
+                        </p>
+                      ) : null}
                       <p>Analysis recorded: {formatDateTime(aiAnalysis.generatedAt)}</p>
                     </div>
                   </>
@@ -459,23 +530,241 @@ export default function ComplaintTrackingPage() {
             </Card>
 
             <Card>
-              <CardHeader title="Resolution Evidence" />
-              {resolution ? (
-                <div className="space-y-2 text-xs">
-                  <Badge tone="emerald">{resolution.verificationStatus}</Badge>
-                  <p className="text-charcoal">{resolution.officerSummary}</p>
-                  <p className="text-slate-muted">
-                    Submitted: {formatDateTime(resolution.submittedAt)}
-                  </p>
-                  <p className="text-slate-muted">
-                    Interactive before-and-after comparison and confirm/reopen
-                    actions arrive in Phase 7.
-                  </p>
-                </div>
-              ) : (
+              <CardHeader
+                title="Resolution evidence & verification"
+                description="Evidence history is retained when a complaint is reopened and resolved again."
+              />
+              {complaintResolutions.length === 0 ? (
                 <p className="text-xs leading-relaxed text-slate-muted">
-                  No officer resolution evidence submitted yet.
+                  No officer resolution evidence has been submitted for this
+                  complaint yet.
                 </p>
+              ) : (
+                <ol className="space-y-4">
+                  {complaintResolutions.map((item, index) => {
+                    const canRespond =
+                      index === 0 &&
+                      complaint.status === "Resolved" &&
+                      (item.verificationStatus ===
+                        "Awaiting Citizen Verification" ||
+                        item.verificationStatus ===
+                          "Discrepancy Flagged for Human Review");
+
+                    return (
+                      <li
+                        key={item.id}
+                        className="space-y-4 rounded-lg border border-border-subtle bg-ivory p-4 text-xs"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge tone="neutral">{item.id}</Badge>
+                            <Badge
+                              tone={
+                                item.verificationStatus ===
+                                "Confirmed by Citizen"
+                                  ? "emerald"
+                                  : item.verificationStatus ===
+                                      "Discrepancy Flagged for Human Review"
+                                    ? "warning"
+                                    : "neutral"
+                              }
+                            >
+                              {item.verificationStatus}
+                            </Badge>
+                            {index === 0 ? (
+                              <Badge tone="lime">Latest submission</Badge>
+                            ) : null}
+                          </div>
+                          <time
+                            dateTime={item.submittedAt}
+                            className="text-slate-muted"
+                          >
+                            {formatDateTime(item.submittedAt)}
+                          </time>
+                        </div>
+
+                        <p className="leading-relaxed text-charcoal">
+                          {item.officerSummary}
+                        </p>
+
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <div>
+                            <h3 className="mb-1 font-semibold text-charcoal">
+                              Before: citizen evidence
+                            </h3>
+                            {complaint.photoUrls.length > 0 ? (
+                              <div className="grid gap-2">
+                                {complaint.photoUrls.map((url, photoIndex) => (
+                                  <div
+                                    key={`${item.id}-original-${photoIndex}`}
+                                    className="relative h-40 overflow-hidden rounded-lg border border-border bg-surface-muted"
+                                  >
+                                    <Image
+                                      src={url}
+                                      alt={
+                                        complaint.photoAlts[photoIndex] ??
+                                        `Original complaint photo ${photoIndex + 1}`
+                                      }
+                                      fill
+                                      unoptimized
+                                      className="object-cover"
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                            ) : item.originalPhotoUrl ? (
+                              <div className="relative h-40 overflow-hidden rounded-lg border border-border bg-surface-muted">
+                                <Image
+                                  src={item.originalPhotoUrl}
+                                  alt={item.originalPhotoAlt}
+                                  fill
+                                  unoptimized
+                                  className="object-cover"
+                                />
+                              </div>
+                            ) : (
+                              <p className="rounded-lg border border-dashed border-border bg-surface p-3 text-slate-muted">
+                                No original photograph was supplied with this
+                                synthetic complaint.
+                              </p>
+                            )}
+                          </div>
+                          <div>
+                            <h3 className="mb-1 font-semibold text-charcoal">
+                              After: officer resolution evidence
+                            </h3>
+                            {item.resolutionPhotoUrl ? (
+                              <div className="relative h-40 overflow-hidden rounded-lg border border-border bg-surface-muted">
+                                <Image
+                                  src={item.resolutionPhotoUrl}
+                                  alt={item.resolutionPhotoAlt}
+                                  fill
+                                  unoptimized
+                                  className="object-cover"
+                                />
+                              </div>
+                            ) : (
+                              <p className="rounded-lg border border-dashed border-border bg-surface p-3 text-slate-muted">
+                                No resolution image was included in this
+                                synthetic seed record.
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        <dl className="grid gap-2 rounded-lg border border-border-subtle bg-surface p-3 sm:grid-cols-2">
+                          <div>
+                            <dt className="font-medium text-slate-muted">
+                              Reported location label
+                            </dt>
+                            <dd className="mt-1 text-charcoal">
+                              {item.originalLocationLabel}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="font-medium text-slate-muted">
+                              Resolution location label
+                            </dt>
+                            <dd className="mt-1 text-charcoal">
+                              {item.resolutionLocationLabel ??
+                                "Not supplied; requires human verification"}
+                            </dd>
+                          </div>
+                        </dl>
+
+                        {item.resolutionCoordinates ? (
+                          <div className="space-y-2">
+                            <LocationPickerMap
+                              coordinates={item.resolutionCoordinates}
+                              interactive={false}
+                              heightClass="h-40"
+                            />
+                            <p className="font-mono text-[11px] text-slate-muted">
+                              Resolution pin: {item.resolutionCoordinates.lat},{" "}
+                              {item.resolutionCoordinates.lng}
+                            </p>
+                          </div>
+                        ) : null}
+
+                        {item.discrepancies.length > 0 ? (
+                          <div
+                            role="status"
+                            className="rounded-lg border border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] p-3"
+                          >
+                            <p className="font-semibold text-[var(--civic-warning-text)]">
+                              Human review requested
+                            </p>
+                            <ul className="mt-1 list-disc space-y-1 pl-4 text-charcoal">
+                              {item.discrepancies.map((discrepancy) => (
+                                <li key={discrepancy.id}>
+                                  {discrepancy.field}: {discrepancy.summary}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : null}
+
+                        <p className="text-slate-muted">
+                          Evidence checks are deterministic completeness checks.
+                          They do not prove the work was completed; no image
+                          contents are automatically analyzed.
+                        </p>
+
+                        {item.citizenFeedback ? (
+                          <p className="rounded-lg border border-border bg-surface p-3 text-charcoal">
+                            Citizen response: {item.citizenFeedback}
+                          </p>
+                        ) : null}
+
+                        {canRespond ? (
+                          <div className="space-y-3 border-t border-border pt-3">
+                            <label
+                              htmlFor="resolution-citizen-feedback"
+                              className="block font-medium text-charcoal"
+                            >
+                              If requesting reopening, explain what remains
+                              unresolved (at least 8 characters)
+                            </label>
+                            <textarea
+                              id="resolution-citizen-feedback"
+                              value={verificationFeedback}
+                              onChange={(event) =>
+                                setVerificationFeedback(event.target.value)
+                              }
+                              rows={3}
+                              maxLength={500}
+                              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-charcoal"
+                            />
+                            <div className="flex flex-wrap gap-2">
+                              <Button
+                                onClick={() =>
+                                  void respondToResolution("confirm")
+                                }
+                                disabled={isVerifying}
+                              >
+                                Confirm resolution
+                              </Button>
+                              <Button
+                                variant="outline"
+                                onClick={() =>
+                                  void respondToResolution("reopen")
+                                }
+                                disabled={isVerifying}
+                              >
+                                Request reopening
+                              </Button>
+                            </div>
+                          </div>
+                        ) : null}
+                        {verificationMessage && index === 0 ? (
+                          <p role="status" className="text-xs text-charcoal">
+                            {verificationMessage}
+                          </p>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ol>
               )}
             </Card>
           </div>

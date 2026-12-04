@@ -282,6 +282,8 @@ export function createDemoAnalysisResult(
     uncertainOrMissingInfo: missingInformation,
     suggestedServiceGroup: category?.functionalServiceGroup ?? null,
     humanReviewStatus: "Pending Officer Review",
+    officerCategoryOverrideId: null,
+    officerReviewedAt: null,
     generatedAt: complaint.submittedAt,
   };
 }
@@ -307,6 +309,8 @@ export function createFailedDemoAnalysis(
     uncertainOrMissingInfo: [],
     suggestedServiceGroup: null,
     humanReviewStatus: "Pending Officer Review",
+    officerCategoryOverrideId: null,
+    officerReviewedAt: null,
     generatedAt: new Date().toISOString(),
   };
 }

@@ -57,7 +57,7 @@ export function PublicNavbar() {
 
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-0.5 lg:flex xl:gap-1"
+          className="hidden items-center gap-0.5 xl:flex"
         >
           {PRIMARY_NAV_ITEMS.map((item) => {
             const isActive =
@@ -83,7 +83,7 @@ export function PublicNavbar() {
           })}
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-2 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 xl:flex">
           <Link
             href="/auth/sign-in"
             className="inline-flex h-9 items-center whitespace-nowrap rounded-lg border border-border bg-surface px-3 text-[13px] font-medium text-charcoal transition-colors hover:bg-surface-muted xl:px-3.5 xl:text-sm"
@@ -104,7 +104,7 @@ export function PublicNavbar() {
           aria-controls="mobile-primary-nav"
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-charcoal lg:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-charcoal xl:hidden"
         >
           {mobileOpen ? (
             <X className="h-5 w-5" aria-hidden="true" />
@@ -117,7 +117,7 @@ export function PublicNavbar() {
       {mobileOpen ? (
         <div
           id="mobile-primary-nav"
-          className="border-t border-border bg-surface px-4 py-4 lg:hidden"
+          className="border-t border-border bg-surface px-4 py-4 xl:hidden"
         >
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
             {PRIMARY_NAV_ITEMS.map((item) => {

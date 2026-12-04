@@ -31,6 +31,8 @@ export interface AIAnalysisResult {
   readonly uncertainOrMissingInfo: readonly string[];
   readonly suggestedServiceGroup: string | null;
   readonly humanReviewStatus: HumanReviewStatus;
+  readonly officerCategoryOverrideId: string | null;
   readonly officerReviewNote?: string;
+  readonly officerReviewedAt: string | null;
   readonly generatedAt: string;
 }

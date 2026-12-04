@@ -33,9 +33,15 @@ function readFileAsDataUrl(file: File): Promise<string> {
 export function ImageUpload({
   photos,
   onChange,
+  maxImages = MAX_UPLOAD_IMAGES,
+  title = "Upload site photographs (optional)",
+  description,
 }: {
   readonly photos: readonly UploadedPhotoItem[];
   readonly onChange: (next: readonly UploadedPhotoItem[]) => void;
+  readonly maxImages?: number;
+  readonly title?: string;
+  readonly description?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -45,10 +51,10 @@ export function ImageUpload({
     if (!fileList || fileList.length === 0) return;
     setErrorMessage(null);
 
-    const remainingSlots = MAX_UPLOAD_IMAGES - photos.length;
+    const remainingSlots = maxImages - photos.length;
     if (remainingSlots <= 0) {
       setErrorMessage(
-        `You can attach up to ${MAX_UPLOAD_IMAGES} photographs per complaint.`
+        `You can attach up to ${maxImages} photograph${maxImages > 1 ? "s" : ""} here.`
       );
       return;
     }
@@ -68,7 +74,7 @@ export function ImageUpload({
 
     if (fileList.length > remainingSlots) {
       errors.push(
-        `Only ${remainingSlots} additional photo${remainingSlots > 1 ? "s" : ""} could be added (maximum ${MAX_UPLOAD_IMAGES}).`
+        `Only ${remainingSlots} additional photo${remainingSlots > 1 ? "s" : ""} could be added (maximum ${maxImages}).`
       );
     }
 
@@ -113,11 +119,11 @@ export function ImageUpload({
           </span>
           <div>
             <p className="text-sm font-medium text-charcoal">
-              Upload site photographs (optional)
+              {title}
             </p>
             <p className="text-xs text-slate-muted">
-              JPG, PNG, or WebP up to 5 MB each (maximum {MAX_UPLOAD_IMAGES}{" "}
-              photos). Previews stay locally in your browser demo store.
+              {description ??
+                `JPG, PNG, or WebP up to 5 MB each (maximum ${maxImages} photos). Previews stay locally in your browser demo store.`}
             </p>
           </div>
         </div>
@@ -127,14 +133,14 @@ export function ImageUpload({
           id="complaint-photo-upload"
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          multiple
+          multiple={maxImages > 1}
           onChange={(event) => void handleFiles(event.target.files)}
           className="sr-only"
         />
         <Button
           variant="outline"
           size="sm"
-          disabled={isReading || photos.length >= MAX_UPLOAD_IMAGES}
+          disabled={isReading || photos.length >= maxImages}
           onClick={() => inputRef.current?.click()}
         >
           <Upload className="h-3.5 w-3.5" aria-hidden="true" />

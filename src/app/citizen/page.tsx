@@ -36,6 +36,7 @@ export default function CitizenDashboardPage() {
   const {
     complaints,
     aiAnalyses,
+    resolutions,
     notifications,
     markNotificationRead,
     markAllNotificationsRead,
@@ -54,22 +55,50 @@ export default function CitizenDashboardPage() {
       "In Progress",
       "Reopened",
     ];
+    const pendingVerificationIds = new Set(
+      resolutions
+        .filter(
+          (resolution) =>
+            resolution.verificationStatus === "Awaiting Citizen Verification" ||
+            resolution.verificationStatus ===
+              "Discrepancy Flagged for Human Review"
+        )
+        .map((resolution) => resolution.complaintId)
+    );
     return {
       total: complaints.length,
       active: complaints.filter((c) => activeStatuses.includes(c.status)).length,
-      awaitingVerification: complaints.filter((c) => c.status === "Resolved")
-        .length,
+      awaitingVerification: complaints.filter(
+        (c) => c.status === "Resolved" && pendingVerificationIds.has(c.id)
+      ).length,
       jurisdictionCheck: complaints.filter(
         (c) =>
           c.location.jurisdictionStatus !==
           "Moodabidri TMC (Historical Ward Reference)"
       ).length,
     };
-  }, [complaints]);
+  }, [complaints, resolutions]);
 
   const pendingVerificationComplaints = useMemo(
-    () => complaints.filter((c) => c.status === "Resolved"),
-    [complaints]
+    () => {
+      const pendingVerificationIds = new Set(
+        resolutions
+          .filter(
+            (resolution) =>
+              resolution.verificationStatus ===
+                "Awaiting Citizen Verification" ||
+              resolution.verificationStatus ===
+                "Discrepancy Flagged for Human Review"
+          )
+          .map((resolution) => resolution.complaintId)
+      );
+      return complaints.filter(
+        (complaint) =>
+          complaint.status === "Resolved" &&
+          pendingVerificationIds.has(complaint.id)
+      );
+    },
+    [complaints, resolutions]
   );
 
   const analysisByComplaintId = useMemo(
@@ -168,7 +197,7 @@ export default function CitizenDashboardPage() {
               {summary.awaitingVerification}
             </p>
             <p className="mt-1 text-[11px] text-slate-muted">
-              Marked resolved with evidence
+              Evidence awaiting confirmation or human review
             </p>
           </Card>
 
@@ -201,7 +230,7 @@ export default function CitizenDashboardPage() {
                     awaiting resolution review
                   </h2>
                   <p className="text-xs text-charcoal">
-                    Inspect submitted resolution notes and evidence for{" "}
+                    Inspect submitted resolution evidence and respond for{" "}
                     {pendingVerificationComplaints
                       .map((c) => c.referenceNumber)
                       .join(", ")}

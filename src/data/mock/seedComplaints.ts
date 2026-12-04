@@ -12,21 +12,29 @@ export const SYNTHETIC_DEMO_RESOLUTIONS: readonly ResolutionEvidence[] = [
     isSyntheticDemo: true,
     verificationLabel: "Synthetic demonstration data",
     originalPhotoUrl: "",
-    originalPhotoAlt: "Synthetic placeholder for original streetlight issue photo",
+    originalPhotoAlt: "No original complaint photo supplied in this synthetic seed",
     resolutionPhotoUrl: "",
-    resolutionPhotoAlt: "Synthetic placeholder for repaired streetlight photo",
+    resolutionPhotoAlt: "No resolution photo supplied in this synthetic seed",
     originalLocationLabel: "Pilipanjara Road (Ward 1 — Historical reference)",
     resolutionLocationLabel: null,
+    resolutionCoordinates: null,
     submittedAt: "2026-12-03T16:40:00+05:30",
     officerSummary:
       "Synthetic demo note: Replaced faulty fixture and verified evening illumination.",
-    verificationStatus: "Awaiting Citizen Verification",
+    verificationStatus: "Discrepancy Flagged for Human Review",
     discrepancies: [
       {
         id: "disc-demo-1",
         field: "Location",
         summary:
           "Resolution coordinate metadata was not supplied; flagged for human review.",
+        requiresHumanReview: true,
+      },
+      {
+        id: "disc-demo-2",
+        field: "Evidence Clarity",
+        summary:
+          "Neither an original nor a resolution photo is present in this synthetic seed; inspect the evidence gap before confirming.",
         requiresHumanReview: true,
       },
     ],
@@ -45,6 +53,8 @@ export const SYNTHETIC_DEMO_COMPLAINTS: readonly Complaint[] = [
     categoryId: "cat-drainage-stormwater",
     status: "Under Review",
     severity: "High",
+    officerPriority: null,
+    officerCategoryId: null,
     assignedServiceGroup: "Stormwater & Drainage Operations Group",
     location: {
       wardNumber: 14,
@@ -96,6 +106,8 @@ export const SYNTHETIC_DEMO_COMPLAINTS: readonly Complaint[] = [
     categoryId: "cat-street-lighting",
     status: "Resolved",
     severity: "Moderate",
+    officerPriority: null,
+    officerCategoryId: null,
     assignedServiceGroup: "Public Street Lighting Group",
     location: {
       wardNumber: 1,
@@ -147,6 +159,8 @@ export const SYNTHETIC_DEMO_COMPLAINTS: readonly Complaint[] = [
     categoryId: "cat-roads-footpaths",
     status: "Submitted",
     severity: "Moderate",
+    officerPriority: null,
+    officerCategoryId: null,
     assignedServiceGroup: null,
     location: {
       wardNumber: null,

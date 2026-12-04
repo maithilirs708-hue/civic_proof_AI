@@ -1,5 +1,10 @@
 import type { VerificationStatus } from "./local-context";
 
+export interface ResolutionCoordinates {
+  readonly lat: number;
+  readonly lng: number;
+}
+
 export type ResolutionVerificationStatus =
   | "Awaiting Citizen Verification"
   | "Confirmed by Citizen"
@@ -24,6 +29,7 @@ export interface ResolutionEvidence {
   readonly resolutionPhotoAlt: string;
   readonly originalLocationLabel: string;
   readonly resolutionLocationLabel: string | null;
+  readonly resolutionCoordinates: ResolutionCoordinates | null;
   readonly submittedAt: string;
   readonly officerSummary: string;
   readonly verificationStatus: ResolutionVerificationStatus;

@@ -1,18 +1,1108 @@
-import React from "react";
-import { FoundationPlaceholder } from "@/components/layout/FoundationPlaceholder";
+"use client";
 
-export default function OfficerWorkbenchFoundationPage() {
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  ClipboardCheck,
+  Search,
+  ShieldAlert,
+} from "lucide-react";
+import {
+  CIVIC_SERVICE_CATEGORIES,
+  FUNCTIONAL_SERVICE_GROUPS,
+  getCategoryById,
+  normalizeMoodabidriQuery,
+} from "@/data/moodabidri";
+import { formatShortDate } from "@/lib/formatters";
+import { useDemoStore } from "@/services/demoStore";
+import type {
+  Complaint,
+  ComplaintStatus,
+  HumanReviewStatus,
+  OfficerPriority,
+} from "@/types";
+import type { UploadedPhotoItem } from "@/components/complaints/ImageUpload";
+import { ImageUpload } from "@/components/complaints/ImageUpload";
+import { AppShell } from "@/components/layout/AppShell";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card, CardHeader } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/States";
+import { StatusBadge } from "@/components/complaints/StatusBadge";
+import { LocationPickerMap, type MapCoordinates } from "@/components/maps/LocationPickerMap";
+import { getLocalityById } from "@/data/moodabidri";
+
+const STATUSES: readonly ComplaintStatus[] = [
+  "Submitted",
+  "Under Review",
+  "Assigned",
+  "In Progress",
+  "Resolved",
+  "Reopened",
+];
+
+const PRIORITIES: readonly OfficerPriority[] = [
+  "Routine",
+  "Standard",
+  "High",
+  "Urgent",
+];
+
+const REVIEW_STATUSES: readonly HumanReviewStatus[] = [
+  "Pending Officer Review",
+  "Accepted by Officer",
+  "Modified by Officer",
+  "Dismissed by Officer",
+];
+
+function isActiveComplaint(complaint: Complaint): boolean {
+  return complaint.status !== "Resolved";
+}
+
+function OfficerPriorityBadge({
+  priority,
+}: {
+  readonly priority: OfficerPriority | null;
+}) {
   return (
-    <FoundationPlaceholder
-      title="Municipal Officer Workbench"
-      description="Priority queue, functional service group assignment, AI recommendation review, and resolution evidence submission."
-      phaseLabel="Scheduled for Phase 6"
-      plannedItems={[
-        "Filterable queue by category, historical locality, ward number, status, and search",
-        "Explainable AI suggestion review with explicit human-judgment control",
-        "Status updates, configurable demo SLA targets, and escalation flags",
-        "Resolution Integrity Engine evidence submission workflow (Phase 7)",
-      ]}
-    />
+    <Badge tone={priority === "Urgent" || priority === "High" ? "warning" : "neutral"}>
+      Officer priority: {priority ?? "Unassigned"}
+    </Badge>
+  );
+}
+
+function OfficerAnalysisReview({
+  complaint,
+}: {
+  readonly complaint: Complaint;
+}) {
+  const { aiAnalyses, updateAnalysisReview } = useDemoStore();
+  const analysis = aiAnalyses.find(
+    (item) => item.complaintId === complaint.id
+  );
+  const analysisVersion = analysis
+    ? [
+        analysis.analysisStatus,
+        analysis.humanReviewStatus,
+        analysis.officerCategoryOverrideId ?? "",
+        analysis.officerReviewedAt ?? "",
+        analysis.officerReviewNote ?? "",
+      ].join(":")
+    : "missing";
+  const initialDraft = {
+    version: analysisVersion,
+    decision: analysis?.humanReviewStatus ?? "Pending Officer Review",
+    categoryId:
+      analysis?.officerCategoryOverrideId ??
+      analysis?.suggestedCategoryId ??
+      complaint.categoryId,
+    note: analysis?.officerReviewNote ?? "",
+  };
+  const [savedDraft, setSavedDraft] = useState(initialDraft);
+  const draft =
+    savedDraft.version === analysisVersion ? savedDraft : initialDraft;
+  const [notice, setNotice] = useState<{
+    readonly version: string;
+    readonly message: string;
+  } | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  if (!analysis) {
+    return (
+      <Card>
+        <CardHeader title="Advisory analysis review" />
+        <p className="text-sm text-slate-muted">
+          No analysis record is available. Review the complaint manually.
+        </p>
+      </Card>
+    );
+  }
+
+  const saveReview = async () => {
+    setIsSaving(true);
+    setNotice(null);
+    try {
+      const selectedCategory =
+        draft.decision === "Accepted by Officer"
+          ? analysis.suggestedCategoryId
+          : draft.decision === "Modified by Officer"
+            ? draft.categoryId
+            : null;
+      const updated = await updateAnalysisReview(
+        analysis.id,
+        draft.decision,
+        draft.note || undefined,
+        selectedCategory
+      );
+      const version = updated
+        ? [
+            updated.analysisStatus,
+            updated.humanReviewStatus,
+            updated.officerCategoryOverrideId ?? "",
+            updated.officerReviewedAt ?? "",
+            updated.officerReviewNote ?? "",
+          ].join(":")
+        : analysisVersion;
+      setSavedDraft({
+        ...draft,
+        version,
+      });
+      setNotice({
+        version,
+        message: updated
+          ? "Human review recorded in the synthetic demo store."
+          : "The analysis record could not be found.",
+      });
+    } catch (error) {
+      setNotice({
+        version: analysisVersion,
+        message:
+          error instanceof Error
+            ? error.message
+            : "The review could not be saved.",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader
+        title="Advisory analysis review"
+        description="Deterministic demo suggestions only; not a live AI result or official decision."
+        action={<Badge tone="neutral">{analysis.humanReviewStatus}</Badge>}
+      />
+      <div className="space-y-4 text-sm">
+        <div className="grid gap-3 rounded-lg border border-border-subtle bg-ivory p-3 sm:grid-cols-2">
+          <div>
+            <p className="text-xs font-medium text-slate-muted">
+              Citizen-reported category
+            </p>
+            <p className="mt-1 font-semibold text-charcoal">
+              {getCategoryById(complaint.categoryId)?.name ?? "Not available"}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-medium text-slate-muted">
+              Advisory category suggestion
+            </p>
+            <p className="mt-1 font-semibold text-charcoal">
+              {analysis.suggestedCategoryId
+                ? getCategoryById(analysis.suggestedCategoryId)?.name ??
+                  "Not available"
+                : "No suggestion"}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-medium text-slate-muted">
+              Citizen-reported severity
+            </p>
+            <p className="mt-1 font-semibold text-charcoal">
+              {complaint.severity}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-medium text-slate-muted">
+              Advisory severity suggestion
+            </p>
+            <p className="mt-1 font-semibold text-charcoal">
+              {analysis.suggestedSeverity ?? "No suggestion"}
+            </p>
+          </div>
+        </div>
+
+        <p className="text-xs leading-relaxed text-slate-muted">
+          {analysis.categoryExplanation} {analysis.priorityExplanation}
+        </p>
+
+        <div>
+          <label
+            htmlFor="officer-analysis-decision"
+            className="block text-xs font-medium text-charcoal"
+          >
+            Human review decision
+          </label>
+          <select
+            id="officer-analysis-decision"
+            value={draft.decision}
+            onChange={(event) =>
+              setSavedDraft({
+                ...draft,
+                decision: event.target.value as HumanReviewStatus,
+              })
+            }
+            className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
+          >
+            {REVIEW_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {status}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {draft.decision === "Modified by Officer" ? (
+          <div>
+            <label
+              htmlFor="officer-review-category"
+              className="block text-xs font-medium text-charcoal"
+            >
+              Officer-assessed category
+            </label>
+            <select
+              id="officer-review-category"
+              value={draft.categoryId}
+              onChange={(event) =>
+                setSavedDraft({ ...draft, categoryId: event.target.value })
+              }
+              className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
+            >
+              {CIVIC_SERVICE_CATEGORIES.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+
+        <div>
+          <label
+            htmlFor="officer-review-note"
+            className="block text-xs font-medium text-charcoal"
+          >
+            Officer review note
+          </label>
+          <textarea
+            id="officer-review-note"
+            value={draft.note}
+            onChange={(event) =>
+              setSavedDraft({ ...draft, note: event.target.value })
+            }
+            rows={3}
+            maxLength={500}
+            placeholder="Explain any modified or dismissed suggestion."
+            className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-charcoal"
+          />
+        </div>
+
+        {analysis.officerCategoryOverrideId ? (
+          <p className="rounded-lg border border-emerald-deep/20 bg-emerald-soft px-3 py-2 text-xs text-forest">
+            Human-reviewed category:{" "}
+            {getCategoryById(analysis.officerCategoryOverrideId)?.name}
+          </p>
+        ) : null}
+        {notice?.version === analysisVersion ? (
+          <p role="status" className="text-xs text-charcoal">
+            {notice.message}
+          </p>
+        ) : null}
+        <Button onClick={() => void saveReview()} disabled={isSaving}>
+          <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+          {isSaving ? "Saving review..." : "Save human review"}
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+function OfficerResolutionForm({
+  complaint,
+}: {
+  readonly complaint: Complaint;
+}) {
+  const { submitResolution } = useDemoStore();
+  const [photos, setPhotos] = useState<readonly UploadedPhotoItem[]>([]);
+  const [locationLabel, setLocationLabel] = useState(
+    complaint.location.landmarkOrAddress ||
+      complaint.location.localityDisplayLabel
+  );
+  const [coordinates, setCoordinates] = useState<MapCoordinates | null>(
+    complaint.location.coordinates
+  );
+  const [summary, setSummary] = useState("");
+  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async () => {
+    setMessage("");
+    if (photos.length !== 1) {
+      setMessage("Upload one resolution photo before submitting.");
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const evidence = await submitResolution({
+        complaintId: complaint.id,
+        resolutionPhotoUrl: photos[0].dataUrl,
+        resolutionPhotoAlt: `Resolution evidence: ${photos[0].name}`,
+        resolutionLocationLabel: locationLabel.trim() || null,
+        resolutionCoordinates: coordinates,
+        officerSummary: summary,
+      });
+      setMessage(
+        evidence.verificationStatus === "Awaiting Citizen Verification"
+          ? "Resolution submitted. It is awaiting citizen verification."
+          : "Resolution submitted with a human-review warning; the citizen can inspect the evidence."
+      );
+      setPhotos([]);
+      setSummary("");
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Resolution evidence could not be submitted."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader
+        title="Submit resolution evidence"
+        description="A photo, work summary, and location details are saved as synthetic demo evidence."
+      />
+      <div className="space-y-4">
+        <ImageUpload
+          photos={photos}
+          onChange={setPhotos}
+          maxImages={1}
+          title="Upload resolution photograph (required)"
+          description="One JPG, PNG, or WebP up to 5 MB. No automated image-content analysis is performed."
+        />
+        <div>
+          <label
+            htmlFor="resolution-summary"
+            className="block text-sm font-medium text-charcoal"
+          >
+            Work completed
+          </label>
+          <textarea
+            id="resolution-summary"
+            value={summary}
+            onChange={(event) => setSummary(event.target.value)}
+            rows={4}
+            maxLength={500}
+            placeholder="Describe the work completed and what the citizen should review."
+            className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-charcoal"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="resolution-location"
+            className="block text-sm font-medium text-charcoal"
+          >
+            Resolution location label (optional)
+          </label>
+          <input
+            id="resolution-location"
+            value={locationLabel}
+            onChange={(event) => setLocationLabel(event.target.value)}
+            maxLength={200}
+            className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
+          />
+        </div>
+        <div className="space-y-2">
+          <p className="text-sm font-medium text-charcoal">
+            Resolution location pin (optional)
+          </p>
+          <p className="text-xs text-slate-muted">
+            Select the site if known. No ward boundaries are drawn, and a pin
+            does not verify municipal jurisdiction.
+          </p>
+          <LocationPickerMap
+            coordinates={coordinates}
+            onSelectCoordinates={setCoordinates}
+          />
+          {coordinates ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setCoordinates(null)}
+            >
+              Clear resolution pin
+            </Button>
+          ) : null}
+        </div>
+        {message ? (
+          <p role="status" className="text-sm text-charcoal">
+            {message}
+          </p>
+        ) : null}
+        <Button onClick={() => void handleSubmit()} disabled={isSubmitting}>
+          {isSubmitting ? "Submitting evidence..." : "Submit resolution evidence"}
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+function OfficerComplaintPanel({
+  complaint,
+}: {
+  readonly complaint: Complaint;
+}) {
+  const { updateComplaint, resolutions } = useDemoStore();
+  type OfficerDraft = {
+    readonly version: string;
+    readonly status: ComplaintStatus;
+    readonly serviceGroup: string;
+    readonly priority: OfficerPriority | "";
+    readonly officerCategoryId: string;
+    readonly note: string;
+  };
+  const initialDraft: OfficerDraft = {
+    version: complaint.updatedAt,
+    status: complaint.status,
+    serviceGroup: complaint.assignedServiceGroup ?? "",
+    priority: complaint.officerPriority ?? "",
+    officerCategoryId: complaint.officerCategoryId ?? "",
+    note: "",
+  };
+  const [savedDraft, setSavedDraft] = useState(initialDraft);
+  const draft =
+    savedDraft.version === complaint.updatedAt ? savedDraft : initialDraft;
+  const [notice, setNotice] = useState<{
+    readonly version: string;
+    readonly message: string;
+  } | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const category = getCategoryById(complaint.categoryId);
+  const jurisdictionNeedsReview =
+    complaint.location.jurisdictionStatus !==
+    "Moodabidri TMC (Historical Ward Reference)";
+  const elapsedHours =
+    (new Date(complaint.updatedAt).getTime() -
+      new Date(complaint.submittedAt).getTime()) /
+    3_600_000;
+  const demoTargetElapsed =
+    isActiveComplaint(complaint) &&
+    Number.isFinite(elapsedHours) &&
+    elapsedHours > complaint.slaTargetHours;
+  const latestResolution =
+    complaint.resolutionEvidenceId === null
+      ? undefined
+      : resolutions.find(
+          (item) => item.id === complaint.resolutionEvidenceId
+        );
+
+  const saveUpdate = async () => {
+    setNotice(null);
+    setIsSaving(true);
+    try {
+      const updated = await updateComplaint({
+        complaintId: complaint.id,
+        status: draft.status,
+        assignedServiceGroup: draft.serviceGroup || null,
+        officerPriority: draft.priority || null,
+        officerCategoryId: draft.officerCategoryId || null,
+        note: draft.note || undefined,
+      });
+      setSavedDraft({
+        ...draft,
+        version: updated.updatedAt,
+        note: "",
+      });
+      setNotice({
+        version: updated.updatedAt,
+        message: "Officer workbench update saved to the synthetic demo store.",
+      });
+    } catch (error) {
+      setNotice({
+        version: complaint.updatedAt,
+        message:
+          error instanceof Error ? error.message : "The officer update failed.",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <Card>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="neutral">{complaint.referenceNumber}</Badge>
+              <Badge tone="neutral">Synthetic demo</Badge>
+              <StatusBadge status={complaint.status} />
+            </div>
+            <h2 className="mt-3 font-heading text-xl font-bold text-charcoal">
+              {complaint.title}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-muted">
+              {complaint.description}
+            </p>
+          </div>
+          <Link
+            href={`/complaints/${complaint.id}`}
+            className="text-sm font-semibold text-forest underline-offset-4 hover:underline"
+          >
+            Open citizen tracking
+          </Link>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Badge tone="neutral">
+            Citizen severity: {complaint.severity}
+          </Badge>
+          <OfficerPriorityBadge priority={complaint.officerPriority} />
+          <Badge tone="neutral">
+            Reported category: {category?.name ?? "Not available"}
+          </Badge>
+          <Badge tone={demoTargetElapsed ? "warning" : "neutral"}>
+            Demo target: {complaint.slaTargetHours}h
+            {demoTargetElapsed ? " exceeded at last update" : ""}
+          </Badge>
+        </div>
+        <p className="mt-2 text-xs text-slate-muted">
+          SLA values are configurable demonstration targets, not official service
+          guarantees.
+        </p>
+
+        {jurisdictionNeedsReview ? (
+          <div className="mt-4 flex items-start gap-2 rounded-lg border border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] p-3 text-xs text-[var(--civic-warning-text)]">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <p>
+              {complaint.location.jurisdictionMessage} Do not assign this case
+              to the TMC until jurisdiction is verified.
+            </p>
+          </div>
+        ) : null}
+      </Card>
+
+      <Card>
+        <CardHeader
+          title="Officer assignment & operational priority"
+          description="Separate from citizen-reported severity and advisory analysis."
+        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="officer-status"
+              className="block text-xs font-medium text-charcoal"
+            >
+              Workflow status
+            </label>
+            <select
+              id="officer-status"
+              value={draft.status}
+              onChange={(event) =>
+                setSavedDraft({
+                  ...draft,
+                  status: event.target.value as ComplaintStatus,
+                })
+              }
+              className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
+            >
+              <option value={complaint.status}>{complaint.status} (current)</option>
+              {complaint.status === "Submitted" ? (
+                <option value="Under Review">Under Review</option>
+              ) : null}
+              {complaint.status === "Under Review" &&
+              !jurisdictionNeedsReview ? (
+                <option value="Assigned">Assigned</option>
+              ) : null}
+              {!jurisdictionNeedsReview &&
+              (complaint.status === "Assigned" ||
+                complaint.status === "Reopened") ? (
+                <option value="In Progress">In Progress</option>
+              ) : null}
+            </select>
+            {complaint.status === "Under Review" && jurisdictionNeedsReview ? (
+              <p className="mt-1 text-[11px] text-[var(--civic-warning-text)]">
+                Assignment is locked until jurisdiction is verified.
+              </p>
+            ) : null}
+          </div>
+          <div>
+            <label
+              htmlFor="officer-service-group"
+              className="block text-xs font-medium text-charcoal"
+            >
+              Functional service group
+            </label>
+            <select
+              id="officer-service-group"
+              value={draft.serviceGroup}
+              onChange={(event) =>
+                setSavedDraft({ ...draft, serviceGroup: event.target.value })
+              }
+              disabled={jurisdictionNeedsReview}
+              className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70"
+            >
+              <option value="">Unassigned</option>
+              {FUNCTIONAL_SERVICE_GROUPS.map((group) => (
+                <option key={group} value={group}>
+                  {group}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label
+              htmlFor="officer-priority"
+              className="block text-xs font-medium text-charcoal"
+            >
+              Officer operational priority
+            </label>
+            <select
+              id="officer-priority"
+              value={draft.priority}
+              onChange={(event) =>
+                setSavedDraft({
+                  ...draft,
+                  priority: event.target.value as OfficerPriority | "",
+                })
+              }
+              className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
+            >
+              <option value="">Not assigned</option>
+              {PRIORITIES.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label
+              htmlFor="officer-category"
+              className="block text-xs font-medium text-charcoal"
+            >
+              Officer-assessed category (optional)
+            </label>
+            <select
+              id="officer-category"
+              value={draft.officerCategoryId}
+              onChange={(event) =>
+                setSavedDraft({
+                  ...draft,
+                  officerCategoryId: event.target.value,
+                })
+              }
+              className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
+            >
+              <option value="">Not separately assessed</option>
+              {CIVIC_SERVICE_CATEGORIES.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="mt-4">
+          <label
+            htmlFor="officer-status-note"
+            className="block text-xs font-medium text-charcoal"
+          >
+            Update note (optional)
+          </label>
+          <textarea
+            id="officer-status-note"
+            value={draft.note}
+            onChange={(event) =>
+              setSavedDraft({ ...draft, note: event.target.value })
+            }
+            rows={3}
+            maxLength={500}
+            placeholder="Add a note visible in the citizen tracking timeline."
+            className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-charcoal"
+          />
+        </div>
+        {notice?.version === complaint.updatedAt ? (
+          <p role="status" className="mt-3 text-xs text-charcoal">
+            {notice.message}
+          </p>
+        ) : null}
+        <Button
+          className="mt-4"
+          onClick={() => void saveUpdate()}
+          disabled={isSaving}
+        >
+          {isSaving ? "Saving update..." : "Save officer update"}
+        </Button>
+      </Card>
+
+      <OfficerAnalysisReview complaint={complaint} />
+
+      {complaint.status === "In Progress" || complaint.status === "Reopened" ? (
+        <OfficerResolutionForm key={complaint.id} complaint={complaint} />
+      ) : complaint.status === "Resolved" && latestResolution ? (
+        <Card>
+          <CardHeader
+            title="Resolution evidence submitted"
+            description="The citizen tracking page contains the evidence comparison and response actions."
+            action={
+              <Badge
+                tone={
+                  latestResolution.verificationStatus ===
+                  "Discrepancy Flagged for Human Review"
+                    ? "warning"
+                    : "neutral"
+                }
+              >
+                {latestResolution.verificationStatus}
+              </Badge>
+            }
+          />
+          <Link
+            href={`/complaints/${complaint.id}`}
+            className="text-sm font-semibold text-forest underline-offset-4 hover:underline"
+          >
+            View resolution tracking
+          </Link>
+        </Card>
+      ) : null}
+    </div>
+  );
+}
+
+export default function OfficerWorkbenchPage() {
+  const { complaints, aiAnalyses } = useDemoStore();
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"All" | ComplaintStatus>(
+    "All"
+  );
+  const [wardFilter, setWardFilter] = useState("");
+  const [localityFilter, setLocalityFilter] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const queue = useMemo(() => {
+    const query = normalizeMoodabidriQuery(search);
+    return complaints
+      .filter((complaint) => {
+        if (categoryFilter && complaint.categoryId !== categoryFilter) {
+          return false;
+        }
+        if (statusFilter !== "All" && complaint.status !== statusFilter) {
+          return false;
+        }
+        if (
+          wardFilter &&
+          String(complaint.location.wardNumber ?? "") !== wardFilter
+        ) {
+          return false;
+        }
+        if (
+          localityFilter &&
+          complaint.location.localityReferenceId !== localityFilter
+        ) {
+          return false;
+        }
+        if (!query) return true;
+        const searchable = normalizeMoodabidriQuery(
+          [
+            complaint.referenceNumber,
+            complaint.title,
+            complaint.description,
+            complaint.location.localityDisplayLabel,
+            complaint.location.landmarkOrAddress,
+          ].join(" ")
+        );
+        return searchable.includes(query);
+      })
+      .sort(
+        (left, right) =>
+          new Date(right.updatedAt).getTime() -
+          new Date(left.updatedAt).getTime()
+      );
+  }, [
+    categoryFilter,
+    complaints,
+    localityFilter,
+    search,
+    statusFilter,
+    wardFilter,
+  ]);
+  const selectedComplaint =
+    queue.find((item) => item.id === selectedId) ?? queue[0] ?? null;
+  const pendingReviews = aiAnalyses.filter(
+    (item) => item.humanReviewStatus === "Pending Officer Review"
+  ).length;
+  const unassignedCount = complaints.filter(
+    (item) => item.status !== "Resolved" && !item.assignedServiceGroup
+  ).length;
+  const jurisdictionCount = complaints.filter(
+    (item) =>
+      item.location.jurisdictionStatus !==
+      "Moodabidri TMC (Historical Ward Reference)"
+  ).length;
+  const wardOptions = Array.from(
+    new Set(
+      complaints
+        .map((item) => item.location.wardNumber)
+        .filter((ward): ward is number => ward !== null)
+    )
+  ).sort((left, right) => left - right);
+  const localityOptions = Array.from(
+    new Set(
+      complaints
+        .map((item) => item.location.localityReferenceId)
+        .filter((id): id is string => id !== null)
+    )
+  );
+
+  const resetFilters = () => {
+    setSearch("");
+    setCategoryFilter("");
+    setStatusFilter("All");
+    setWardFilter("");
+    setLocalityFilter("");
+  };
+
+  return (
+    <AppShell showSidebar>
+      <div className="space-y-6">
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="flex flex-wrap gap-2">
+              <Badge tone="neutral">Synthetic demonstration workspace</Badge>
+              <Badge tone="warning">Not an authenticated officer system</Badge>
+            </div>
+            <h1 className="mt-2 font-heading text-2xl font-bold text-charcoal sm:text-3xl">
+              Municipal Officer Workbench
+            </h1>
+            <p className="mt-1 max-w-3xl text-sm text-slate-muted">
+              Triage demo complaints, review advisory analysis with human
+              judgment, record an operational priority, and submit evidence.
+              Role switching is only a UI preview, not access control.
+            </p>
+          </div>
+        </header>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Card>
+            <p className="text-xs font-medium text-slate-muted">
+              Reports in demo store
+            </p>
+            <p className="mt-1 font-heading text-2xl font-bold text-charcoal">
+              {complaints.length}
+            </p>
+          </Card>
+          <Card>
+            <p className="text-xs font-medium text-slate-muted">
+              Unassigned active reports
+            </p>
+            <p className="mt-1 font-heading text-2xl font-bold text-emerald-deep">
+              {unassignedCount}
+            </p>
+          </Card>
+          <Card>
+            <p className="text-xs font-medium text-slate-muted">
+              Pending human analysis reviews
+            </p>
+            <p className="mt-1 font-heading text-2xl font-bold text-[var(--civic-warning-text)]">
+              {pendingReviews}
+            </p>
+          </Card>
+        </div>
+
+        <div className="grid gap-6 xl:grid-cols-12">
+          <section aria-label="Complaint queue" className="space-y-4 xl:col-span-5">
+            <Card>
+              <CardHeader
+                title="Filterable complaint queue"
+                description="Search and filter the current synthetic records."
+                action={
+                  <span className="text-xs text-slate-muted">
+                    {queue.length} shown
+                  </span>
+                }
+              />
+              <div className="space-y-3">
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-muted"
+                    aria-hidden="true"
+                  />
+                  <label htmlFor="officer-queue-search" className="sr-only">
+                    Search the officer complaint queue
+                  </label>
+                  <input
+                    id="officer-queue-search"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Search reference, description, or locality"
+                    className="h-10 w-full rounded-lg border border-border bg-ivory pl-9 pr-3 text-sm text-charcoal"
+                  />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="text-xs font-medium text-charcoal">
+                    Category
+                    <select
+                      value={categoryFilter}
+                      onChange={(event) => setCategoryFilter(event.target.value)}
+                      className="mt-1 block h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm font-normal"
+                    >
+                      <option value="">All categories</option>
+                      {CIVIC_SERVICE_CATEGORIES.map((category) => (
+                        <option key={category.id} value={category.id}>
+                          {category.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="text-xs font-medium text-charcoal">
+                    Status
+                    <select
+                      value={statusFilter}
+                      onChange={(event) =>
+                        setStatusFilter(event.target.value as "All" | ComplaintStatus)
+                      }
+                      className="mt-1 block h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm font-normal"
+                    >
+                      <option value="All">All statuses</option>
+                      {STATUSES.map((status) => (
+                        <option key={status} value={status}>
+                          {status}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="text-xs font-medium text-charcoal">
+                    Historical ward identifier
+                    <select
+                      value={wardFilter}
+                      onChange={(event) => setWardFilter(event.target.value)}
+                      className="mt-1 block h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm font-normal"
+                    >
+                      <option value="">All wards / unassigned</option>
+                      {wardOptions.map((ward) => (
+                        <option key={ward} value={ward}>
+                          Ward {ward}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="text-xs font-medium text-charcoal">
+                    Historical locality
+                    <select
+                      value={localityFilter}
+                      onChange={(event) => setLocalityFilter(event.target.value)}
+                      className="mt-1 block h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm font-normal"
+                    >
+                      <option value="">All localities</option>
+                      {localityOptions.map((id) => {
+                        const locality = getLocalityById(id);
+                        return (
+                          <option key={id} value={id}>
+                            {locality?.localityName ?? id}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </label>
+                </div>
+                <Button variant="ghost" size="sm" onClick={resetFilters}>
+                  Clear filters
+                </Button>
+              </div>
+            </Card>
+
+            {queue.length === 0 ? (
+              <EmptyState
+                title={complaints.length === 0 ? "No demo complaints" : "No matching reports"}
+                description={
+                  complaints.length === 0
+                    ? "Synthetic complaints will appear here after submission or when demo records are restored."
+                    : "Adjust or clear the filters to see matching complaints."
+                }
+                action={
+                  complaints.length > 0 ? (
+                    <Button variant="outline" onClick={resetFilters}>
+                      Clear filters
+                    </Button>
+                  ) : null
+                }
+              />
+            ) : (
+              <ul className="space-y-3">
+                {queue.map((complaint) => {
+                  const category = getCategoryById(complaint.categoryId);
+                  const isSelected = complaint.id === selectedComplaint?.id;
+                  return (
+                    <li key={complaint.id}>
+                      <button
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedId(complaint.id)}
+                        className={`w-full rounded-xl border p-4 text-left transition-colors ${
+                          isSelected
+                            ? "border-emerald-deep bg-emerald-soft/70"
+                            : "border-border bg-surface hover:border-emerald-deep/40"
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-forest">
+                            {complaint.referenceNumber}
+                          </span>
+                          <StatusBadge status={complaint.status} />
+                        </div>
+                        <p className="mt-2 font-heading text-sm font-semibold text-charcoal">
+                          {complaint.title}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-muted">
+                          {category?.name ?? complaint.categoryId} ·{" "}
+                          {complaint.location.localityDisplayLabel}
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <OfficerPriorityBadge
+                            priority={complaint.officerPriority}
+                          />
+                          {complaint.location.jurisdictionStatus !==
+                          "Moodabidri TMC (Historical Ward Reference)" ? (
+                            <Badge tone="warning">Verify jurisdiction</Badge>
+                          ) : null}
+                        </div>
+                        <p className="mt-2 text-[11px] text-slate-muted">
+                          Updated {formatShortDate(complaint.updatedAt)}
+                        </p>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {jurisdictionCount > 0 ? (
+              <div className="flex items-start gap-2 rounded-lg border border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] p-3 text-xs text-[var(--civic-warning-text)]">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <p>
+                  {jurisdictionCount} synthetic report
+                  {jurisdictionCount === 1 ? "" : "s"} need jurisdiction
+                  verification. The wider Moodabidri Local Planning Area is not
+                  assumed to be within Moodabidri TMC.
+                </p>
+              </div>
+            ) : null}
+          </section>
+
+          <section
+            aria-label="Selected complaint details"
+            className="min-w-0 space-y-5 xl:col-span-7"
+          >
+            {selectedComplaint ? (
+              <OfficerComplaintPanel
+                key={selectedComplaint.id}
+                complaint={selectedComplaint}
+              />
+            ) : (
+              <EmptyState
+                title="Select a complaint"
+                description="Choose a report from the queue to review its details and update the demo workflow."
+              />
+            )}
+          </section>
+        </div>
+      </div>
+    </AppShell>
   );
 }
