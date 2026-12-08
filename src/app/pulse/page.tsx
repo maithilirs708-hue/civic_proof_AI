@@ -19,9 +19,7 @@ import {
 import {
   CIVIC_SERVICE_CATEGORIES,
   getCategoryById,
-  getLocalityById,
-  getPlanningSettlementById,
-} from "@/data/moodabidri";
+} from "@/data/service-categories";
 import type {
   Complaint,
   ComplaintLocation,
@@ -168,39 +166,25 @@ function buildActiveTrend(
 }
 
 function getLocalityGroup(location: ComplaintLocation) {
+  const label =
+    location.localityDisplayLabel.trim() || "Locality not supplied";
   if (location.localityReferenceId) {
-    const locality = getLocalityById(location.localityReferenceId);
     return {
       key: getLocalityGroupKey(location),
-      label:
-        locality?.localityName ||
-        location.localityDisplayLabel.trim() ||
-        "Historical locality reference",
+      label,
       source: "Historical locality reference",
     };
   }
   if (location.planningAreaSettlementId) {
-    const settlement = getPlanningSettlementById(
-      location.planningAreaSettlementId
-    );
     return {
       key: getLocalityGroupKey(location),
-      label:
-        settlement?.name ||
-        location.localityDisplayLabel.trim() ||
-        "Planning-area settlement",
-      source:
-        settlement?.jurisdictionStatus ===
-        "Local Planning Area (Outside Verified TMC Boundary)"
-          ? "Wider Local Planning Area settlement"
-          : settlement
-            ? "Historical municipal planning-area reference"
-            : "Planning-area identifier; assignment unverified",
+      label,
+      source: "Planning-area settlement",
     };
   }
   return {
     key: getLocalityGroupKey(location),
-    label: location.localityDisplayLabel.trim() || "Locality not supplied",
+    label,
     source: location.localityDisplayLabel.trim()
       ? "Reported locality text"
       : "Not supplied",

@@ -16,7 +16,7 @@ const WORKFLOW_STAGES = [
     number: "01",
     title: "Citizen reports a problem",
     description:
-      "Describe the infrastructure issue, attach a photograph, and choose a Moodabidri ward, historical locality reference, or OpenStreetMap pin.",
+      "Describe the infrastructure issue, attach a photograph, and choose a ward, historical locality reference, or OpenStreetMap pin.",
     note: "Outside TMC limits trigger a jurisdiction verification notice.",
     icon: Camera,
   },

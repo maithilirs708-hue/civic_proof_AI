@@ -112,11 +112,8 @@ function getLocalityGroupKey(location) {
 }
 
 function getJurisdictionCaution(status) {
-  if (status === "Local Planning Area (Outside Verified TMC Boundary)") {
-    return "The supplied record labels this as a wider Local Planning Area settlement outside the verified TMC boundary. Coordinates were not used to determine jurisdiction.";
-  }
-  if (status === "Moodabidri TMC (Historical Ward Reference)") {
-    return "Historical municipal reference only; current TMC and ward boundaries are not verified.";
+  if (status === "Local Planning Area (Outside Verified Boundary)") {
+    return "The supplied record labels this as a wider Local Planning Area settlement outside the verified boundary. Coordinates were not used to determine jurisdiction.";
   }
   return "Municipal jurisdiction requires verification; no boundary or locality was inferred from coordinates.";
 }

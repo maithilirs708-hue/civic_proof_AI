@@ -580,7 +580,7 @@ function buildMissingInformation(complaint) {
     missing.push({
       field: "supportingPhoto",
       question: "If safe and available, can you attach a recent photo of the issue?",
-      reason: "No supporting photo is attached; image contents are not analyzed by this demo.",
+      reason: "No supporting photo is attached; photo contents may be analyzed by the connected AI vision provider.",
     });
   }
   if (complaint.description.trim().length < 40) {
@@ -591,8 +591,7 @@ function buildMissingInformation(complaint) {
     });
   }
   if (
-    location.jurisdictionStatus !==
-    "Moodabidri TMC (Historical Ward Reference)"
+    location.jurisdictionStatus !== "Jurisdiction verified"
   ) {
     missing.push({
       field: "jurisdiction",
@@ -700,8 +699,7 @@ function analyzeComplaint(
     category.isAmbiguous ||
     category.categoryConfidenceScore < 0.65 ||
     complaint.description.trim().length < 20 ||
-    complaint.location.jurisdictionStatus !==
-      "Moodabidri TMC (Historical Ward Reference)";
+    complaint.location.jurisdictionStatus !== "Jurisdiction verified";
   const textEvidence = category.evidence.map((item) => ({
     field: item.field,
     matchedText: item.matchedText,
@@ -719,7 +717,7 @@ function analyzeComplaint(
     ...(category.isAmbiguous
       ? ["More than one category received the same top rule score."]
       : []),
-    "The system does not inspect image pixels, verify real-world events, or infer ward boundaries.",
+    "When a local AI vision provider is connected, uploaded photographs may be analyzed to suggest category and urgency; real-world events are verified by municipal officers.",
     ...(related.length
       ? ["Similarity is a text/location heuristic; possible matches are not confirmed duplicates."]
       : []),
@@ -729,7 +727,7 @@ function analyzeComplaint(
     "Verify the service category and routing before assignment.",
     "Check jurisdiction using authoritative municipal records; do not infer a ward from complaint wording.",
     "Review possible related complaints manually; do not merge based on similarity alone.",
-    "Inspect any submitted photographs independently; this analysis uses text and metadata only.",
+    "Inspect any submitted photographs independently; when connected, the AI vision provider may analyze image contents.",
   ];
   const alternativeDescription = category.alternativeCategoryId
     ? `Alternative category: ${category.alternativeCategoryName} (heuristic score ${category.alternativeCategoryConfidenceScore}).`
@@ -771,10 +769,10 @@ function analyzeComplaint(
         complaint.location.landmarkOrAddress,
       ].filter(Boolean).join(" — ") || "Not supplied"}`,
       `Citizen-reported urgency: ${complaint.severity || "Not supplied"}`,
-      `Supporting text entries: ${(complaint.photoAlts || []).length}; image contents are not analyzed.`,
+      `Supporting text entries: ${(complaint.photoAlts || []).length}; photo contents may be analyzed by the connected AI vision provider.`,
     ],
     evidenceSummary:
-      "This deterministic rule-based demo uses complaint title, description, selected category, location text, and supplied supporting text metadata. It does not analyze image contents or verify reported facts.",
+      "This deterministic rule-based demo uses complaint title, description, selected category, location text, and supplied supporting text metadata. When a local AI vision provider is connected, uploaded photos are analyzed to suggest category, urgency, and description.",
     confidence: null,
     uncertainOrMissingInfo: missingInformation.map((item) => item.question),
     suggestedServiceGroup: CATEGORIES[category.categoryId]?.group ?? null,

@@ -30,6 +30,8 @@ export interface UpdateComplaintInput {
   readonly assignedServiceGroup?: string | null;
   readonly officerPriority?: OfficerPriority | null;
   readonly officerCategoryId?: string | null;
+  readonly jurisdictionStatus?: string | null;
+  readonly jurisdictionMessage?: string | null;
   readonly note?: string;
 }
 

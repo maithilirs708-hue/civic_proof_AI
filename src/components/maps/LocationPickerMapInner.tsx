@@ -3,7 +3,6 @@
 import React, { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { MOODABIDRI_MUNICIPALITY } from "@/data/moodabidri";
 import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 const PIN_ICON = L.divIcon({
@@ -48,10 +47,7 @@ export default function LocationPickerMapInner({
 
     const initialCenter: [number, number] = coordinates
       ? [coordinates.lat, coordinates.lng]
-      : [
-          MOODABIDRI_MUNICIPALITY.centerCoordinates.lat,
-          MOODABIDRI_MUNICIPALITY.centerCoordinates.lng,
-        ];
+      : [12.9716, 77.5946];
 
     const map = L.map(el, {
       center: initialCenter,

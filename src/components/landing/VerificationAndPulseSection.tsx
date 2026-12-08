@@ -73,7 +73,7 @@ export function VerificationAndPulseSection() {
           </div>
 
           <h2 className="font-heading text-2xl font-bold text-charcoal">
-            {text("Public visibility across Moodabidri")}
+            {text("Public visibility across municipalities")}
           </h2>
 
           <p className="text-sm leading-relaxed text-slate-muted">
@@ -86,7 +86,7 @@ export function VerificationAndPulseSection() {
                 {text("OpenStreetMap Issue View")}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-slate-muted">
-                {text("Inspect reported locations across Moodabidri without drawing unverified or imaginary ward boundary polygons.")}
+                {text("Inspect reported locations across municipalities without drawing unverified or imaginary ward boundary polygons.")}
               </p>
             </div>
             <div>
@@ -94,7 +94,7 @@ export function VerificationAndPulseSection() {
                 {text("Synthetic Demo Analytics")}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-slate-muted">
-                {text("All demonstration charts are clearly labeled as synthetic data and never presented as official Moodabidri TMC metrics.")}
+                {text("All demonstration charts are clearly labeled as synthetic data and never presented as official municipal metrics.")}
               </p>
             </div>
           </div>

@@ -5,9 +5,10 @@ export type VerificationStatus =
   | "Synthetic demonstration data";
 
 export type JurisdictionStatus =
-  | "Moodabidri TMC (Historical Ward Reference)"
-  | "Local Planning Area (Outside Verified TMC Boundary)"
-  | "Jurisdiction verification required";
+  | "Jurisdiction verified"
+  | "Local Planning Area (Outside Verified Boundary)"
+  | "Jurisdiction verification required"
+  | "Jurisdiction verification pending";
 
 export interface SourceReference {
   readonly id: string;

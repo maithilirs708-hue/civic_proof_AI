@@ -11,8 +11,9 @@ import {
   ShieldAlert,
   UserCircle2,
 } from "lucide-react";
-import { normalizeMoodabidriQuery } from "@/data/moodabidri";
+import { normalizeSearchQuery } from "@/data/service-categories";
 import { formatDateTime } from "@/lib/formatters";
+import { isJurisdictionVerified } from "@/lib/jurisdiction";
 import { useDemoStore } from "@/services/demoStore";
 import type { ComplaintStatus } from "@/types";
 import { AppShell } from "@/components/layout/AppShell";
@@ -76,9 +77,7 @@ export default function CitizenDashboardPage() {
         (c) => c.status === "Resolved" && pendingVerificationIds.has(c.id)
       ).length,
       jurisdictionCheck: complaints.filter(
-        (c) =>
-          c.location.jurisdictionStatus !==
-          "Moodabidri TMC (Historical Ward Reference)"
+        (c) => !isJurisdictionVerified(c.location.jurisdictionStatus)
       ).length,
     };
   }, [complaints, resolutions]);
@@ -126,13 +125,13 @@ export default function CitizenDashboardPage() {
   );
 
   const filteredComplaints = useMemo(() => {
-    const normalizedQuery = normalizeMoodabidriQuery(searchQuery);
+    const normalizedQuery = normalizeSearchQuery(searchQuery);
     return complaints.filter((complaint) => {
       if (statusFilter !== "All" && complaint.status !== statusFilter) {
         return false;
       }
       if (!normalizedQuery) return true;
-      const haystack = normalizeMoodabidriQuery(
+      const haystack = normalizeSearchQuery(
         `${complaint.referenceNumber} ${complaint.title} ${complaint.location.localityDisplayLabel} ${complaint.location.landmarkOrAddress}`
       );
       return haystack.includes(normalizedQuery);
@@ -147,14 +146,16 @@ export default function CitizenDashboardPage() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="neutral">{text("Synthetic demonstration data")}</Badge>
               <Badge tone="lime">{text("Citizen Portal")}</Badge>
+              {complaints.some((c) => c.isSyntheticDemo) ? (
+                <Badge tone="neutral">{text("Includes synthetic demo records")}</Badge>
+              ) : null}
             </div>
             <h1 className="mt-2 font-heading text-2xl font-bold text-charcoal sm:text-3xl">
               {text("My complaints")}
             </h1>
             <p className="mt-1 text-sm text-slate-muted">
-              {text("Track submitted issues in Moodabidri, review officer updates, and follow resolution evidence.")}
+              {text("Track submitted issues, review officer updates, and follow resolution evidence.")}
             </p>
           </div>
 
@@ -265,7 +266,7 @@ export default function CitizenDashboardPage() {
                     type="search"
                     value={searchQuery}
                     onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder={text("Search by reference ID, title, or Moodabidri locality...")}
+                    placeholder={text("Search by reference ID, title, or locality...")}
                     className="h-11 w-full rounded-lg border border-border bg-ivory pl-9 pr-3 text-sm text-charcoal placeholder:text-slate-muted"
                   />
                 </div>
@@ -360,7 +361,7 @@ export default function CitizenDashboardPage() {
                     {text("Demo Citizen")}
                   </p>
                   <p className="truncate text-xs text-slate-muted">
-                    {text("Moodabidri, Dakshina Kannada")}
+                    {text("Karnataka, India")}
                   </p>
                 </div>
               </div>
@@ -476,7 +477,7 @@ export default function CitizenDashboardPage() {
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-forest hover:underline"
                 >
                   <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{text("View Moodabidri ward & source registry")}</span>
+                  <span>{text("View municipal registry")}</span>
                 </Link>
               </div>
             </Card>

@@ -18,6 +18,11 @@ const SLA_HOURS = {
   "cat-public-infrastructure": 72,
   "cat-other-civic-issues": 72,
 };
+
+function isJurisdictionVerified(status) {
+  return status === "Jurisdiction verified";
+}
+
 const STATUS_TRANSITIONS = {
   Submitted: ["Under Review"],
   "Under Review": ["Assigned", "In Progress"],
@@ -29,7 +34,7 @@ const STATUS_TRANSITIONS = {
 
 function referenceNumber() {
   const date = new Date().toISOString().slice(0, 10).replaceAll("-", "");
-  return `CP-MDB-${date}-${randomBytes(3).toString("hex").toUpperCase()}`;
+  return `CP-KA-${date}-${randomBytes(3).toString("hex").toUpperCase()}`;
 }
 
 function escapeRegex(value) {
@@ -53,8 +58,8 @@ async function createComplaint(input, authenticatedUser = null) {
       ? input.photoAlts
       : input.photoUrls.map((_url, index) => `Complaint photo ${index + 1}`),
     referenceNumber: referenceNumber(),
-    isSyntheticDemo: true,
-    verificationLabel: "Synthetic demonstration data",
+    isSyntheticDemo: false,
+    verificationLabel: "Awaiting verification",
     status: "Submitted",
     officerPriority: null,
     officerCategoryId: null,
@@ -172,6 +177,12 @@ async function updateComplaint(id, input, authenticatedUser = null) {
   if (Object.hasOwn(input, "assignedServiceGroup")) doc.assignedServiceGroup = input.assignedServiceGroup;
   if (Object.hasOwn(input, "officerPriority")) doc.officerPriority = input.officerPriority;
   if (Object.hasOwn(input, "officerCategoryId")) doc.officerCategoryId = input.officerCategoryId;
+  if (Object.hasOwn(input, "jurisdictionStatus")) {
+    doc.location.jurisdictionStatus = input.jurisdictionStatus;
+  }
+  if (Object.hasOwn(input, "jurisdictionMessage")) {
+    doc.location.jurisdictionMessage = input.jurisdictionMessage;
+  }
   doc.updatedAt = now;
   doc.timeline.push({
     id: randomUUID(),
@@ -182,7 +193,7 @@ async function updateComplaint(id, input, authenticatedUser = null) {
     actorLabel: authenticatedUser ? "Verified municipal officer" : "Municipal officer (unverified demo actor)",
     actorId: authenticatedUser?.id ?? null,
     actorIdentityStatus: authenticatedUser ? "Verified" : "Unverified",
-    summary: input.note || `Complaint updated${input.status ? ` to ${input.status}` : ""}.`,
+    summary: input.note || `Complaint updated${input.status ? ` to ${input.status}` : ""}${input.jurisdictionStatus ? `; jurisdiction set to ${input.jurisdictionStatus}` : ""}.`,
   });
   await doc.save();
   await Notification.create({
@@ -367,7 +378,7 @@ function assertStatusTransition(doc, status, nextServiceGroup = doc.assignedServ
   }
   if (
     status === "Assigned" &&
-    doc.location.jurisdictionStatus !== "Moodabidri TMC (Historical Ward Reference)"
+    !isJurisdictionVerified(doc.location.jurisdictionStatus)
   ) {
     throw new HttpError(
       409,

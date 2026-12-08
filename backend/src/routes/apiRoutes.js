@@ -1,5 +1,6 @@
 const express = require("express");
 const fs = require("node:fs/promises");
+const path = require("node:path");
 const complaints = require("./complaintRoutes");
 const complaintController = require("../controllers/complaintController");
 const analyticsController = require("../controllers/analyticsController");
@@ -9,6 +10,7 @@ const { asyncHandler } = require("../utils/asyncHandler");
 const { loadSession, requireAuthenticated, requireRole, requireSameOriginForWrites } = require("../middleware/auth");
 const { createRateLimiter } = require("../middleware/rateLimit");
 const UploadedAsset = require("../models/UploadedAsset");
+const { analyzeImage } = require("../services/aiVisionService");
 const authRoutes = require("./authRoutes");
 const { env } = require("../config/env");
 const mongoose = require("mongoose");
@@ -104,6 +106,30 @@ router.post(
         maxSizeBytes: env.maxUploadBytes,
       },
     });
+  })
+);
+
+router.post(
+  "/uploads/analyze",
+  requireAuthenticated,
+  uploadLimit,
+  requireDatabase,
+  asyncHandler(async (req, res, next) => {
+    const { fileName } = req.body;
+    if (!fileName || typeof fileName !== "string" || fileName.trim().length === 0) {
+      next(Object.assign(new Error("fileName is required."), { status: 400, code: "MISSING_FILENAME" }));
+      return;
+    }
+    const filePath = path.resolve(env.uploadDir, fileName);
+    const asset = await UploadedAsset.findOne({ filename: fileName }).lean();
+    if (!asset) {
+      next(Object.assign(new Error("Uploaded asset not found."), { status: 404, code: "ASSET_NOT_FOUND" }));
+      return;
+    }
+    const ext = path.extname(fileName).toLowerCase();
+    const mimeType = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" }[ext] || "image/jpeg";
+    const analysis = await analyzeImage(filePath, mimeType);
+    res.json({ data: analysis });
   })
 );
 

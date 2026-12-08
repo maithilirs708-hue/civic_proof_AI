@@ -75,15 +75,15 @@ test("MongoDB persists the complaint lifecycle through the REST contract", {
       planningAreaSettlementId: null,
       landmarkOrAddress: "Near the bus stop",
       coordinates: { lat: 13.0667, lng: 74.995 },
-      jurisdictionStatus: "Moodabidri TMC (Historical Ward Reference)",
-      jurisdictionMessage: "Historical ward reference.",
+      jurisdictionStatus: "Jurisdiction verified",
+      jurisdictionMessage: "Verified ward data is available.",
     },
     photoUrls: [originalPhotoUrl, secondOriginalPhotoUrl],
     photoAlts: ["Road pothole", "Nearby road context"],
   });
   assert.ok(complaint.aiAnalysisId);
   assert.equal(complaint.isSyntheticDemo, true);
-  assert.match(complaint.referenceNumber, /^CP-MDB-/);
+  assert.match(complaint.referenceNumber, /^CP-KA-/);
   const indexes = await mongoose.connection.collection("complaints").indexes();
   assert.ok(indexes.some((index) => index.key.referenceNumber === 1 && index.unique));
   const analysis = await request(`/complaints/${complaint.id}/analysis`);
@@ -127,8 +127,8 @@ test("MongoDB persists the complaint lifecycle through the REST contract", {
       planningAreaSettlementId: null,
       landmarkOrAddress: "Near the bus stop",
       coordinates: { lat: 13.0667, lng: 74.995 },
-      jurisdictionStatus: "Moodabidri TMC (Historical Ward Reference)",
-      jurisdictionMessage: "Historical ward reference.",
+      jurisdictionStatus: "Jurisdiction verified",
+      jurisdictionMessage: "Verified ward data is available.",
     },
   });
   const relatedAnalysis = await request(

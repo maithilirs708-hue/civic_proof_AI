@@ -3,7 +3,6 @@
 import React, { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { MOODABIDRI_MUNICIPALITY } from "@/data/moodabidri";
 import {
   isValidCoordinate,
   SPATIAL_CLUSTER_RADIUS_METERS,
@@ -73,10 +72,7 @@ export function CivicPulseMap({
     if (!element || mapRef.current) return;
 
     const map = L.map(element, {
-      center: [
-        MOODABIDRI_MUNICIPALITY.centerCoordinates.lat,
-        MOODABIDRI_MUNICIPALITY.centerCoordinates.lng,
-      ],
+      center: [12.9716, 77.5946],
       zoom: 13,
       scrollWheelZoom: false,
     });

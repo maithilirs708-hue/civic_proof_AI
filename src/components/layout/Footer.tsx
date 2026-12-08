@@ -1,7 +1,6 @@
 import React from "react";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
-import { MOODABIDRI_MUNICIPALITY } from "@/data/moodabidri";
 import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 export function Footer() {
@@ -20,17 +19,10 @@ export function Footer() {
               </span>
             </div>
             <p className="text-xs leading-relaxed text-slate-muted">
-              {text("Civic grievance reporting, AI-assisted triage, and evidence-based resolution verification configured for")}{" "}
-              <span className="font-medium text-charcoal">
-                {text(MOODABIDRI_MUNICIPALITY.urbanLocalBody)}
-              </span>{" "}
-              ({text(MOODABIDRI_MUNICIPALITY.taluk)} {text("Taluk")},{" "}
-              {text(MOODABIDRI_MUNICIPALITY.district)} {text("District")},{" "}
-              {text(MOODABIDRI_MUNICIPALITY.state)}).
+              {text("Civic grievance reporting, AI-assisted triage, and evidence-based resolution verification for municipalities across India.")}
             </p>
             <p className="text-[11px] leading-relaxed text-slate-muted">
-              {text("Independent 24-hour engineering hackathon prototype. Not an official government portal; not endorsed by or integrated with")}{" "}
-              {text(MOODABIDRI_MUNICIPALITY.shortName)} {text("systems")}.
+              {text("Independent engineering project. Not an official government portal; not endorsed by or integrated with any municipal system.")}
             </p>
           </div>
 
@@ -68,7 +60,7 @@ export function Footer() {
                   href="/pulse"
                   className="text-slate-muted hover:text-forest hover:underline"
                 >
-                  {text("CivicPulse (Synthetic demo)")}
+                  {text("CivicPulse analytics")}
                 </Link>
               </li>
             </ul>
@@ -84,7 +76,7 @@ export function Footer() {
                   href="/local-context"
                   className="text-slate-muted hover:text-forest hover:underline"
                 >
-                  {text("Moodabidri data sources & verification status")}
+                  {text("Regional data sources & verification status")}
                 </Link>
               </li>
               <li>

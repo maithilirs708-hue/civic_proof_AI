@@ -9,17 +9,17 @@ const { reverseGeocodeQuerySchema } = require("../src/controllers/locationContro
 test("formatReadableAddress builds a deduplicated readable street address", () => {
   const formatted = formatReadableAddress({
     name: "Bus Stand",
-    display_name: "Bus Stand, Main Road, Moodabidri, Dakshina Kannada, Karnataka, 574227, India",
+    display_name: "Bus Stand, Main Road, Mangaluru, Dakshina Kannada, Karnataka, 575001, India",
     address: {
       road: "Main Road",
-      suburb: "Moodabidri",
-      town: "Moodabidri",
+      suburb: "Mangaluru",
+      town: "Mangaluru",
       state_district: "Dakshina Kannada",
       state: "Karnataka",
-      postcode: "574227",
+      postcode: "575001",
     },
   });
-  assert.equal(formatted, "Bus Stand, Main Road, Moodabidri, Dakshina Kannada, Karnataka, 574227");
+  assert.equal(formatted, "Bus Stand, Main Road, Mangaluru, Dakshina Kannada, Karnataka, 575001");
 });
 
 test("geocoding service caches lookups and respects language preference", async () => {

@@ -38,7 +38,7 @@ test("complaint validator applies contract defaults and rejects coordinate overf
     ...validComplaint,
     location: {
       ...validComplaint.location,
-      address: "Main Road, Moodabidri, Dakshina Kannada, Karnataka, 574227",
+      address: "Main Road, Mangaluru, Dakshina Kannada, Karnataka, 575001",
     },
   });
   assert.equal(withAddress.success, true);

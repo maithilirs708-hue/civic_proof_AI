@@ -22,7 +22,7 @@ const messages = {
     "nav.report": "Report Problem",
     "nav.officer": "Officer Workbench",
     "nav.pulse": "CivicPulse",
-    "nav.data": "Moodabidri Data",
+    "nav.data": "Regional Data",
     "nav.signIn": "Sign in",
     "nav.signInDemo": "Sign in",
     "nav.reportAction": "Report a problem",
@@ -38,7 +38,7 @@ const messages = {
     "sidebar.report": "Report a problem",
     "sidebar.officer": "Officer workbench",
     "sidebar.pulse": "CivicPulse analytics",
-    "sidebar.data": "Moodabidri data",
+    "sidebar.data": "Regional data",
     "demo.mode": "Demonstration Mode:",
     "demo.notice":
       "Synthetic demonstration records only. Role switching previews UI layouts and is not authentication; no passwords are collected or stored.",
@@ -87,7 +87,7 @@ const messages = {
       "Describe what happened, how long it has continued, and any safety or access impact.",
     "report.photosTitle": "2. Photographic evidence",
     "report.photosDescription":
-      "Add clear photos of the issue if available. Photos help staff inspect the reported condition; image contents are not automatically analyzed.",
+      "Add clear photos of the issue if available. Photos help staff inspect the reported condition; when connected, image contents are automatically analyzed by the AI vision provider.",
     "report.photoUploadTitle": "Add photos (optional)",
     "report.resultTitle": "Title",
     "report.resultLocation": "Location",
@@ -116,6 +116,22 @@ const messages = {
       "Select a ward, historical locality, map pin, or nearby landmark.",
     "report.fixErrors":
       "Please review the highlighted fields before submitting:",
+    "report.aiAnalyzing": "Analyzing uploaded images…",
+    "report.aiAnalyzingHelp":
+      "AI vision is inspecting your photos to suggest a category and urgency. This may take a few seconds.",
+    "report.aiSuggestions": "AI image analysis suggestions",
+    "report.aiCategoryLabel": "Suggested category:",
+    "report.aiUrgencyLabel": "Suggested urgency:",
+    "report.aiDetectedIssue": "Detected civic issue",
+    "report.aiServiceGroup": "Recommended service group",
+    "report.aiConfidence": "Confidence",
+    "report.aiDamageDescription": "Visible damage description",
+    "report.aiSafetyRisks": "Public safety risks",
+    "report.aiUncertainty": "Uncertainty / limitations",
+    "report.aiEvidenceLabel": "Evidence:",
+    "report.aiCanEdit": "Review and adjust the suggestions above before submitting.",
+    "report.aiApplyDescription": "Apply AI description",
+    "report.aiRetryAnalysis": "Retry analysis",
     "upload.choose": "Choose photo",
     "upload.reading": "Reading preview…",
     "upload.remove": "Remove photo",
@@ -123,6 +139,12 @@ const messages = {
     "upload.loading": "Loading map…",
     "location.scope": "Area or jurisdiction (optional)",
     "location.scopePlaceholder": "Select an area if known",
+    "location.state": "State",
+    "location.statePlaceholder": "Select a state",
+    "location.district": "District",
+    "location.districtPlaceholder": "Select a district",
+    "location.municipality": "Municipality / Urban Local Body",
+    "location.municipalityPlaceholder": "Select a municipality",
     "location.ward": "Ward identifier (historical reference)",
     "location.locality": "Historical locality reference (optional)",
     "location.landmark": "Street or nearby landmark",
@@ -169,7 +191,7 @@ const messages = {
     "location.addressAttribution": "Address lookup powered by OpenStreetMap.",
     "location.searchLabel": "Search for a college, landmark, street, or address",
     "location.searchPlaceholder":
-      "For example: Alva's Engineering College, Moodabidri, Karnataka",
+      "For example: Government College, Mangaluru, Karnataka",
     "location.searchButton": "Search place",
     "location.searching": "Searching places…",
     "location.searchResultsTitle": "Matching places (select one to move the map pin):",
@@ -218,7 +240,7 @@ const messages = {
     "sidebar.report": "ಸಮಸ್ಯೆ ವರದಿ ಮಾಡಿ",
     "sidebar.officer": "ಅಧಿಕಾರಿ ಕಾರ್ಯಕ್ಷೇತ್ರ",
     "sidebar.pulse": "ಸಿವಿಕ್‌ಪಲ್ಸ್ ವಿಶ್ಲೇಷಣೆ",
-    "sidebar.data": "ಮೂಡುಬಿದಿರೆ ಮಾಹಿತಿ",
+    "sidebar.data": "ಪ್ರದೇಶದ ಮಾಹಿತಿ",
     "demo.mode": "ಪ್ರದರ್ಶನ ಮೋಡ್:",
     "demo.notice":
       "ಇವು ಕೇವಲ ಕೃತಕ ಪ್ರದರ್ಶನ ದಾಖಲೆಗಳು. ಪಾತ್ರ ಬದಲಾವಣೆ ಸ್ಥಳೀಯವಾಗಿ ಪರದೆಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸುತ್ತದೆ; ಇದು ದೃಢೀಕರಣವಲ್ಲ. ಪಾಸ್‌ವರ್ಡ್‌ಗಳನ್ನು ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ.",
@@ -295,6 +317,22 @@ const messages = {
     "report.locationError":
       "ವಾರ್ಡ್, ಹಿಂದಿನ ಸ್ಥಳದ ಉಲ್ಲೇಖ, ನಕ್ಷೆ ಪಿನ್ ಅಥವಾ ಹತ್ತಿರದ ಗುರುತನ್ನು ನೀಡಿ.",
     "report.fixErrors": "ಸಲ್ಲಿಸುವ ಮೊದಲು ಗುರುತಿಸಿದ ಕ್ಷೇತ್ರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ:",
+    "report.aiAnalyzing": "ಅಪ್ಲೋಡ್ ಮಾಡೆದ ಚಿತ್ರಗಳನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ…",
+    "report.aiAnalyzingHelp":
+      "AI ದೃಷ್ಯವು ನಿಮ್ಮ ಚಿತ್ರಗಳನ್ನು ಪರೀಕ್ಷಿಸಿ ವರ್ಗ ಮತ್ತು ತುರ್ತು ಮಟ್ಟವನ್ನು ಸೂಚಿಸುತ್ತದೆ. ಈ ಪ್ರಕ್ರಿಯೆಗೆ ಕೆಲಸೆ ಸಮಯ ತೆಗೆದುಕೊಳ್ಳಬಹುದು.",
+    "report.aiSuggestions": "AI ಚಿತ್ರ ವಿಶ್ಲೇಷಣೆಯ ಸಲಹೆಗಳು",
+    "report.aiCategoryLabel": "ಸೂಚಿತ ವರ್ಗ:",
+    "report.aiUrgencyLabel": "ಸೂಚಿತ ತುರ್ತು ಮಟ್ಟ:",
+    "report.aiDetectedIssue": "ಶೋಧಿತ ನಾಗರಿಕ ಸಮಸ್ಯೆ",
+    "report.aiServiceGroup": "ಶಿಫಾರಸು செய்யப்பட்ட ಸೇವಾ ಗುಂಪು",
+    "report.aiConfidence": "ವಿಶ್ವಾಸದ ಮಟ್ಟ",
+    "report.aiDamageDescription": "ದೃಶ್ಯ ಹಾನಿಯ ವಿವರಣೆ",
+    "report.aiSafetyRisks": "ಸಾರ್ವಜನಿಕ ಸುರಕ್ಷತಾ ಅಪಾಯಗಳು",
+    "report.aiUncertainty": "ಅನಿಶ್ಚಿತತೆ / ಮಿತಿಗಳು",
+    "report.aiEvidenceLabel": "ಪುರಾವೆ:",
+    "report.aiCanEdit": "ಸಲ್ಲಿಸುವ ಮೊದಲು ಮೇಲಿನ ಸಲಹೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಬದಲಾಯಿಸಬಹುದು.",
+    "report.aiApplyDescription": "AI ವಿವರಣೆಯನ್ನು ಅನ್ವಯಿಸಿ",
+    "report.aiRetryAnalysis": "ವಿಶ್ಲೇಷಣೆಯನ್ನು ಮರುಪ್ರಯತ್ನಿಸಿ",
     "upload.choose": "ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ",
     "upload.reading": "ಪೂರ್ವವೀಕ್ಷಣೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
     "upload.remove": "ಫೋಟೋ ತೆಗೆದುಹಾಕಿ",
@@ -302,6 +340,12 @@ const messages = {
     "upload.loading": "ನಕ್ಷೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
     "location.scope": "ಪ್ರದೇಶ ಅಥವಾ ವ್ಯಾಪ್ತಿ (ಐಚ್ಛಿಕ)",
     "location.scopePlaceholder": "ತಿಳಿದಿದ್ದರೆ ಪ್ರದೇಶ ಆಯ್ಕೆಮಾಡಿ",
+    "location.state": "ರಾಜ್ಯ",
+    "location.statePlaceholder": "ರಾಜ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+    "location.district": "ಜಿಲ್ಲೆ",
+    "location.districtPlaceholder": "ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+    "location.municipality": "ನಗರ ಪಾಲಿಕೆ / nagarabadeya sthaliya deha",
+    "location.municipalityPlaceholder": "ನಗರ ಪಾಲಿಕೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
     "location.ward": "ವಾರ್ಡ್ ಗುರುತು (ಹಿಂದಿನ ಉಲ್ಲೇಖ)",
     "location.locality": "ಹಿಂದಿನ ಸ್ಥಳದ ಉಲ್ಲೇಖ (ಐಚ್ಛಿಕ)",
     "location.landmark": "ರಸ್ತೆ ಅಥವಾ ಹತ್ತಿರದ ಗುರುತು",
@@ -348,7 +392,7 @@ const messages = {
     "location.addressAttribution": "ವಿಳಾಸ ಹುಡುಕಾಟವು OpenStreetMap ಆಧಾರಿತವಾಗಿದೆ.",
     "location.searchLabel": "ಕಾಲೇಜು, ಗುರುತು, ರಸ್ತೆ ಅಥವಾ ವಿಳಾಸವನ್ನು ಹುಡುಕಿ",
     "location.searchPlaceholder":
-      "ಉದಾಹರಣೆ: Alva's Engineering College, Moodabidri, Karnataka",
+      "ಉದಾಹರಣೆ: ಸರ್ಕಾರಿ ಕಾಲೇಜು, ಮಂಗಳೂರು, ಕರ್ನಾಟಕ",
     "location.searchButton": "ಸ್ಥಳ ಹುಡುಕಿ",
     "location.searching": "ಸ್ಥಳಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
     "location.searchResultsTitle": "ಹೊಂದಾಣಿಕೆಯ ಸ್ಥಳಗಳು (ನಕ್ಷೆ ಪಿನ್ ಸರಿಸಲು ಒಂದನ್ನು ಆಯ್ಕೆಮಾಡಿ):",
@@ -457,12 +501,12 @@ export function InterfaceLanguageProvider({
   useEffect(() => {
     const title =
       language === "kn"
-        ? "CivicProof AI — ಮೂಡುಬಿದಿರೆ ನಾಗರಿಕ ದೂರು ಮತ್ತು ಹೊಣೆಗಾರಿಕೆ ವೇದಿಕೆ"
-        : "CivicProof AI — Moodabidri Civic Grievance & Accountability Platform";
+        ? "CivicProof AI — ಭಾರತದ ನಾಗರಿಕ ದೂರು ಮತ್ತು ಹೊಣೆಗಾರಿಕೆ ವೇದಿಕೆ"
+        : "CivicProof AI — India's Civic Grievance & Accountability Platform";
     const descriptionText =
       language === "kn"
-        ? "ಸ್ಥಳೀಯ ಸಮಸ್ಯೆ ವರದಿ ಮಾಡಿ, ನಗರಸಭೆಯ ಪರಿಶೀಲನೆಯನ್ನು ಅನುಸರಿಸಿ ಮತ್ತು ಪರಿಹಾರದ ಸಾಕ್ಷ್ಯವನ್ನು ಪರಿಶೀಲಿಸಿ."
-        : "Report a local problem, follow municipal review, and verify resolution evidence for Moodabidri, Karnataka.";
+        ? "ಭಾರತದಲ್ಲಿ ಯಾವುದಾದರೂ ಒಂದಾದ ಸ್ಥಳೀಯ ಸಮಸ್ಯೆ ವರದಿ ಮಾಡಿ, ನಗರಸಭೆಯ ಪರಿಶೀಲನೆಯನ್ನು ಅನುಸರಿಸಿ ಮತ್ತು ಪರಿಹಾರದ ಸಾಕ್ಷ್ಯವನ್ನು ಪರಿಶೀಲಿಸಿ."
+        : "Report a local problem anywhere in India, follow municipal review, and verify resolution evidence.";
     const updateDocumentMetadata = () => {
       if (document.documentElement.lang !== language) {
         document.documentElement.lang = language;

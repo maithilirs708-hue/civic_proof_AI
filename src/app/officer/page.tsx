@@ -13,11 +13,18 @@ import {
   CIVIC_SERVICE_CATEGORIES,
   FUNCTIONAL_SERVICE_GROUPS,
   getCategoryById,
-  normalizeMoodabidriQuery,
-} from "@/data/moodabidri";
+  normalizeSearchQuery,
+} from "@/data/service-categories";
+import {
+  getDistrictById,
+  getMunicipalityById,
+  getStateById,
+} from "@/data/india-locations";
 import { formatShortDate } from "@/lib/formatters";
+import { isJurisdictionVerified } from "@/lib/jurisdiction";
 import { useDemoStore } from "@/services/demoStore";
 import { uploadImage } from "@/services/apiUpload";
+import { useAuth } from "@/services/authContext";
 import type {
   Complaint,
   ComplaintStatus,
@@ -42,7 +49,6 @@ import {
   type MapCoordinates,
 } from "@/components/maps/LocationPickerMap";
 import { CoordinateInputFields } from "@/components/maps/CoordinateInputFields";
-import { getLocalityById } from "@/data/moodabidri";
 import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 const STATUSES: readonly ComplaintStatus[] = [
@@ -645,6 +651,8 @@ function OfficerComplaintPanel({
     readonly priority: OfficerPriority | "";
     readonly officerCategoryId: string;
     readonly note: string;
+    readonly jurisdictionStatus: string;
+    readonly jurisdictionMessage: string;
   };
   const initialDraft: OfficerDraft = {
     version: complaint.updatedAt,
@@ -653,6 +661,8 @@ function OfficerComplaintPanel({
     priority: complaint.officerPriority ?? "",
     officerCategoryId: complaint.officerCategoryId ?? "",
     note: "",
+    jurisdictionStatus: complaint.location.jurisdictionStatus,
+    jurisdictionMessage: complaint.location.jurisdictionMessage,
   };
   const [savedDraft, setSavedDraft] = useState(initialDraft);
   const draft =
@@ -664,8 +674,7 @@ function OfficerComplaintPanel({
   const [isSaving, setIsSaving] = useState(false);
   const category = getCategoryById(complaint.categoryId);
   const jurisdictionNeedsReview =
-    complaint.location.jurisdictionStatus !==
-    "Moodabidri TMC (Historical Ward Reference)";
+    !isJurisdictionVerified(complaint.location.jurisdictionStatus);
   const elapsedHours =
     (new Date(complaint.updatedAt).getTime() -
       new Date(complaint.submittedAt).getTime()) /
@@ -691,6 +700,8 @@ function OfficerComplaintPanel({
         assignedServiceGroup: draft.serviceGroup || null,
         officerPriority: draft.priority || null,
         officerCategoryId: draft.officerCategoryId || null,
+        jurisdictionStatus: draft.jurisdictionStatus || undefined,
+        jurisdictionMessage: draft.jurisdictionMessage || undefined,
         note: draft.note || undefined,
       });
       setSavedDraft({
@@ -720,7 +731,11 @@ function OfficerComplaintPanel({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="neutral">{complaint.referenceNumber}</Badge>
-              <Badge tone="neutral">{text("Synthetic demo")}</Badge>
+              {complaint.isSyntheticDemo ? (
+                <Badge tone="neutral">{text("Synthetic demo")}</Badge>
+              ) : (
+                <Badge tone="emerald">{text("Real complaint")}</Badge>
+              )}
               <StatusBadge status={complaint.status} />
             </div>
             <h2 className="mt-3 font-heading text-xl font-bold text-charcoal">
@@ -759,7 +774,7 @@ function OfficerComplaintPanel({
           <div className="mt-4 flex items-start gap-2 rounded-lg border border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] p-3 text-xs text-[var(--civic-warning-text)]">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <p>
-              {text(complaint.location.jurisdictionMessage)} {text("Do not assign this case to the TMC until jurisdiction is verified.")}
+              {text(complaint.location.jurisdictionMessage)} {text("Do not assign this case until jurisdiction is verified.")}
             </p>
           </div>
         ) : null}
@@ -899,6 +914,33 @@ function OfficerComplaintPanel({
               ))}
             </select>
           </div>
+          {jurisdictionNeedsReview ? (
+          <div>
+            <label
+              htmlFor="officer-jurisdiction-status"
+              className="block text-xs font-medium text-charcoal"
+            >
+              {text("Jurisdiction verification")}
+            </label>
+            <select
+              id="officer-jurisdiction-status"
+              value={draft.jurisdictionStatus}
+              onChange={(event) =>
+                setSavedDraft({
+                  ...draft,
+                  jurisdictionStatus: event.target.value,
+                })
+              }
+              className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
+            >
+              <option value="Jurisdiction verification pending">{text("Jurisdiction verification pending")}</option>
+              <option value="Jurisdiction verified">{text("Jurisdiction verified")}</option>
+            </select>
+            <p className="mt-1 text-[11px] text-slate-muted">
+              {text("Confirm the responsible local authority before assigning this complaint.")}
+            </p>
+          </div>
+          ) : null}
           <div>
             <label
               htmlFor="officer-priority"
@@ -1021,24 +1063,46 @@ function OfficerComplaintPanel({
 
 export default function OfficerWorkbenchPage() {
   const { complaints, aiAnalyses, isLoading, storageWarning } = useDemoStore();
+  const { user } = useAuth();
   const { language, text } = useInterfaceLanguage();
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | ComplaintStatus>(
     "All"
   );
+  const [stateFilter, setStateFilter] = useState("");
+  const [districtFilter, setDistrictFilter] = useState("");
+  const [municipalityFilter, setMunicipalityFilter] = useState("");
   const [wardFilter, setWardFilter] = useState("");
   const [localityFilter, setLocalityFilter] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const queue = useMemo(() => {
-    const query = normalizeMoodabidriQuery(search);
+    const query = normalizeSearchQuery(search);
     return complaints
       .filter((complaint) => {
         if (categoryFilter && complaint.categoryId !== categoryFilter) {
           return false;
         }
         if (statusFilter !== "All" && complaint.status !== statusFilter) {
+          return false;
+        }
+        if (
+          stateFilter &&
+          complaint.location.stateId !== stateFilter
+        ) {
+          return false;
+        }
+        if (
+          districtFilter &&
+          complaint.location.districtId !== districtFilter
+        ) {
+          return false;
+        }
+        if (
+          municipalityFilter &&
+          complaint.location.municipalityId !== municipalityFilter
+        ) {
           return false;
         }
         if (
@@ -1054,7 +1118,7 @@ export default function OfficerWorkbenchPage() {
           return false;
         }
         if (!query) return true;
-        const searchable = normalizeMoodabidriQuery(
+        const searchable = normalizeSearchQuery(
           [
             complaint.referenceNumber,
             complaint.title,
@@ -1073,8 +1137,11 @@ export default function OfficerWorkbenchPage() {
   }, [
     categoryFilter,
     complaints,
+    districtFilter,
     localityFilter,
+    municipalityFilter,
     search,
+    stateFilter,
     statusFilter,
     wardFilter,
   ]);
@@ -1087,9 +1154,7 @@ export default function OfficerWorkbenchPage() {
     (item) => item.status !== "Resolved" && !item.assignedServiceGroup
   ).length;
   const jurisdictionCount = complaints.filter(
-    (item) =>
-      item.location.jurisdictionStatus !==
-      "Moodabidri TMC (Historical Ward Reference)"
+    (item) => !isJurisdictionVerified(item.location.jurisdictionStatus)
   ).length;
   const wardOptions = Array.from(
     new Set(
@@ -1106,10 +1171,64 @@ export default function OfficerWorkbenchPage() {
     )
   );
 
+  const stateOptions = Array.from(
+    new Set(
+      complaints
+        .map((item) => item.location.stateId)
+        .filter((id): id is string => id !== null)
+    )
+  )
+    .map((id) => getStateById(id))
+    .filter((state): state is NonNullable<ReturnType<typeof getStateById>> => state !== undefined)
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const stateFilteredComplaints = stateFilter
+    ? complaints.filter((item) => item.location.stateId === stateFilter)
+    : complaints;
+
+  const districtOptions = stateFilter
+    ? Array.from(
+        new Set(
+          stateFilteredComplaints
+            .map((item) => item.location.districtId)
+            .filter((id): id is string => id !== null)
+        )
+      )
+      .map((id) => getDistrictById(id))
+      .filter(
+        (district): district is NonNullable<ReturnType<typeof getDistrictById>> =>
+          district !== undefined
+      )
+      .sort((a, b) => a.name.localeCompare(b.name))
+    : [];
+
+  const districtFilteredComplaints = districtFilter
+    ? stateFilteredComplaints.filter((item) => item.location.districtId === districtFilter)
+    : stateFilteredComplaints;
+
+  const municipalityOptions = districtFilter
+    ? Array.from(
+        new Set(
+          districtFilteredComplaints
+            .map((item) => item.location.municipalityId)
+            .filter((id): id is string => id !== null)
+        )
+      )
+      .map((id) => getMunicipalityById(id))
+      .filter(
+        (municipality): municipality is NonNullable<ReturnType<typeof getMunicipalityById>> =>
+          municipality !== undefined
+      )
+      .sort((a, b) => a.name.localeCompare(b.name))
+    : [];
+
   const resetFilters = () => {
     setSearch("");
     setCategoryFilter("");
     setStatusFilter("All");
+    setStateFilter("");
+    setDistrictFilter("");
+    setMunicipalityFilter("");
     setWardFilter("");
     setLocalityFilter("");
   };
@@ -1120,14 +1239,18 @@ export default function OfficerWorkbenchPage() {
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap gap-2">
-              <Badge tone="neutral">{text("Synthetic demonstration workspace")}</Badge>
-              <Badge tone="warning">{text("Not an authenticated officer system")}</Badge>
+              {user?.role === "Officer" ? (
+                <Badge tone="emerald">{text("Authenticated officer")}</Badge>
+              ) : (
+                <Badge tone="warning">{text("Not an authenticated officer system")}</Badge>
+              )}
+              <Badge tone="neutral">{text("Backend-synced complaint records")}</Badge>
             </div>
             <h1 className="mt-2 font-heading text-2xl font-bold text-charcoal sm:text-3xl">
               {text("Municipal Officer Workbench")}
             </h1>
             <p className="mt-1 max-w-3xl text-sm text-slate-muted">
-              {text("Triage demo complaints, review advisory analysis with human judgment, record an operational priority, and submit evidence. Role switching is only a UI preview, not access control.")}
+              {text("Review complaints from the backend, triage advisory analysis with human judgment, record an operational priority, and submit evidence. Complaint records persist to MongoDB and survive page refresh.")}
             </p>
           </div>
         </header>
@@ -1164,7 +1287,7 @@ export default function OfficerWorkbenchPage() {
             <Card>
               <CardHeader
                 title={text("Filterable complaint queue")}
-                description={text("Search and filter the current synthetic records.")}
+                description={text("Search and filter complaints from the backend.")}
                 action={
                   <span className="text-xs text-slate-muted">
                     {text(`${queue.length} shown`)}
@@ -1187,6 +1310,60 @@ export default function OfficerWorkbenchPage() {
                     placeholder={text("Search reference, description, or locality")}
                     className="h-10 w-full rounded-lg border border-border bg-ivory pl-9 pr-3 text-sm text-charcoal"
                   />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <label className="text-xs font-medium text-charcoal">
+                    {text("State")}
+                    <select
+                      value={stateFilter}
+                      onChange={(event) => {
+                        setStateFilter(event.target.value);
+                        setDistrictFilter("");
+                        setMunicipalityFilter("");
+                      }}
+                      className="mt-1 block h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm font-normal"
+                    >
+                      <option value="">{text("All states")}</option>
+                      {stateOptions.map((state) => (
+                        <option key={state.id} value={state.id}>
+                          {text(state.name)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="text-xs font-medium text-charcoal">
+                    {text("District")}
+                    <select
+                      value={districtFilter}
+                      onChange={(event) => {
+                        setDistrictFilter(event.target.value);
+                        setMunicipalityFilter("");
+                      }}
+                      className="mt-1 block h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm font-normal"
+                    >
+                      <option value="">{text("All districts")}</option>
+                      {districtOptions.map((district) => (
+                        <option key={district.id} value={district.id}>
+                          {text(district.name)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="text-xs font-medium text-charcoal">
+                    {text("Municipality / Urban Local Body")}
+                    <select
+                      value={municipalityFilter}
+                      onChange={(event) => setMunicipalityFilter(event.target.value)}
+                      className="mt-1 block h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm font-normal"
+                    >
+                      <option value="">{text("All municipalities")}</option>
+                      {municipalityOptions.map((municipality) => (
+                        <option key={municipality.id} value={municipality.id}>
+                          {text(municipality.name)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="text-xs font-medium text-charcoal">
@@ -1244,14 +1421,11 @@ export default function OfficerWorkbenchPage() {
                       className="mt-1 block h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm font-normal"
                     >
                       <option value="">{text("All localities")}</option>
-                      {localityOptions.map((id) => {
-                        const locality = getLocalityById(id);
-                        return (
+                      {localityOptions.map((id) => (
                           <option key={id} value={id}>
-                            {locality?.localityName ?? id}
+                            {id}
                           </option>
-                        );
-                      })}
+                        ))}
                     </select>
                   </label>
                 </div>
@@ -1270,10 +1444,10 @@ export default function OfficerWorkbenchPage() {
               />
             ) : queue.length === 0 ? (
               <EmptyState
-                title={text(complaints.length === 0 ? "No demo complaints" : "No matching reports")}
+                title={text(complaints.length === 0 ? "No complaints" : "No matching reports")}
                 description={
                   complaints.length === 0
-                    ? text("Synthetic complaints will appear here after submission to the CivicProof backend.")
+                    ? text("Complaints will appear here after citizens submit them to the CivicProof backend.")
                     : text("Adjust or clear the filters to see matching complaints.")
                 }
                 action={
@@ -1318,8 +1492,7 @@ export default function OfficerWorkbenchPage() {
                           <OfficerPriorityBadge
                             priority={complaint.officerPriority}
                           />
-                          {complaint.location.jurisdictionStatus !==
-                          "Moodabidri TMC (Historical Ward Reference)" ? (
+                          {!isJurisdictionVerified(complaint.location.jurisdictionStatus) ? (
                             <Badge tone="warning">{text("Verify jurisdiction")}</Badge>
                           ) : null}
                         </div>
@@ -1337,7 +1510,7 @@ export default function OfficerWorkbenchPage() {
               <div className="flex items-start gap-2 rounded-lg border border-[var(--civic-warning-border)] bg-[var(--civic-warning-bg)] p-3 text-xs text-[var(--civic-warning-text)]">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <p>
-                  {text(`${jurisdictionCount} synthetic report${jurisdictionCount === 1 ? "" : "s"} need jurisdiction verification. The wider Moodabidri Local Planning Area is not assumed to be within Moodabidri TMC.`)}
+                  {text(`${jurisdictionCount} report${jurisdictionCount === 1 ? "" : "s"} need jurisdiction verification before they can be assigned.`)}
                 </p>
               </div>
             ) : null}

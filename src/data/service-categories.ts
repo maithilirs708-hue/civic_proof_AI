@@ -105,3 +105,21 @@ export const CIVIC_SERVICE_CATEGORIES: readonly CivicServiceCategory[] = [
 export const FUNCTIONAL_SERVICE_GROUPS: readonly string[] = Array.from(
   new Set(CIVIC_SERVICE_CATEGORIES.map((category) => category.functionalServiceGroup))
 );
+
+export function getCategoryById(
+  id: string
+): CivicServiceCategory | undefined {
+  return CIVIC_SERVICE_CATEGORIES.find((category) => category.id === id);
+}
+
+/**
+ * Normalizes a search query for case-insensitive, diacritic-insensitive
+ * matching across complaint reference numbers, titles, and location text.
+ */
+export function normalizeSearchQuery(input: string): string {
+  return input
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/[^\w\s]/g, "");
+}

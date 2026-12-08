@@ -8,7 +8,7 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "Report Problem": "ಸಮಸ್ಯೆ ವರದಿ",
   "Officer Workbench": "ಅಧಿಕಾರಿ ಕಾರ್ಯಕ್ಷೇತ್ರ",
   "CivicPulse": "ಸಿವಿಕ್‌ಪಲ್ಸ್",
-  "Moodabidri Data": "ಮೂಡುಬಿದಿರೆ ಮಾಹಿತಿ",
+  "Regional Data": "ಪ್ರದೇಶದ ಮಾಹಿತಿ",
   "Sign in": "ಲಾಗಿನ್",
   "Sign in or create an account": "ಲಾಗಿನ್ ಮಾಡಿ ಅಥವಾ ಖಾತೆ ತೆರೆಯಿರಿ",
   "Report a problem": "ಸಮಸ್ಯೆ ವರದಿ ಮಾಡಿ",
@@ -22,7 +22,7 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "Report a civic problem": "ನಾಗರಿಕ ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಿ",
   "Officer workbench": "ಅಧಿಕಾರಿ ಕಾರ್ಯಕ್ಷೇತ್ರ",
   "CivicPulse analytics": "ಸಿವಿಕ್‌ಪಲ್ಸ್ ವಿಶ್ಲೇಷಣೆ",
-  "Moodabidri data": "ಮೂಡುಬಿದಿರೆ ಮಾಹಿತಿ",
+  "Regional data": "ಪ್ರದೇಶದ ಮಾಹಿತಿ",
   "Demonstration Mode:": "ಪ್ರದರ್ಶನ ಮೋಡ್:",
   "Synthetic demonstration records only. Role switching previews UI layouts and is not authentication; no passwords are collected or stored.":
     "ಇವು ಕೇವಲ ಕೃತಕ ಪ್ರದರ್ಶನ ದಾಖಲೆಗಳು. ಪಾತ್ರ ಬದಲಾವಣೆ ಪರದೆಗಳ ಪೂರ್ವವೀಕ್ಷಣೆ ಮಾತ್ರ; ಇದು ದೃಢೀಕರಣವಲ್ಲ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ಗಳನ್ನು ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ.",
@@ -60,8 +60,8 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "Use a password with at least 12 characters.": "ಕನಿಷ್ಠ 12 ಅಕ್ಷರಗಳ ಪಾಸ್‌ವರ್ಡ್ ಬಳಸಿ.",
   "Unable to sign in. Please try again.": "ಲಾಗಿನ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "Unable to create the account. Please try again.": "ಖಾತೆ ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-  "Track submitted issues in Moodabidri, review officer updates, and follow resolution evidence.":
-    "ಮೂಡುಬಿದಿರೆಯಲ್ಲಿ ಸಲ್ಲಿಸಿದ ಸಮಸ್ಯೆಗಳ ಸ್ಥಿತಿ, ಅಧಿಕಾರಿ ನವೀಕರಣಗಳು ಮತ್ತು ಪರಿಹಾರದ ಸಾಕ್ಷ್ಯವನ್ನು ನೋಡಿ.",
+  "Track submitted issues, review officer updates, and follow resolution evidence.":
+    "ಸಲ್ಲಿಸಿದ ಸಮಸ್ಯೆಗಳ ಸ್ಥಿತಿ, ಅಧಿಕಾರಿ ನವೀಕರಣಗಳು ಮತ್ತು ಪರಿಹಾರದ ಸಾಕ್ಷ್ಯವನ್ನು ನೋಡಿ.",
   "Synthetic demonstration data": "ಕೃತಕ ಪ್ರದರ್ಶನದ ಮಾಹಿತಿ",
   "Total demo reports": "ಒಟ್ಟು ಪ್ರದರ್ಶನ ದೂರುಗಳು",
   "Loaded from CivicProof backend": "CivicProof ಬ್ಯಾಕೆಂಡ್‌ನಿಂದ ಲೋಡ್ ಮಾಡಲಾಗಿದೆ",
@@ -70,7 +70,7 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "Awaiting your verification": "ನಿಮ್ಮ ಪರಿಶೀಲನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ",
   "Evidence awaiting confirmation or human review": "ದೃಢೀಕರಣ ಅಥವಾ ಮಾನವ ಪರಿಶೀಲನೆಗಾಗಿ ಸಾಕ್ಷ್ಯ ಕಾಯುತ್ತಿದೆ",
   "Jurisdiction verification": "ವ್ಯಾಪ್ತಿ ಪರಿಶೀಲನೆ",
-  "Outside verified TMC reference": "ಪರಿಶೀಲಿತ ನಗರಸಭೆ ವ್ಯಾಪ್ತಿಯ ಹೊರಗೆ",
+  "Outside verified boundary reference": "ಪರಿಶೀಲಿತ ವ್ಯಾಪ್ತಿಯ ಹೊರಗೆ",
   "Pending actions:": "ಬಾಕಿ ಇರುವ ಕ್ರಮಗಳು:",
   "complaint": "ದೂರು",
   "complaints": "ದೂರುಗಳು",
@@ -78,7 +78,7 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "Inspect submitted resolution evidence and respond for": "ಸಲ್ಲಿಸಿದ ಪರಿಹಾರ ಸಾಕ್ಷ್ಯವನ್ನು ಪರಿಶೀಲಿಸಿ, ಈ ದೂರಿಗೆ ಪ್ರತಿಕ್ರಿಯಿಸಿ:",
   "Review latest resolution": "ಇತ್ತೀಚಿನ ಪರಿಹಾರವನ್ನು ಪರಿಶೀಲಿಸಿ",
   "Search complaints": "ದೂರುಗಳನ್ನು ಹುಡುಕಿ",
-  "Search by reference ID, title, or Moodabidri locality...": "ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ, ಶೀರ್ಷಿಕೆ ಅಥವಾ ಮೂಡುಬಿದಿರೆಯ ಸ್ಥಳದ ಮೂಲಕ ಹುಡುಕಿ…",
+  "Search by reference ID, title, or locality...": "ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ, ಶೀರ್ಷಿಕೆ ಅಥವಾ ಸ್ಥಳದ ಮೂಲಕ ಹುಡುಕಿ…",
   "Filter by status": "ಸ್ಥಿತಿಯ ಮೂಲಕ ವಿಂಗಡಿಸಿ",
   "All statuses": "ಎಲ್ಲಾ ಸ್ಥಿತಿಗಳು",
   "Your complaints could not be loaded": "ನಿಮ್ಮ ದೂರುಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
@@ -97,7 +97,7 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "Latest status events across your demo complaints.": "ನಿಮ್ಮ ಪ್ರದರ್ಶನ ದೂರುಗಳ ಇತ್ತೀಚಿನ ಸ್ಥಿತಿ ಬದಲಾವಣೆಗಳು.",
   "Activity will appear after a complaint is submitted.": "ದೂರು ಸಲ್ಲಿಸಿದ ನಂತರ ಚಟುವಟಿಕೆ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.",
   "Use the": "ಇದನ್ನು ಬಳಸಿ:",
-  "View Moodabidri ward & source registry": "ಮೂಡುಬಿದಿರೆ ವಾರ್ಡ್ ಮತ್ತು ಮೂಲಗಳ ದಾಖಲೆಯನ್ನು ನೋಡಿ",
+  "View municipal registry": "ನಗರಸಭೆ ಪಟ್ಟಿಯನ್ನು ನೋಡಿ",
   "View tracking": "ಸ್ಥಿತಿಯನ್ನು ನೋಡಿ",
   "Synthetic demo": "ಕೃತಕ ಪ್ರದರ್ಶನ",
   "photo": "ಫೋಟೋ",
@@ -151,28 +151,28 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "2022 Works Record": "2022ರ ಕಾಮಗಾರಿಗಳ ದಾಖಲೆ",
   "Jurisdiction Check": "ವ್ಯಾಪ್ತಿ ಪರಿಶೀಲನೆ",
   "Centralized Local Data Layer": "ಕೇಂದ್ರೀಕೃತ ಸ್ಥಳೀಯ ಮಾಹಿತಿ ವ್ಯವಸ್ಥೆ",
-  "Moodabidri Administrative Context & Provenance": "ಮೂಡುಬಿದಿರೆಯ ಆಡಳಿತಾತ್ಮಕ ಹಿನ್ನೆಲೆ ಮತ್ತು ಮೂಲ ಮಾಹಿತಿ",
+  "CivicProof Municipal Registry": "ಸಿವಿಕ್‌ಪ್ರೂಫ್ ನಗರಸಭೆ ಪಟ್ಟಿ",
   "Urban Local Body Identity": "ನಗರ ಸ್ಥಳೀಯ ಸಂಸ್ಥೆಯ ಗುರುತು",
-  "Official administrative hierarchy for the Moodabidri demonstration.":
-    "ಮೂಡುಬಿದಿರೆ ಪ್ರದರ್ಶನದ ಅಧಿಕೃತ ಆಡಳಿತಾತ್ಮಕ ಕ್ರಮ.",
+  "Official administrative hierarchy for the municipal registry.":
+    "ಮunicipal registry ನ ಅಧಿಕೃತ ಆಡಳಿತಾತ್ಮಕ ಕ್ರಮ.",
   "Urban Local Body": "ನಗರ ಸ್ಥಳೀಯ ಸಂಸ್ಥೆ",
   "Taluk & District": "ತಾಲೂಕು ಮತ್ತು ಜಿಲ್ಲೆ",
   "State & Country": "ರಾಜ್ಯ ಮತ್ತು ದೇಶ",
   "Ward Identifiers (Ward 1 – Ward 23)": "ವಾರ್ಡ್ ಗುರುತುಗಳು (ವಾರ್ಡ್ 1 ರಿಂದ 23)",
-  "Census of India records document 23 numbered wards. Wards without supplied historical localities show only their numbered identifier.":
-    "ಭಾರತದ ಜನಗಣತಿ ದಾಖಲೆಗಳಲ್ಲಿ 23 ಸಂಖ್ಯೆಯ ವಾರ್ಡ್‌ಗಳಿವೆ. ಐತಿಹಾಸಿಕ ಸ್ಥಳ ಉಲ್ಲೇಖವಿಲ್ಲದ ವಾರ್ಡ್‌ಗಳಿಗೆ ಸಂಖ್ಯೆ ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.",
+  "Census of India records document numbered wards for municipalities. Wards without supplied locality data show only their numbered identifier.":
+    "ಭಾರತದ ಜನಗಣತಿ ದಾಖಲೆಗಳಲ್ಲಿ ಮಹಾನಗರ ಪಾಲಿಕೆಗಳ ಸಂಖ್ಯೆಯ ವಾರ್ಡ್‌ಗಳಿವೆ. ಐತಿಹಾಸಿಕ ಸ್ಥಳ ಉಲ್ಲೇಖವಿಲ್ಲದ ವಾರ್ಡ್‌ಗಳಿಗೆ ಸಂಖ್ಯೆ ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.",
   "Historical ref": "ಐತಿಹಾಸಿಕ ಉಲ್ಲೇಖ",
   "Numbered only": "ಸಂಖ್ಯೆ ಮಾತ್ರ",
   "No locality reference supplied; boundary awaiting verification.": "ಸ್ಥಳದ ಉಲ್ಲೇಖವಿಲ್ಲ; ಗಡಿ ಪರಿಶೀಲನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ.",
-  "Local Planning Area vs. Moodabidri TMC Jurisdiction": "ಸ್ಥಳೀಯ ಯೋಜನಾ ಪ್ರದೇಶ ಮತ್ತು ಮೂಡುಬಿದಿರೆ ನಗರಸಭೆಯ ವ್ಯಾಪ್ತಿ",
-  "Separate configurable dataset ensuring peripheral villages are not automatically assigned to Moodabidri TMC.":
-    "ಹೊರವಲಯದ ಗ್ರಾಮಗಳನ್ನು ಮೂಡುಬಿದಿರೆ ನಗರಸಭೆಗೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸೇರಿಸದಂತೆ ಪ್ರತ್ಯೇಕವಾಗಿ ನಿರ್ವಹಿಸುವ ಮಾಹಿತಿ.",
+  "Local Planning Area vs. Municipal Jurisdiction": "ಸ್ಥಳೀಯ ಯೋಜನಾ ಪ್ರದೇಶ ಮತ್ತು ಮಹಾನಗರ ಪಾಲಿಕೆ ವ್ಯಾಪ್ತಿ",
+  "Separate configurable dataset ensuring peripheral villages are not automatically assigned to municipal wards.":
+    "ಹೊರವಲಯದ ಗ್ರಾಮಗಳನ್ನು ಮಹಾನಗರ ಪಾಲಿಕೆಗೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸೇರಿಸದಂತೆ ಪ್ರತ್ಯೇಕವಾಗಿ ನಿರ್ವಹಿಸುವ ಮಾಹಿತಿ.",
   "Official Reference Sources": "ಅಧಿಕೃತ ಉಲ್ಲೇಖ ಮೂಲಗಳು",
   "Source attributions preserved in the local configuration layer.": "ಸ್ಥಳೀಯ ಸಂರಚನೆಯಲ್ಲಿ ಮೂಲಗಳ ವಿವರಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ.",
   "Source URL": "ಮೂಲದ ಜಾಲತಾಣ",
-  "Explore the Moodabidri accountability workflow": "ಮೂಡುಬಿದಿರೆಯ ಹೊಣೆಗಾರಿಕೆ ಕಾರ್ಯವಿಧಾನವನ್ನು ತಿಳಿಯಿರಿ",
-  "Start in the citizen reporting shell, review the officer triage workbench, or inspect the centralized Moodabidri ward and source dataset.":
-    "ನಾಗರಿಕರ ವರದಿ ಪುಟದಿಂದ ಪ್ರಾರಂಭಿಸಿ, ಅಧಿಕಾರಿ ಪರಿಶೀಲನಾ ಕಾರ್ಯಕ್ಷೇತ್ರವನ್ನು ನೋಡಿ ಅಥವಾ ಮೂಡುಬಿದಿರೆಯ ವಾರ್ಡ್ ಮತ್ತು ಮೂಲಗಳ ಕೇಂದ್ರೀಕೃತ ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  "Explore the accountability workflow": "ಹೊಣೆಗಾರಿಕೆ ಕಾರ್ಯವಿಧಾನವನ್ನು ತಿಳಿಯಿರಿ",
+  "Start in the citizen reporting shell, review the officer triage workbench, or inspect the municipal data registry.":
+    "ನಾಗರಿಕರ ವರದಿ ಪುಟದಿಂದ ಪ್ರಾರಂಭಿಸಿ, ಅಧಿಕಾರಿ ಪರಿಶೀಲನಾ ಕಾರ್ಯಕ್ಷೇತ್ರವನ್ನು ನೋಡಿ ಅಥವಾ ನಗರಸಭೆಯ ವಾರ್ಡ್ ಮತ್ತು ಮೂಲಗಳ ಕೇಂದ್ರೀಕೃತ ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.",
   "Citizen portal": "ನಾಗರಿಕರ ಪೋರ್ಟಲ್",
   "Open Citizen Portal": "ನಾಗರಿಕರ ಪೋರ್ಟಲ್ ತೆರೆಯಿರಿ",
   "Open Officer Workbench": "ಅಧಿಕಾರಿ ಕಾರ್ಯಕ್ಷೇತ್ರ ತೆರೆಯಿರಿ",
@@ -181,7 +181,7 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "Municipal officer workbench": "ನಗರಸಭೆ ಅಧಿಕಾರಿ ಕಾರ್ಯಕ್ಷೇತ್ರ",
   "CivicPulse (Synthetic demo)": "ಸಿವಿಕ್‌ಪಲ್ಸ್ (ಕೃತಕ ಪ್ರದರ್ಶನ)",
   "Transparency & Contact": "ಪಾರದರ್ಶಕತೆ ಮತ್ತು ಸಂಪರ್ಕ",
-  "Moodabidri data sources & verification status": "ಮೂಡುಬಿದಿರೆ ಮಾಹಿತಿ ಮೂಲಗಳು ಮತ್ತು ಪರಿಶೀಲನಾ ಸ್ಥಿತಿ",
+  "Municipal data sources & verification status": "ನಗರಸಭೆ ಮಾಹಿತಿ ಮೂಲಗಳು ಮತ್ತು ಪರಿಶೀಲನಾ ಸ್ಥಿತಿ",
   "Engineering project repository:": "ತಾಂತ್ರಿಕ ಯೋಜನೆಯ ಕೋಡ್ ಸಂಗ್ರಹ:",
   "Civic grievance reporting, AI-assisted triage, and evidence-based resolution verification configured for":
     "ನಾಗರಿಕ ಸಮಸ್ಯೆಗಳ ವರದಿ, AI ನೆರವಿನ ಪರಿಶೀಲನೆ ಮತ್ತು ಸಾಕ್ಷ್ಯಾಧಾರಿತ ಪರಿಹಾರ ದೃಢೀಕರಣ — ಇದಕ್ಕಾಗಿ ರೂಪಿಸಲಾಗಿದೆ:",
@@ -262,8 +262,7 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "Location summary": "ಸ್ಥಳದ ಸಾರಾಂಶ",
   "Location pending verification": "ಸ್ಥಳ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ",
   "Jurisdiction verification required.": "ವ್ಯಾಪ್ತಿಯನ್ನು ಪರಿಶೀಲಿಸುವುದು ಅಗತ್ಯ.",
-  "Local Planning Area (Outside Verified TMC Boundary)": "ಸ್ಥಳೀಯ ಯೋಜನಾ ಪ್ರದೇಶ (ಪರಿಶೀಲಿತ ನಗರಸಭೆ ಗಡಿಯ ಹೊರಗೆ)",
-  "Moodabidri TMC (Historical Ward Reference)": "ಮೂಡುಬಿದಿರೆ ನಗರಸಭೆ (ಐತಿಹಾಸಿಕ ವಾರ್ಡ್ ಉಲ್ಲೇಖ)",
+"Local Planning Area (Outside Verified Boundary)": "ಸ್ಥಳೀಯ ಯೋಜನಾ ಪ್ರದೇಶ (ಪರಿಶೀಲಿತ ವ್ಯಾಪ್ತಿಯ ಹೊರಗೆ)",
   "Not supplied": "ಒದಗಿಸಿಲ್ಲ",
   "Reported locality text": "ವರದಿ ಮಾಡಿದ ಸ್ಥಳದ ಪಠ್ಯ",
   "Historical locality reference": "ಐತಿಹಾಸಿಕ ಸ್ಥಳ ಉಲ್ಲೇಖ",
@@ -281,7 +280,7 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "No nearby landmark or address was supplied.": "ಹತ್ತಿರದ ಗುರುತು ಅಥವಾ ವಿಳಾಸವನ್ನು ಒದಗಿಸಿಲ್ಲ.",
   "The complaint text does not state a duration or start time.": "ದೂರು ಪಠ್ಯದಲ್ಲಿ ಸಮಸ್ಯೆಯ ಅವಧಿ ಅಥವಾ ಪ್ರಾರಂಭದ ಸಮಯ ಇಲ್ಲ.",
   "The complaint text does not describe the impact.": "ದೂರು ಪಠ್ಯದಲ್ಲಿ ಸಮಸ್ಯೆಯ ಪರಿಣಾಮವನ್ನು ವಿವರಿಸಿಲ್ಲ.",
-  "No supporting photo is attached; image contents are not analyzed by this demo.": "ಹೆಚ್ಚುವರಿ ಫೋಟೋ ಸೇರಿಸಿಲ್ಲ; ಈ ಪ್ರದರ್ಶನದಲ್ಲಿ ಚಿತ್ರದ ಒಳವಿಷಯವನ್ನು ವಿಶ್ಲೇಷಿಸುವುದಿಲ್ಲ.",
+  "No supporting photo is attached; image analysis depends on the connected AI vision provider.": "ಹೆಚ್ಚುವರಿ ಫೋಟೋ ಸೇರಿಸಿಲ್ಲ; ಚಿತ್ರ ವಿಶ್ಲೇಷಣೆ ಸಂಪರ್ಕಿತವಾದ AI ದೃಷ್ಯ ಪೂರೈಕೆದಾರರ ಮೇಲೆ ಆధಾರಿತವಾಗಿದೆ.",
   "The description is brief, so useful context may be missing.": "ವಿವರಣೆ ಚಿಕ್ಕದಾಗಿದೆ; ಪರಿಶೀಲನೆಗೆ ಬೇಕಾದ ಕೆಲವು ಮಾಹಿತಿ ಇಲ್ಲದಿರಬಹುದು.",
   "The supplied jurisdiction status requires human verification; no ward or boundary is inferred from text.":
     "ಒದಗಿಸಿದ ವ್ಯಾಪ್ತಿಯ ಸ್ಥಿತಿಗೆ ಮಾನವ ಪರಿಶೀಲನೆ ಅಗತ್ಯ; ಪಠ್ಯದ ಆಧಾರದಲ್ಲಿ ವಾರ್ಡ್ ಅಥವಾ ಗಡಿಯನ್ನು ಊಹಿಸಲಾಗುವುದಿಲ್ಲ.",
@@ -318,8 +317,8 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "No title supplied": "ಶೀರ್ಷಿಕೆ ಒದಗಿಸಿಲ್ಲ",
   "No title supplied.": "ಶೀರ್ಷಿಕೆ ಒದಗಿಸಿಲ್ಲ.",
   "Not supplied.": "ಒದಗಿಸಿಲ್ಲ.",
-  "image contents are not analyzed.": "ಚಿತ್ರದ ಒಳವಿಷಯವನ್ನು ವಿಶ್ಲೇಷಿಸುವುದಿಲ್ಲ.",
-  "This deterministic rule-based demo uses complaint title, description, selected category, location text, and supplied supporting text metadata. It does not analyze image contents or verify reported facts.":
+  "image contents are analyzed by the connected AI vision provider when available.": "ಚಿತ್ರದ ಒಳವಿಷಯವನ್ನು ವಿಶ್ಲೇಷಿಸುವುದಿಲ್ಲ.",
+  "This demonstration uses complaint title, description, selected category, location text, and photo metadata. When a local AI vision provider is connected, uploaded photos are automatically analyzed to suggest category, urgency, and description.":
     "ಈ ನಿಯಮಾಧಾರಿತ ಪ್ರದರ್ಶನವು ದೂರಿನ ಶೀರ್ಷಿಕೆ, ವಿವರಣೆ, ಆಯ್ದ ವರ್ಗ, ಸ್ಥಳದ ಪಠ್ಯ ಮತ್ತು ಒದಗಿಸಿದ ಪಠ್ಯ ಮಾಹಿತಿಯನ್ನು ಬಳಸುತ್ತದೆ. ಇದು ಚಿತ್ರದ ಒಳವಿಷಯವನ್ನು ವಿಶ್ಲೇಷಿಸುವುದಿಲ್ಲ ಅಥವಾ ವರದಿ ಮಾಡಿದ ಸಂಗತಿಗಳನ್ನು ಪರಿಶೀಲಿಸುವುದಿಲ್ಲ.",
   "Confirm the issue and urgency using appropriate field or evidence review.": "ಸ್ಥಳ ಪರಿಶೀಲನೆ ಅಥವಾ ಸಾಕ್ಷ್ಯ ಪರಿಶೀಲನೆಯ ಮೂಲಕ ಸಮಸ್ಯೆ ಮತ್ತು ತುರ್ತು ಮಟ್ಟವನ್ನು ದೃಢಪಡಿಸಿ.",
   "Verify the service category and routing before assignment.": "ನಿಯೋಜಿಸುವ ಮೊದಲು ಸೇವಾ ವರ್ಗ ಮತ್ತು ಮಾರ್ಗವನ್ನು ಪರಿಶೀಲಿಸಿ.",
@@ -330,8 +329,8 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "Inspect any submitted photographs independently; this analysis uses text and metadata only.":
     "ಸಲ್ಲಿಸಿದ ಛಾಯಾಚಿತ್ರಗಳನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಪರಿಶೀಲಿಸಿ; ಈ ವಿಶ್ಲೇಷಣೆ ಪಠ್ಯ ಮತ್ತು ಮೆಟಾಡೇಟಾವನ್ನು ಮಾತ್ರ ಬಳಸುತ್ತದೆ.",
   "More than one category received the same top rule score.": "ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ವರ್ಗಗಳಿಗೆ ಒಂದೇ ಗರಿಷ್ಠ ನಿಯಮ ಅಂಕ ಬಂದಿದೆ.",
-  "The system does not inspect image pixels, verify real-world events, or infer ward boundaries.":
-    "ಈ ವ್ಯವಸ್ಥೆ ಚಿತ್ರದ ಪಿಕ್ಸೆಲ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸುವುದಿಲ್ಲ, ನೈಜ ಘಟನೆಗಳನ್ನು ದೃಢಪಡಿಸುವುದಿಲ್ಲ ಅಥವಾ ವಾರ್ಡ್ ಗಡಿಗಳನ್ನು ಊಹಿಸುವುದಿಲ್ಲ.",
+  "When a local AI vision provider is connected, the system inspects uploaded photographs and suggests category and urgency. Real-world events are verified by municipal officers.":
+    "ನ locales AI ದೃಷ್ಯ ಪೂರೈಕೆದಾರರ ಸಂಪರ್ಕಿತವಾಗಿದ್ದರೆ, ವ್ಯವಸ್ಥೆಯು ಅಪ್‌ಲೂಡ್ ಮಾಡಿದ ಛಾಯಾಚಿತ್ರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ವರ್ಗ ಮತ್ತು ತುರ್ತು ಮಟ್ಟವನ್ನು ಸೂಚಿಸುತ್ತದೆ. ನೈಜ ಘಟನೆಗಳನ್ನು ನಗರಸಭೆ ಅಧಿಕಾರಿಗಳು ಪರಿಶೀಲಿಸುತ್ತಾರೆ.",
   "Similarity is a text/location heuristic; possible matches are not confirmed duplicates.":
     "ಹೋಲಿಕೆಯು ಪಠ್ಯ ಮತ್ತು ಸ್ಥಳದ ಆಧಾರಿತ ಅಂದಾಜು ಮಾತ್ರ; ಹೊಂದುವ ದಾಖಲೆಗಳು ಖಚಿತ ನಕಲುಗಳಲ್ಲ.",
   "Not an official government portal": "ಇದು ಅಧಿಕೃತ ಸರ್ಕಾರಿ ಜಾಲತಾಣವಲ್ಲ",
@@ -435,8 +434,8 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "Describe what happened, how long it has continued, and any safety or access impact.":
     "ಏನಾಯಿತು, ಎಷ್ಟು ಕಾಲದಿಂದ ಇದೆ ಮತ್ತು ಸುರಕ್ಷತೆ ಅಥವಾ ಸಂಚಾರಕ್ಕೆ ಯಾವ ಪರಿಣಾಮವಿದೆ ಎಂಬುದನ್ನು ವಿವರಿಸಿ.",
   "2. Photographic evidence": "2. ಛಾಯಾಚಿತ್ರ ಸಾಕ್ಷ್ಯ",
-  "Add clear photos of the issue if available. Photos help staff inspect the reported condition; image contents are not automatically analyzed.":
-    "ಸಾಧ್ಯವಾದರೆ ಸಮಸ್ಯೆಯ ಸ್ಪಷ್ಟ ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಿ. ಅವು ವರದಿ ಮಾಡಿದ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತವೆ; ಚಿತ್ರಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ವಿಶ್ಲೇಷಿಸುವುದಿಲ್ಲ.",
+  "Add clear photos of the issue if available. Photos help staff inspect the reported condition; when connected, image contents are automatically analyzed by the AI vision provider.":
+    "ಸಾಧ್ಯವಾದರೆ ಸಮಸ್ಯೆಯ ಸ್ಪಷ್ಟ ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಿ. ಅವು ವರದಿ ಮಾಡಿದ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತವೆ; ಸಂಪರ್ಕಿತವಾದಾಗ ಚಿತ್ರದ ಒಳವಿಷಯವನ್ನು AI ದೃಷ್ಯ ಪೂರೈಕೆದಾರರ ಮೂಲಕ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತದೆ.",
   "Add photos (optional)": "ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಿ (ಐಚ್ಛಿಕ)",
   "Title": "ಶೀರ್ಷಿಕೆ",
   "Location": "ಸ್ಥಳ",
@@ -460,7 +459,7 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
     "ಸಮಸ್ಯೆಯನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ವಿವರಿಸಿ, ಸಾಧ್ಯವಾದರೆ ಫೋಟೋ ಸೇರಿಸಿ ಮತ್ತು ಸ್ಥಳದ ವಿವರ ನೀಡಿ. ಪರಿಶೀಲಿಸದ ವಾರ್ಡ್ ಗಡಿಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನಿಯೋಜಿಸುವುದಿಲ್ಲ.",
   "Synthetic demonstration workflow": "ಕೃತಕ ಪ್ರದರ್ಶನ ಕಾರ್ಯವಿಧಾನ",
   "Synthetic demo reference ID": "ಕೃತಕ ಪ್ರದರ್ಶನ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ",
-  "Moodabidri TMC": "ಮೂಡುಬಿದಿರೆ ನಗರಸಭೆ",
+  "Municipal Council": "ಮಹಾನಗರ ಪಾಲಿಕೆ",
   "Unable to save your report to the CivicProof API. Please try again.":
     "ನಿಮ್ಮ ವರದಿಯನ್ನು CivicProof APIಗೆ ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "Upload photo": "ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
@@ -507,8 +506,8 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "Every stage creates an auditable record shared between citizens and municipal staff, replacing opaque ticket closures with visible proof.":
     "ಪ್ರತಿ ಹಂತದಲ್ಲೂ ನಾಗರಿಕರು ಮತ್ತು ನಗರಸಭೆ ಸಿಬ್ಬಂದಿ ನೋಡಬಹುದಾದ ಪರಿಶೀಲನೀಯ ದಾಖಲೆ ಸೃಷ್ಟಿಯಾಗುತ್ತದೆ; ಸ್ಪಷ್ಟವಲ್ಲದ ದೂರು ಮುಚ್ಚುವಿಕೆಗೆ ಬದಲಾಗಿ ಸಾಕ್ಷ್ಯ ದೊರೆಯುತ್ತದೆ.",
   "Citizen reports a problem": "ನಾಗರಿಕರು ಸಮಸ್ಯೆ ವರದಿ ಮಾಡುತ್ತಾರೆ",
-  "Describe the infrastructure issue, attach a photograph, and choose a Moodabidri ward, historical locality reference, or OpenStreetMap pin.":
-    "ಮೂಲಸೌಕರ್ಯ ಸಮಸ್ಯೆಯನ್ನು ವಿವರಿಸಿ, ಫೋಟೋ ಸೇರಿಸಿ ಮತ್ತು ಮೂಡುಬಿದಿರೆಯ ವಾರ್ಡ್, ಐತಿಹಾಸಿಕ ಸ್ಥಳ ಉಲ್ಲೇಖ ಅಥವಾ OpenStreetMap ಪಿನ್ ಆಯ್ಕೆಮಾಡಿ.",
+  "Describe the infrastructure issue, attach a photograph, and choose a ward, historical locality reference, or OpenStreetMap pin.":
+    "ಮೂಲಸೌಕರ್ಯ ಸಮಸ್ಯೆಯನ್ನು ವಿವರಿಸಿ, ಫೋಟೋ ಸೇರಿಸಿ ಮತ್ತು ವಾರ್ಡ್, ಐತಿಹಾಸಿಕ ಸ್ಥಳ ಉಲ್ಲೇಖ ಅಥವಾ OpenStreetMap ಪಿನ್ ಆಯ್ಕೆಮಾಡಿ.",
   "Outside TMC limits trigger a jurisdiction verification notice.": "ನಗರಸಭೆ ವ್ಯಾಪ್ತಿಯ ಹೊರಗಿನ ಸ್ಥಳಗಳಿಗೆ ವ್ಯಾಪ್ತಿ ಪರಿಶೀಲನೆ ಸೂಚನೆ ತೋರಿಸಲಾಗುತ್ತದೆ.",
   "AI assists with analysis": "AI ವಿಶ್ಲೇಷಣೆಗೆ ನೆರವಾಗುತ್ತದೆ",
   "When connected, AI suggests a service category, severity rationale, extracted details, and missing information to speed up triage.":
@@ -558,15 +557,15 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "Human-Reviewed Discrepancies": "ಮಾನವ ಪರಿಶೀಲನೆಯ ವ್ಯತ್ಯಾಸಗಳು",
   "Missing coordinates or unclear evidence are flagged neutrally for human review—never making automated fraud accusations.":
     "ನಿರ್ದೇಶಾಂಕಗಳ ಕೊರತೆ ಅಥವಾ ಅಸ್ಪಷ್ಟ ಸಾಕ್ಷ್ಯವನ್ನು ತಟಸ್ಥವಾಗಿ ಮಾನವ ಪರಿಶೀಲನೆಗೆ ಗುರುತಿಸಲಾಗುತ್ತದೆ; ಸ್ವಯಂಚಾಲಿತ ವಂಚನೆ ಆರೋಪ ಮಾಡುವುದಿಲ್ಲ.",
-  "Public visibility across Moodabidri": "ಮೂಡುಬಿದಿರೆಯಾದ್ಯಂತ ಸಾರ್ವಜನಿಕ ಮಾಹಿತಿ",
+  "Public visibility across municipalities": "ಮಹಾನಗರ ಪಾಲಿಕೆಗಳಾದ್ಯಂತ ಸಾರ್ವಜನಿಕ ಮಾಹಿತಿ",
   "CivicPulse surfaces recurring infrastructure bottlenecks—stormwater drains, road stretches, waste hotspots, and streetlight outages—on an OpenStreetMap view and category trend charts.":
     "CivicPulse ನಲ್ಲಿ ಮಳೆನೀರು ಚರಂಡಿ, ರಸ್ತೆ ಭಾಗಗಳು, ತ್ಯಾಜ್ಯ ಹೆಚ್ಚಿರುವ ಸ್ಥಳಗಳು ಮತ್ತು ಬೀದಿ ದೀಪಗಳ ವ್ಯತ್ಯಯಗಳಂತಹ ಪುನರಾವರ್ತಿತ ಸಮಸ್ಯೆಗಳನ್ನು OpenStreetMap ಮತ್ತು ವರ್ಗದ ಪ್ರವೃತ್ತಿ ಚಾರ್ಟ್‌ಗಳಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ.",
   "OpenStreetMap Issue View": "OpenStreetMap ಸಮಸ್ಯೆಗಳ ನೋಟ",
-  "Inspect reported locations across Moodabidri without drawing unverified or imaginary ward boundary polygons.":
-    "ಪರಿಶೀಲಿಸದ ಅಥವಾ ಕಲ್ಪಿತ ವಾರ್ಡ್ ಗಡಿಗಳನ್ನು ಚಿತ್ರಿಸದೆ ಮೂಡುಬಿದಿರೆಯ ವರದಿ ಮಾಡಿದ ಸ್ಥಳಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  "Inspect reported locations across municipalities without drawing unverified or imaginary ward boundary polygons.":
+    "ಪರಿಶೀಲಿಸದ ಅಥವಾ ಕಲ್ಪಿತ ವಾರ್ಡ್ ಗಡಿಗಳನ್ನು ಚಿತ್ರಿಸದೆ ಮಹಾನಗರ ಪಾಲಿಕೆಗಳ ವರದಿ ಮಾಡಿದ ಸ್ಥಳಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
   "Synthetic Demo Analytics": "ಕೃತಕ ಪ್ರದರ್ಶನ ವಿಶ್ಲೇಷಣೆ",
-  "All demonstration charts are clearly labeled as synthetic data and never presented as official Moodabidri TMC metrics.":
-    "ಎಲ್ಲಾ ಪ್ರದರ್ಶನ ಚಾರ್ಟ್‌ಗಳನ್ನು ಕೃತಕ ಮಾಹಿತಿ ಎಂದು ಸ್ಪಷ್ಟವಾಗಿ ಗುರುತಿಸಲಾಗುತ್ತದೆ; ಅಧಿಕೃತ ಮೂಡುಬಿದಿರೆ ನಗರಸಭೆ ಅಂಕಿಅಂಶಗಳೆಂದು ತೋರಿಸಲಾಗುವುದಿಲ್ಲ.",
+  "All demonstration charts are clearly labeled as synthetic data and never presented as official municipal metrics.":
+    "ಎಲ್ಲಾ ಪ್ರದರ್ಶನ ಚಾರ್ಟ್‌ಗಳನ್ನು ಕೃತಕ ಮಾಹಿತಿ ಎಂದು ಸ್ಪಷ್ಟವಾಗಿ ಗುರುತಿಸվումುತ್ತದೆ; ಅಧಿಕೃತ ಮಹಾನಗರ ಪಾಲಿಕೆ ಅಂಕಿಅಂಶಗಳೆಂದು ತೋರಿಸಲಾಗುವುದಿಲ್ಲ.",
   "Local grounding & data transparency": "ಸ್ಥಳೀಯ ಮಾಹಿತಿ ಮತ್ತು ದತ್ತಾಂಶದ ಪಾರದರ್ಶಕತೆ",
   "Configured for": "ಇದಕ್ಕಾಗಿ ಸಂರಚಿಸಲಾಗಿದೆ:",
   "Local context is driven by a centralized configuration layer for":
@@ -580,34 +579,34 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
     "ಮತ್ತು ಇತರೆ ಉಲ್ಲೇಖಗಳು — ಇವುಗಳನ್ನು ಅಧಿಕೃತ ವಾರ್ಡ್ ಹೆಸರುಗಳಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿ ಇರಿಸಲಾಗಿದೆ. ಸ್ಥಳದ ಮಾಹಿತಿ ಇಲ್ಲದ ವಾರ್ಡ್‌ಗಳಿಗೆ ಸಂಖ್ಯೆ ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತದೆ.",
   "Local Planning Area Safeguard": "ಸ್ಥಳೀಯ ಯೋಜನಾ ಪ್ರದೇಶದ ಸುರಕ್ಷತಾ ನಿಯಮ",
   "display": "ತೋರಿಸುತ್ತವೆ",
-  "and are never auto-assigned to Moodabidri TMC.": "ಮತ್ತು ಮೂಡುಬಿದಿರೆ ನಗರಸಭೆಗೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನಿಯೋಜಿಸಲಾಗುವುದಿಲ್ಲ.",
+  "and are never auto-assigned to municipal wards.": "ಮತ್ತು ಮಹಾನಗರ ಪಾಲಿಕೆಗಳಿಗೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನಿಯೋಜಿಸಲಾಗುವುದಿಲ್ಲ.",
   "Application categories routed to functional service groups without inventing formal municipal department names.":
     "ಅಧಿಕೃತ ನಗರಸಭೆ ಇಲಾಖೆಗಳ ಹೆಸರುಗಳನ್ನು ಕಲ್ಪಿಸದೆ, ಅಪ್ಲಿಕೇಶನ್ ವರ್ಗಗಳನ್ನು ಕಾರ್ಯಾತ್ಮಕ ಸೇವಾ ತಂಡಗಳಿಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.",
   "Configured demonstration SLA target": "ಸಂರಚಿಸಿದ ಪ್ರದರ್ಶನ SLA ಗುರಿ",
   "The source record remains in English.": "ಮೂಲ ದಾಖಲೆಯನ್ನು ಮೂಲ ಭಾಷೆಯಲ್ಲಿಯೇ ಉಳಿಸಲಾಗಿದೆ.",
-  "Unsure / Outside Moodabidri TMC area": "ಖಚಿತವಿಲ್ಲ / ಮೂಡುಬಿದಿರೆ ನಗರಸಭೆ ವ್ಯಾಪ್ತಿಯ ಹೊರಗೆ",
+  "Unsure / Outside municipal area": "ಖಚಿತವಿಲ್ಲ / ಮಹಾನಗರ ಪಾಲಿಕೆ ವ್ಯಾಪ್ತಿಯ ಹೊರಗೆ",
   "Not sure / Leave ward unassigned": "ಖಚಿತವಿಲ್ಲ / ವಾರ್ಡ್ ನಿಯೋಜಿಸದೆ ಬಿಡಿ",
   "Select a historical locality reference (if applicable)": "ಅನ್ವಯಿಸಿದರೆ ಐತಿಹಾಸಿಕ ಸ್ಥಳ ಉಲ್ಲೇಖ ಆಯ್ಕೆಮಾಡಿ",
   "Historical municipal works references only; not official ward names.": "ಐತಿಹಾಸಿಕ ನಗರಸಭೆ ಕಾಮಗಾರಿಗಳ ಉಲ್ಲೇಖಗಳು ಮಾತ್ರ; ಅಧಿಕೃತ ವಾರ್ಡ್ ಹೆಸರುಗಳಲ್ಲ.",
   "boundary awaiting verification": "ಗಡಿ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ",
-  "This location is pending verification or may be outside the verified Moodabidri TMC boundary. It will not be assigned to a Moodabidri TMC ward until confirmed.":
-    "ಈ ಸ್ಥಳದ ವ್ಯಾಪ್ತಿ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ ಅಥವಾ ಪರಿಶೀಲಿತ ಮೂಡುಬಿದಿರೆ ನಗರಸಭೆ ಗಡಿಯ ಹೊರಗಿರಬಹುದು. ದೃಢೀಕರಣದವರೆಗೆ ಇದನ್ನು ನಗರಸಭೆಯ ವಾರ್ಡ್‌ಗೆ ನಿಯೋಜಿಸುವುದಿಲ್ಲ.",
-  "Moodabidri Municipal Area": "ಮೂಡುಬಿದಿರೆ ನಗರ ಪ್ರದೇಶ",
-  "Parts of Puttige village": "ಪುಟ್ಟಿಗೆ ಗ್ರಾಮದ ಕೆಲವು ಭಾಗಗಳು",
-  "Parts of Padumarnadu village": "ಪಡುಮಾರ್ನಾಡು ಗ್ರಾಮದ ಕೆಲವು ಭಾಗಗಳು",
-  "Parts of Belvayi village": "ಬೆಳುವಾಯಿ ಗ್ರಾಮದ ಕೆಲವು ಭಾಗಗಳು",
-  "Parts of Hosabettu village": "ಹೊಸಬೆಟ್ಟು ಗ್ರಾಮದ ಕೆಲವು ಭಾಗಗಳು",
-  "Core urban area within Moodabidri Town Municipal Council.":
-    "ಮೂಡುಬಿದಿರೆ ನಗರಸಭೆಯ ವ್ಯಾಪ್ತಿಯೊಳಗಿನ ಪ್ರಮುಖ ನಗರ ಪ್ರದೇಶ.",
-  "Included in the wider Moodabidri Local Planning Area outside core TMC limits.":
-    "ಮೂಡುಬಿದಿರೆ ನಗರಸಭೆಯ ಪ್ರಮುಖ ವ್ಯಾಪ್ತಿಯ ಹೊರಗಿನ ವಿಶಾಲ ಸ್ಥಳೀಯ ಯೋಜನಾ ಪ್ರದೇಶದಲ್ಲಿ ಸೇರಿದೆ.",
+  "This location is pending verification or may be outside the verified municipal boundary. It will not be assigned to a municipal ward until confirmed.":
+    "ಈ ಸ್ಥಳದ ವ್ಯಾಪ್ತಿ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ ಅಥವಾ ಪರಿಶೀಲಿತ ಮಹಾನಗರ ಪಾಲಿಕೆ ಗಡಿಯ ಹೊರಗಿರಬಹುದು. ದೃಢೀಕರಣದವರೆಗೆ ಇದನ್ನು ಮಹಾನಗರ ಪಾಲಿಕೆ ವಾರ್ಡ್‌ಗೆ ನಿಯೋಜಿಸುವುದಿಲ್ಲ.",
+  "Municipal area": "ನಗರ ಪ್ರದೇಶ",
+  "Parts of nearby village": " ಹತ್ತிரದ ಗ್ರಾಮದ ಕೆಲವು ಭಾಗಗಳು",
+  "Parts of adjacent village": " సమీపದ ಗ್ರಾಮದ ಕೆಲವು ಭಾಗಗಳು",
+  "Parts of outer village": " ಹೊರದ ಗ್ರಾಮದ ಕೆಲವು ಭಾಗಗಳು",
+  "Parts of eastern village": " ಪೂರ್ವದ ಗ್ರಾಮದ ಕೆಲವು ಭಾಗಗಳು",
+  "Core urban area within Municipal Council.":
+    "ಮಹಾನಗರ ಪಾಲಿಕೆಯ ವ್ಯಾಪ್ತಿಯೊಳಗಿನ ಪ್ರಮುಖ ನಗರ ಪ್ರದೇಶ.",
+  "Included in the wider Local Planning Area outside core municipal limits.":
+    "ಮಹಾನಗರ ಪಾಲಿಕೆಯ ಪ್ರಮುಖ ವ್ಯಾಪ್ತಿಯ ಹೊರಗಿನ ವಿಶಾಲ ಸ್ಥಳೀಯ ಯೋಜನಾ ಪ್ರದೇಶದಲ್ಲಿ ಸೇರಿದೆ.",
   "Official district portal reference": "ಅಧಿಕೃತ ಜಿಲ್ಲಾ ಪೋರ್ಟಲ್ ಉಲ್ಲೇಖ",
   "District-listed portal URL": "ಜಿಲ್ಲಾ ಪಟ್ಟಿಯಲ್ಲಿರುವ ಪೋರ್ಟಲ್ ವಿಳಾಸ",
   "Historical Census catalog record": "ಐತಿಹಾಸಿಕ ಜನಗಣತಿ ದಾಖಲೆಪಟ್ಟಿ ಉಲ್ಲೇಖ",
-  "Confirms Moodabidri Town Municipal Council under Dakshina Kannada district urban local body listings.":
-    "ದಕ್ಷಿಣ ಕನ್ನಡ ಜಿಲ್ಲೆಯ ನಗರ ಸ್ಥಳೀಯ ಸಂಸ್ಥೆಗಳ ಪಟ್ಟಿಯಲ್ಲಿ ಮೂಡುಬಿದಿರೆ ನಗರಸಭೆ ಇರುವುದನ್ನು ದೃಢಪಡಿಸುತ್ತದೆ.",
-  "District-level administrative map reference for Dakshina Kannada taluks including Moodabidri.":
-    "ಮೂಡುಬಿದಿರೆ ಸೇರಿದಂತೆ ದಕ್ಷಿಣ ಕನ್ನಡ ಜಿಲ್ಲೆಯ ತಾಲೂಕುಗಳ ಆಡಳಿತಾತ್ಮಕ ನಕ್ಷೆಯ ಉಲ್ಲೇಖ.",
+  "Confirms Municipal Council under district urban local body listings.":
+    "ಜಿಲ್ಲೆಯ ನಗರ ಸ್ಥಳೀಯ ಸಂಸ್ಥೆಗಳ ಪಟ್ಟಿಯಲ್ಲಿ ಮಹಾನಗರ ಪಾಲಿಕೆ ಇರುವುದನ್ನು ದೃಢಪಡಿಸುತ್ತದೆ.",
+  "District-level administrative map reference for taluks including this municipality.":
+    "ಈ ಪಲ್ಯ ಸೇರಿದಂತೆ ಜಿಲ್ಲೆಯ ತಾಲೂಕುಗಳ ಆಡಳಿತಾತ್ಮಕ ನಕ್ಷೆಯ ಉಲ್ಲೇಖ.",
   "Official district collectorate and administrative authority reference.":
     "ಅಧಿಕೃತ ಜಿಲ್ಲಾ ಜಿಲ್ಲಾಧಿಕಾರಿ ಕಚೇರಿ ಮತ್ತು ಆಡಳಿತ ಪ್ರಾಧಿಕಾರದ ಉಲ್ಲೇಖ.",
   "Listed by Dakshina Kannada district portal; current ward delimitation and department directory require live verification.":
@@ -629,7 +628,7 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "One or more image previews could not be loaded.": "ಒಂದು ಅಥವಾ ಹೆಚ್ಚಿನ ಚಿತ್ರಗಳ ಪೂರ್ವವೀಕ್ಷಣೆಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
   "Use your registered email and password.": "ನೋಂದಾಯಿತ ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಬಳಸಿ.",
   "Loading your complaints…": "ನಿಮ್ಮ ದೂರುಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
-  "Moodabidri, Dakshina Kannada": "ಮೂಡುಬಿದಿರೆ, ದಕ್ಷಿಣ ಕನ್ನಡ",
+  "Karnataka, India": "ಕರ್ನಾಟಕ, ಭಾರತ",
   "button in the top banner to reload complaints stored by the CivicProof backend.":
     "ಬಟನ್ ಬಳಸಿ CivicProof ಬ್ಯಾಕೆಂಡ್‌ನಲ್ಲಿ ಉಳಿಸಿದ ದೂರುಗಳನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ.",
   "Routes to": "ಸೇವಾ ತಂಡ:",
@@ -706,12 +705,12 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "Photograph attached to the citizen dispute": "ನಾಗರಿಕರ ವಿವಾದಕ್ಕೆ ಸೇರಿಸಿದ ಛಾಯಾಚಿತ್ರ",
   "No resolution action history is available for this legacy record.":
     "ಈ ಹಿಂದಿನ ದಾಖಲೆಗೆ ಪರಿಹಾರದ ಕ್ರಮಗಳ ಇತಿಹಾಸ ಲಭ್ಯವಿಲ್ಲ.",
-  "Evidence checks are deterministic completeness checks. They do not prove the work was completed; no image contents are automatically analyzed.":
-    "ಸಾಕ್ಷ್ಯ ಪರಿಶೀಲನೆಗಳು ನಿಗದಿತ ಪೂರ್ಣತೆ ಪರಿಶೀಲನೆಗಳಾಗಿವೆ. ಕೆಲಸ ಪೂರ್ಣಗೊಂಡಿದೆ ಎಂಬುದನ್ನು ಅವು ಸಾಬೀತುಪಡಿಸುವುದಿಲ್ಲ; ಚಿತ್ರದ ಒಳವಿಷಯವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ವಿಶ್ಲೇಷಿಸುವುದಿಲ್ಲ.",
+  "Evidence checks are deterministic completeness checks. They do not prove the work was completed; uploaded photos may be analyzed by the connected AI vision provider.":
+    "ಸಾಕ್ಷ್ಯ ಪರಿಶೀಲನೆಗಳು ನಿಗದಿತ ಪೂರ್ಣತೆ ಪರಿಶೀಲನೆಗಳಾಗಿವೆ. ಕೆಲಸ ಪೂರ್ಣಗೊಂಡಿದೆ ಎಂಬುದನ್ನು ಅವು ಸಾಬೀತುಪಡಿಸುವುದಿಲ್ಲ; ಅಪ್‌ಲೂಡ್ ಮಾಡಿದ ಚಿತ್ರಗಳನ್ನು ಸಂಪರ್ಕಿತವಾದ AI ದೃಷ್ಯ ಪೂರೈಕೆದಾರರ ಮೂಲಕ ವಿಶ್ಲೇಷಿಸಬಹುದು.",
   "If requesting reopening, explain what remains unresolved (at least 8 characters)":
     "ಮರುತೆರೆಯಲು ಕೇಳುತ್ತಿದ್ದರೆ, ಇನ್ನೂ ಪರಿಹಾರವಾಗದಿರುವುದನ್ನು ವಿವರಿಸಿ (ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳು)",
-  "The photo is stored as supporting dispute evidence; it is not automatically analyzed.":
-    "ಫೋಟೋವನ್ನು ವಿವಾದಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಹೆಚ್ಚುವರಿ ಸಾಕ್ಷ್ಯವಾಗಿ ಉಳಿಸಲಾಗುತ್ತದೆ; ಅದನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ವಿಶ್ಲೇಷಿಸುವುದಿಲ್ಲ.",
+  "The photo is stored as supporting dispute evidence; when connected, it may be analyzed by the AI vision provider.":
+    "ಫೋಟೋವನ್ನು ವಿವಾದಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಹೆಚ್ಚುವರಿ ಸಾಕ್ಷ್ಯವಾಗಿ ಉಳಿಸಲಾಗುತ್ತದೆ; ಸಂಪರ್ಕಿತವಾದಾಗ ಅದನ್ನು AI ದೃಷ್ಯ ಪೂರೈಕೆದಾರರ ಮೂಲಕ ವಿಶ್ಲೇಷಿಸಬಹುದು.",
   "Every ward identifier, historical locality reference, and planning area note below is sourced explicitly and tagged with its current verification status. Historical references are never presented as verified official ward names or boundaries.":
     "ಕೆಳಗಿನ ಪ್ರತಿಯೊಂದು ವಾರ್ಡ್ ಗುರುತು, ಐತಿಹಾಸಿಕ ಸ್ಥಳ ಉಲ್ಲೇಖ ಮತ್ತು ಯೋಜನಾ ಪ್ರದೇಶದ ಟಿಪ್ಪಣಿಗೆ ಸ್ಪಷ್ಟ ಮೂಲ ಮತ್ತು ಪ್ರಸ್ತುತ ಪರಿಶೀಲನಾ ಸ್ಥಿತಿ ನೀಡಲಾಗಿದೆ. ಐತಿಹಾಸಿಕ ಉಲ್ಲೇಖಗಳನ್ನು ಪರಿಶೀಲಿತ ಅಧಿಕೃತ ವಾರ್ಡ್ ಹೆಸರು ಅಥವಾ ಗಡಿಯೆಂದು ತೋರಿಸುವುದಿಲ್ಲ.",
   "Advisory severity suggestion": "ಸಲಹೆಯ ತೀವ್ರತೆ",
@@ -862,18 +861,17 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
     "ಈ ಗುರುತು ದೂರಿನೊಂದಿಗೆ ಒದಗಿಸಿದ ನಿರ್ದೇಶಾಂಕವನ್ನು ಬಳಸುತ್ತದೆ; ವಿಳಾಸ ಅಥವಾ ವ್ಯಾಪ್ತಿಯನ್ನು ಪರಿಶೀಲಿಸುವುದಿಲ್ಲ.",
   "CivicPulse map showing supplied complaint coordinates and proximity clusters without jurisdiction boundaries":
     "ವ್ಯಾಪ್ತಿಯ ಗಡಿಗಳಿಲ್ಲದೆ ಒದಗಿಸಿದ ದೂರು ನಿರ್ದೇಶಾಂಕಗಳು ಮತ್ತು ಸಮೀಪದ ಗುಂಪುಗಳನ್ನು ತೋರಿಸುವ CivicPulse ನಕ್ಷೆ",
-  "Inspect Moodabidri data": "ಮೂಡುಬಿದಿರೆ ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ",
+  "Inspect municipal data": "ಮಹಾನಗರ ಪಾಲಿಕೆ ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ",
   "Foundation shell ready": "ಅಡಿಪಾಯದ ವಿನ್ಯಾಸ ಸಿದ್ಧವಾಗಿದೆ",
-  "This route is wired to the responsive CivicProof AI layout shell, Moodabidri configuration layer, and isolated demonstration store. Full interactive workflows are scheduled for upcoming phases:":
-    "ಈ ಪುಟವು CivicProof AI ಪ್ರತಿಕ್ರಿಯಾಶೀಲ ವಿನ್ಯಾಸ, ಮೂಡುಬಿದಿರೆ ಸಂರಚನೆ ಮತ್ತು ಪ್ರತ್ಯೇಕ ಪ್ರದರ್ಶನ ಮಾಹಿತಿಗೆ ಸಂಪರ್ಕಗೊಂಡಿದೆ. ಪೂರ್ಣ ಸಂವಾದಾತ್ಮಕ ಕಾರ್ಯವಿಧಾನಗಳನ್ನು ಮುಂದಿನ ಹಂತಗಳಲ್ಲಿ ಸೇರಿಸಲಾಗುತ್ತದೆ:",
+  "This route is wired to the responsive CivicProof AI layout shell, municipal configuration layer, and isolated demonstration store. Full interactive workflows are scheduled for upcoming phases:":
+    "ಈ ಪುಟವು CivicProof AI ಪ್ರತಿಕ್ರಿಯಾಶೀಲ ವಿನ್ಯಾಸ, ಮಹಾನಗರ ಪಾಲಿಕೆ ಸಂರಚನೆ ಮತ್ತು ಪ್ರತ್ಯೇಕ ಪ್ರದರ್ಶನ ಮಾಹಿತಿಗೆ ಸಂಪರ್ಕಗೊಂಡಿದೆ. ಪೂರ್ಣ ಸಂವಾದಾತ್ಮಕ ಕಾರ್ಯವಿಧಾನಗಳನ್ನು ಮುಂದಿನ ಹಂತಗಳಲ್ಲಿ ಸೇರಿಸಲಾಗುತ್ತದೆ:",
   "We could not verify your account right now. Please try again when the service is available.":
     "ಈಗ ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಸೇವೆ ಲಭ್ಯವಾದಾಗ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "Return to sign in": "ಲಾಗಿನ್‌ಗೆ ಹಿಂತಿರುಗಿ",
   "reports": "ವರದಿಗಳು",
   "this was not independently verified.": "ಇದನ್ನು ಸ್ವತಂತ್ರವಾಗಿ ಪರಿಶೀಲಿಸಿಲ್ಲ.",
-  "Moodabidri, Karnataka": "ಮೂಡುಬಿದಿರೆ, ಕರ್ನಾಟಕ",
-  "Moodabidri": "ಮೂಡುಬಿದಿರೆ",
-  "Moodabidri Town Municipal Council": "ಮೂಡುಬಿದಿರೆ ನಗರಸಭೆ",
+  "India's Civic Grievance & Accountability Platform": "ಭಾರತದ ನಾಗರಿಕ ದೂರು ಮತ್ತು ಹೊಣೆಗಾರಿಕೆ ವೇದಿಕೆ",
+  "Municipal": "ಮಹಾನಗರ ಪಾಲಿಕೆ",
   "Dakshina Kannada": "ದಕ್ಷಿಣ ಕನ್ನಡ",
   "Karnataka": "ಕರ್ನಾಟಕ",
   "India": "ಭಾರತ",
@@ -904,8 +902,8 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "Officer priority": "ಅಧಿಕಾರಿಯ ಆದ್ಯತೆ",
   "Configurable demonstration target": "ಸಂರಚಿಸಬಹುದಾದ ಪ್ರದರ್ಶನ ಗುರಿ",
   "report": "ವರದಿ",
-  "CivicProof AI — Moodabidri Civic Grievance & Accountability Platform":
-    "CivicProof AI — ಮೂಡುಬಿದಿರೆ ನಾಗರಿಕ ದೂರು ಮತ್ತು ಹೊಣೆಗಾರಿಕೆ ವೇದಿಕೆ",
+  "CivicProof AI — India's Civic Grievance & Accountability Platform":
+    "CivicProof AI — ಭಾರತದ ನಾಗರಿಕ ದೂರು ಮತ್ತು ಹೊಣೆಗಾರಿಕೆ ವೇದಿಕೆ",
   "An account with this email already exists.": "ಈ ಇಮೇಲ್ ವಿಳಾಸದಿಂದ ಖಾತೆ ಈಗಾಗಲೇ ಇದೆ.",
   "Analysis was not found.": "ವಿಶ್ಲೇಷಣೆ ಕಂಡುಬಂದಿಲ್ಲ.",
   "Assign a service group before moving the complaint to Assigned.":
@@ -977,7 +975,7 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
     "ನಗರಸಭೆಯ ವ್ಯಾಪ್ತಿಯನ್ನು ಪರಿಶೀಲಿಸಬೇಕು; ನಿರ್ದೇಶಾಂಕಗಳಿಂದ ಗಡಿ ಅಥವಾ ಸ್ಥಳವನ್ನು ಊಹಿಸಿಲ್ಲ.",
   "Rule-based analysis failed; manual officer review is required.":
     "ನಿಯಮಾಧಾರಿತ ವಿಶ್ಲೇಷಣೆ ವಿಫಲವಾಗಿದೆ; ಅಧಿಕಾರಿಯ ಕೈಯಾರೆ ಪರಿಶೀಲನೆ ಅಗತ್ಯ.",
-  "Rule-based advisory analysis was generated and saved. Complaint text and metadata only; image contents were not analyzed.":
+  "Rule-based advisory analysis was generated and saved. Complaint text, metadata, and any AI-analyzed image contents are included.":
     "ನಿಯಮಾಧಾರಿತ ಸಲಹಾ ವಿಶ್ಲೇಷಣೆಯನ್ನು ರಚಿಸಿ ಉಳಿಸಲಾಗಿದೆ. ದೂರು ಪಠ್ಯ ಮತ್ತು ಮೆಟಾಡೇಟಾವನ್ನು ಮಾತ್ರ ಬಳಸಲಾಗಿದೆ; ಚಿತ್ರದ ಒಳವಿಷಯವನ್ನು ವಿಶ್ಲೇಷಿಸಿಲ್ಲ.",
   "Advisory rule-based demo analysis completed.": "ನಿಯಮಾಧಾರಿತ ಪ್ರದರ್ಶನ ಸಲಹಾ ವಿಶ್ಲೇಷಣೆ ಪೂರ್ಣಗೊಂಡಿದೆ.",
   "Resolution evidence submitted; awaiting citizen verification.":
@@ -987,8 +985,8 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
   "Officer submitted the initial resolution evidence.":
     "ಅಧಿಕಾರಿ ಆರಂಭಿಕ ಪರಿಹಾರ ಸಾಕ್ಷ್ಯವನ್ನು ಸಲ್ಲಿಸಿದ್ದಾರೆ.",
   "Citizen confirmed the submitted resolution.": "ನಾಗರಿಕರು ಸಲ್ಲಿಸಿದ ಪರಿಹಾರವನ್ನು ದೃಢಪಡಿಸಿದ್ದಾರೆ.",
-  "Verify the location's jurisdiction before assuming it is within Moodabidri TMC; the wider Local Planning Area is distinct.":
-    "ಮೂಡುಬಿದಿರೆ ನಗರಸಭೆಯ ವ್ಯಾಪ್ತಿಯೆಂದು ಊಹಿಸುವ ಮೊದಲು ಸ್ಥಳದ ವ್ಯಾಪ್ತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ; ವಿಸ್ತೃತ ಸ್ಥಳೀಯ ಯೋಜನಾ ಪ್ರದೇಶವು ಪ್ರತ್ಯೇಕವಾಗಿದೆ.",
+  "Verify the location's jurisdiction before assuming it is within the municipal boundary; the wider Local Planning Area is distinct.":
+    "ಮಹಾನಗರ ಪಾಲಿಕೆ ವ್ಯಾಪ್ತಿಯೆಂದು ಊಹಿಸುವ ಮೊದಲು ಸ್ಥಳದ ವ್ಯಾಪ್ತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ; ವಿಸ್ತೃತ ಸ್ಥಳೀಯ ಯೋಜನಾ ಪ್ರದೇಶವು ಪ್ರತ್ಯೇಕವಾಗಿದೆ.",
   "The complaint remains saved; review the details manually because no analysis suggestion is available.":
     "ದೂರು ಉಳಿಸಲಾಗಿದೆ; ವಿಶ್ಲೇಷಣೆಯ ಸಲಹೆ ಲಭ್ಯವಿಲ್ಲದ ಕಾರಣ ವಿವರಗಳನ್ನು ಕೈಯಾರೆ ಪರಿಶೀಲಿಸಿ.",
   "Consider adding any listed clarifying details to help municipal review.":
@@ -1002,10 +1000,10 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
     "ಇತ್ತೀಚಿನ ಅಧಿಕಾರಿ ನವೀಕರಣ ಮತ್ತು ಕೇಳಿರುವ ವಿವರಗಳಿಗಾಗಿ ಕಾಲರೇಖೆಯನ್ನು ಪರಿಶೀಲಿಸಿ.",
   "Check this tracking page for status and timeline updates.":
     "ಸ್ಥಿತಿ ಮತ್ತು ಕಾಲರೇಖೆಯ ನವೀಕರಣಗಳಿಗಾಗಿ ಈ ಟ್ರ್ಯಾಕಿಂಗ್ ಪುಟವನ್ನು ನೋಡಿ.",
-  "A deterministic demo analysis is pending. No live AI model or API is called.":
-    "ನಿಯಮಾಧಾರಿತ ಪ್ರದರ್ಶನ ವಿಶ್ಲೇಷಣೆ ಬಾಕಿಯಿದೆ. ನೈಜ AI ಮಾದರಿ ಅಥವಾ API ಅನ್ನು ಬಳಸುವುದಿಲ್ಲ.",
-  "Deterministic rule-based demo analysis only. No trained ML model or live AI provider was used. Scores are heuristic, uncalibrated indicators—not probabilities or verified facts. All recommendations are advisory and require municipal officer review.":
-    "ನಿಯಮಾಧಾರಿತ ಪ್ರದರ್ಶನ ವಿಶ್ಲೇಷಣೆ ಮಾತ್ರ. ತರಬೇತುಗೊಂಡ ML ಮಾದರಿ ಅಥವಾ ನೈಜ AI ಸೇವೆಯನ್ನು ಬಳಸಿಲ್ಲ. ಅಂಕಗಳು ಅಂದಾಜು, ಹೊಂದಾಣಿಕೆ ಮಾಡದ ಸೂಚಕಗಳು; ಸಂಭವನೀಯತೆ ಅಥವಾ ಪರಿಶೀಲಿತ ಸಂಗತಿಗಳಲ್ಲ. ಎಲ್ಲಾ ಸಲಹೆಗಳು ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ ಮತ್ತು ನಗರಸಭೆ ಅಧಿಕಾರಿಯ ಪರಿಶೀಲನೆ ಅಗತ್ಯ.",
+  "A deterministic demo analysis is pending. When a local AI vision provider is connected, it analyzes uploaded photos automatically.":
+    "ನಿಯಮಾಧಾರಿತ ಪ್ರದರ್ಶನ ವಿಶ್ಲೇಷಣೆ ಬಾಕಿಯಿದೆ. ನ locales AI ದೃಷ್ಯ ಪೂರೈಕೆದಾರರ ಸಂಪರ್ಕಿತವಾಗಿದ್ದರೆ, ಅದು ಅಪ್‌ಲೂಡ್ ಮಾಡcidos ಚಿತ್ರಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ವಿಶ್ಲೇಷಿಸುತ್ತದೆ.",
+  "Deterministic rule-based demo analysis with optional AI vision analysis. When a local AI vision provider is connected, uploaded photos are analyzed to suggest category, urgency, and description. Scores are heuristic indicators—not probabilities or verified facts. All recommendations are advisory and require municipal officer review.":
+    "ನಿಯಮಾಧಾರಿತ ಪ್ರದರ್ಶನ ವಿಶ್ಲೇಷಣೆ ಮತ್ತು Ohio AI ದೃಷ್ಯ ವಿಶ್ಲೇಷಣೆ. ನ locales AI ದೃಷ್ಯ ಪೂರೈಕೆದಾರರ ಸಂಪರ್ಕಿತವಾಗಿದ್ದರೆ, ಅಪ್‌ಲೂಡ್ ಮಾಡಿದ ಚಿತ್ರಗಳನ್ನು ವಿಶ್ಲೇಷಿಸಿ ವರ್ಗ, ತುರ್ತು ಮಟ್ಟ ಮತ್ತು ವಿವರಣೆಯನ್ನು ಸೂಚಿಸುತ್ತದೆ. ಅಂಕಗಳು ಅಂದಾಜು, ಹೊಂದಾಣಿಕೆ ಮಾಡದ ಸೂಚಕಗಳು; ಸಂಭವನೀಯತೆ ಅಥವಾ ಪರಿಶೀಲಿತ ಸಂಗತಿಗಳಲ್ಲ. ಎಲ್ಲಾ ಸಲಹೆಗಳು ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ ಮತ್ತು ನಗರಸಭೆ ಅಧಿಕಾರಿಯ ಪರಿಶೀಲನೆ ಅಗತ್ಯ.",
   "Authenticated citizen": "ದೃಢೀಕರಿಸಿದ ನಾಗರಿಕ",
   "Verified municipal officer": "ಪರಿಶೀಲಿತ ನಗರಸಭೆ ಅಧಿಕಾರಿ",
   "Rule-based demo analysis": "ನಿಯಮಾಧಾರಿತ ಪ್ರದರ್ಶನ ವಿಶ್ಲೇಷಣೆ",
@@ -1016,7 +1014,7 @@ const KANNADA_COPY: Readonly<Record<string, string>> = {
     "ಈ ಪರಿಹಾರಕ್ಕೆ ನಕ್ಷೆಯ ನಿರ್ದೇಶಾಂಕಗಳನ್ನು ಒದಗಿಸಿಲ್ಲ; ವರದಿ ಮಾಡಿದ ಸ್ಥಳಕ್ಕೆ ಇದು ಹೊಂದಿಕೆಯಾಗುತ್ತದೆಯೇ ಎಂದು ವ್ಯಕ್ತಿಯೊಬ್ಬರು ದೃಢಪಡಿಸಬೇಕು.",
   "The complaint location needs jurisdiction verification before municipal responsibility is assumed.":
     "ನಗರಸಭೆಯ ಜವಾಬ್ದಾರಿಯನ್ನು ನಿರ್ಧರಿಸುವ ಮೊದಲು ದೂರಿನ ಸ್ಥಳದ ವ್ಯಾಪ್ತಿಯನ್ನು ಪರಿಶೀಲಿಸಬೇಕು.",
-  "No original complaint photograph is available for side-by-side comparison. Image contents are not automatically analyzed.":
+  "No original complaint photograph is available for side-by-side comparison. Uploaded photos may be analyzed by the connected AI vision provider.":
     "ಪಕ್ಕಪಕ್ಕದಲ್ಲಿ ಹೋಲಿಸಲು ಮೂಲ ದೂರಿನ ಛಾಯಾಚಿತ್ರ ಲಭ್ಯವಿಲ್ಲ. ಚಿತ್ರದ ಒಳವಿಷಯವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ವಿಶ್ಲೇಷಿಸುವುದಿಲ್ಲ.",
   "At least one original photograph reference is unavailable on this server; review the retained reference before assessing the resolution.":
     "ಕನಿಷ್ಠ ಒಂದು ಮೂಲ ಛಾಯಾಚಿತ್ರದ ಉಲ್ಲೇಖ ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ; ಪರಿಹಾರವನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡುವ ಮೊದಲು ಉಳಿಸಿದ ಉಲ್ಲೇಖವನ್ನು ಪರಿಶೀಲಿಸಿ.",
@@ -1141,8 +1139,8 @@ const DYNAMIC_TRANSLATIONS: ReadonlyArray<
     (match) => `${match[1]} ತೋರಿಸಲಾಗಿದೆ`,
   ],
   [
-    /^(\d+) synthetic reports? need jurisdiction verification\. The wider Moodabidri Local Planning Area is not assumed to be within Moodabidri TMC\.$/,
-    (match) => `${match[1]} ಕೃತಕ ವರದಿಗಳಿಗೆ ವ್ಯಾಪ್ತಿ ಪರಿಶೀಲನೆ ಅಗತ್ಯ. ವಿಸ್ತೃತ ಮೂಡುಬಿದಿರೆ ಸ್ಥಳೀಯ ಯೋಜನಾ ಪ್ರದೇಶವನ್ನು ಮೂಡುಬಿದಿರೆ ನಗರಸಭೆಯ ವ್ಯಾಪ್ತಿಯೆಂದು ಊಹಿಸುವುದಿಲ್ಲ.`,
+    /^(\d+) synthetic reports? need jurisdiction verification\. The wider Local Planning Area is not assumed to be within the municipal boundary\.$/,
+    (match) => `${match[1]} ಕೃತಕ ವರದಿಗಳಿಗೆ ವ್ಯಾಪ್ತಿ ಪರಿಶೀಲನೆ ಅಗತ್ಯ. ವಿಸ್ತೃತ ಸ್ಥಳೀಯ ಯೋಜನಾ ప్రాంతವನ್ನು ಮಹಾನಗರ ಪಾಲಿಕೆ ವ್ಯಾಪ್ತಿಯೆಂದು ಊಹಿಸುವುದಿಲ್ಲ.`,
   ],
   [
     /^And (\d+) more records without usable coordinates\.$/,
@@ -1279,8 +1277,8 @@ const DYNAMIC_TRANSLATIONS: ReadonlyArray<
     (match) => `ವಾರ್ಡ್ ${match[1]}ಕ್ಕೆ ಐತಿಹಾಸಿಕ ಸ್ಥಳ ಉಲ್ಲೇಖ ಒದಗಿಸಿಲ್ಲ`,
   ],
   [
-    /^Moodabidri \(Location pending verification\)$/,
-    () => "ಮೂಡುಬಿದಿರೆ (ಸ್ಥಳ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ)",
+    /^Municipal \(Location pending verification\)$/,
+    () => "ಮಹಾನಗರ ಪಾಲಿಕೆ (ಸ್ಥಳ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ)",
   ],
   [
     /^(.+) \(Local Planning Area\)$/,
@@ -1355,8 +1353,8 @@ const DYNAMIC_TRANSLATIONS: ReadonlyArray<
     (match) => `ನಾಗರಿಕರು ವರದಿ ಮಾಡಿದ ತುರ್ತು ಮಟ್ಟ: ${KANNADA_COPY[match[1]] ?? match[1]}`,
   ],
   [
-    /^Supporting text entries: (\d+); image contents are not analyzed\.$/,
-    (match) => `ಹೆಚ್ಚುವರಿ ಪಠ್ಯ ನಮೂದುಗಳು: ${match[1]}; ಚಿತ್ರದ ಒಳವಿಷಯವನ್ನು ವಿಶ್ಲೇಷಿಸುವುದಿಲ್ಲ.`,
+    /^Supporting text entries: (\d+); photo contents may be analyzed by the connected AI vision provider\.$/,
+    (match) => `ಹೆಚ್ಚುವರಿ ಪಠ್ಯ ನಮೂದುಗಳು: ${match[1]}; ಸಂಪರ್ಕಿತವಾದ AI ದೃಷ್ಯ ಪೂರೈಕೆದಾರರ ಮೂಲಕ ಚಿತ್ರದ ಒಳವಿಷಯವನ್ನು ವಿಶ್ಲೇಷಿಸಬಹುದು.`,
   ],
   [
     /^Shared wording: (.+)\.$/,

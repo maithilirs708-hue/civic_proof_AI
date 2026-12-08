@@ -12,7 +12,7 @@ const complaint = {
   photoUrls: ["/uploads/original.jpg"],
   location: {
     landmarkOrAddress: "Near the bus stop",
-    jurisdictionStatus: "Moodabidri TMC (Historical Ward Reference)",
+    jurisdictionStatus: "Jurisdiction verified",
   },
 };
 

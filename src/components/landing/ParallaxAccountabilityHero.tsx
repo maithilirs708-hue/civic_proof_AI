@@ -19,14 +19,13 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
-import { MOODABIDRI_MUNICIPALITY } from "@/data/moodabidri";
 import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 const LEDGER_STEPS = [
   {
     step: "01",
     label: "Citizen report",
-    detail: "Masthikatte Road (Ward 14 — Historical reference)",
+    detail: "Silted drain near residential road junction",
     icon: Camera,
     status: "Submitted",
   },
@@ -100,9 +99,7 @@ export function ParallaxAccountabilityHero() {
             <Badge tone="on-dark">
               <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
-                {text(MOODABIDRI_MUNICIPALITY.shortName)} ·{" "}
-                {text(MOODABIDRI_MUNICIPALITY.district)},{" "}
-                {text(MOODABIDRI_MUNICIPALITY.state)}
+                {text("CivicProof AI")} · {text("India")}
               </span>
             </Badge>
             <Badge tone="on-dark-subtle">
@@ -115,9 +112,7 @@ export function ParallaxAccountabilityHero() {
           </h1>
 
           <p className="max-w-2xl text-sm leading-relaxed text-ivory/85 sm:text-base">
-            {text("CivicProof AI gives residents and municipal officers in")}{" "}
-            {text(MOODABIDRI_MUNICIPALITY.name)}{" "}
-            {text("a single, evidence-backed record from initial grievance submission through field action and citizen verification—without closed-door status updates.")}
+            {text("CivicProof AI gives residents and municipal officers a single, evidence-backed record from initial grievance submission through field action and citizen verification—without closed-door status updates.")}
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">

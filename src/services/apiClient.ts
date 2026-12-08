@@ -166,6 +166,28 @@ export const apiClient = {
     request<PlaceSearchResponse>(
       `/location/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}`
     ),
+  analyzeImage: (fileName: string) =>
+    request<{
+      provider: string | null;
+      model: string | null;
+      analysisUnavailable?: boolean;
+      message?: string;
+      detectedIssue: string | null;
+      suggestedCategoryId: string | null;
+      suggestedCategoryName: string | null;
+      visibleDamageDescription: string | null;
+      suggestedSeverity: string | null;
+      publicSafetyRisks: string | null;
+      recommendedServiceGroup: string | null;
+      confidence: number | null;
+      uncertainty: string | null;
+      evidenceSummary: string;
+      rawResponse: string;
+      timingMs: { upload: number; inference: number; total: number } | null;
+    }>("/uploads/analyze", {
+      method: "POST",
+      body: JSON.stringify({ fileName }),
+    }),
 };
 
 export interface ReverseGeocodeResult {

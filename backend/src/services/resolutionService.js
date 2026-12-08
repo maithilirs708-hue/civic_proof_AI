@@ -8,7 +8,7 @@ const UploadedAsset = require("../models/UploadedAsset");
 const { toComplaintResponse, toResolutionResponse } = require("./mappingService");
 const { HttpError } = require("../utils/httpError");
 
-const TMC_JURISDICTION = "Moodabidri TMC (Historical Ward Reference)";
+const TMC_JURISDICTION = "Jurisdiction verified";
 const ALLOWED_UPLOAD_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 
 function evaluateDiscrepancies(complaint, input, submittedAt, missingOriginalPhotoUrls = []) {
@@ -24,7 +24,7 @@ function evaluateDiscrepancies(complaint, input, submittedAt, missingOriginalPho
     add("scope", "Scope", "The complaint location needs jurisdiction verification before municipal responsibility is assumed.");
   }
   if (complaint.photoUrls.length === 0) {
-    add("evidence", "Evidence Clarity", "No original complaint photograph is available for side-by-side comparison. Image contents are not automatically analyzed.");
+    add("evidence", "Evidence Clarity", "No original complaint photograph is available for side-by-side comparison. Uploaded photos may be analyzed by the connected AI vision provider.");
   } else if (missingOriginalPhotoUrls.length > 0) {
     add("original-reference", "Evidence Clarity", "At least one original photograph reference is unavailable on this server; review the retained reference before assessing the resolution.");
   }

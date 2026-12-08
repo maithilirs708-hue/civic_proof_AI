@@ -8,7 +8,7 @@ import { ParallaxAccountabilityHero } from "@/components/landing/ParallaxAccount
 import { AccountabilityWorkflowSection } from "@/components/landing/AccountabilityWorkflowSection";
 import { RoleBenefitsSection } from "@/components/landing/RoleBenefitsSection";
 import { VerificationAndPulseSection } from "@/components/landing/VerificationAndPulseSection";
-import { MoodabidriContextSection } from "@/components/landing/MoodabidriContextSection";
+import { RegionalContextSection } from "@/components/landing/RegionalContextSection";
 import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 export default function HomePage() {
@@ -24,7 +24,7 @@ export default function HomePage() {
 
         <VerificationAndPulseSection />
 
-        <MoodabidriContextSection />
+        <RegionalContextSection />
 
         <section
           aria-labelledby="closing-cta-heading"
@@ -36,10 +36,10 @@ export default function HomePage() {
                 id="closing-cta-heading"
                 className="font-heading text-2xl font-bold text-charcoal sm:text-3xl"
               >
-                {text("Explore the Moodabidri accountability workflow")}
+                {text("Explore the CivicProof accountability workflow")}
               </h2>
               <p className="text-sm leading-relaxed text-slate-muted">
-                {text("Start in the citizen reporting shell, review the officer triage workbench, or inspect the centralized Moodabidri ward and source dataset.")}
+                {text("Start in the citizen reporting shell, review the officer triage workbench, or inspect regional data sources and verification status.")}
               </p>
             </div>
 

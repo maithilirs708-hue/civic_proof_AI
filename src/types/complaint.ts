@@ -36,6 +36,9 @@ export interface ComplaintLocation {
   } | null;
   readonly jurisdictionStatus: JurisdictionStatus;
   readonly jurisdictionMessage: string;
+  readonly stateId: string | null;
+  readonly districtId: string | null;
+  readonly municipalityId: string | null;
 }
 
 export interface Complaint {

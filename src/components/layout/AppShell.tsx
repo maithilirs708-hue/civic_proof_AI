@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
 import { DemoNoticeBanner } from "./DemoNoticeBanner";
 import { PublicNavbar } from "./PublicNavbar";
 import { AppSidebar } from "./AppSidebar";
@@ -9,6 +10,45 @@ import { Footer } from "./Footer";
 import { SkipToMainLink } from "./SkipToMainLink";
 import { useAuth } from "@/services/authContext";
 import { useInterfaceLanguage } from "@/services/interfaceLanguage";
+
+function AccessDeniedPortal({
+  language,
+  text,
+  returnHref,
+  returnLabel,
+}: {
+  readonly language: "en" | "kn";
+  readonly text: (value: string) => string;
+  readonly returnHref: string;
+  readonly returnLabel: string;
+}) {
+  return (
+    <main className="mx-auto max-w-3xl p-6">
+      <div className="rounded-xl border border-border bg-surface p-6 text-sm">
+        <p className="font-semibold text-charcoal">
+          {text("This portal is not available for your account.")}
+        </p>
+        <p className="mt-2 text-slate-muted">
+          {text("Sign in with the appropriate account to access this workspace.")}
+        </p>
+      </div>
+      <div className="mt-6 flex items-center gap-3">
+        <Link
+          href={returnHref}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-4 py-3 text-sm font-medium text-charcoal hover:bg-surface-muted"
+        >
+          <span lang={language}>{returnLabel}</span>
+        </Link>
+        <Link
+          href="/auth/sign-in"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-4 py-3 text-sm font-medium text-charcoal hover:bg-surface-muted"
+        >
+          <span lang={language}>{text("Sign in")}</span>
+        </Link>
+      </div>
+    </main>
+  );
+}
 
 export function AppShell({
   children,
@@ -20,32 +60,32 @@ export function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const { user, isLoading } = useAuth();
-  const { text } = useInterfaceLanguage();
+  const { language, text } = useInterfaceLanguage();
   const requiresSignIn =
     pathname.startsWith("/citizen") ||
     pathname.startsWith("/officer") ||
     pathname.startsWith("/complaints") ||
     pathname.startsWith("/pulse");
-  const requiresOfficer =
-    pathname.startsWith("/officer") || pathname.startsWith("/pulse");
+  const requiresOfficer = pathname.startsWith("/officer");
   const requiresCitizen = pathname.startsWith("/citizen");
-  const lacksAccess =
+  const isUnauthenticated = requiresSignIn && !user;
+  const lacksRoleAccess =
     requiresSignIn &&
-    (!user ||
-      (requiresOfficer && user.role !== "Officer") ||
+    user &&
+    ((requiresOfficer && user.role !== "Officer") ||
       (requiresCitizen && user.role !== "Citizen"));
+  const lacksAccess = isUnauthenticated || lacksRoleAccess;
+  const roleHome = user?.role === "Officer" ? "/officer" : "/citizen";
+  const returnLabel =
+    user?.role === "Officer"
+      ? text("Return to Officer Workbench")
+      : text("Return to My complaints");
 
   useEffect(() => {
-    if (lacksAccess && !isLoading) {
-      router.replace(
-        user
-          ? user.role === "Officer"
-            ? "/officer"
-            : "/citizen"
-          : `/auth/sign-in?returnTo=${encodeURIComponent(pathname)}`
-      );
+    if (isUnauthenticated && !isLoading) {
+      router.replace(`/auth/sign-in?returnTo=${encodeURIComponent(pathname)}`);
     }
-  }, [isLoading, lacksAccess, pathname, router, user]);
+  }, [isUnauthenticated, isLoading, pathname, router, user]);
 
   return (
     <div className="flex min-h-screen flex-col bg-ivory text-charcoal">
@@ -60,11 +100,18 @@ export function AppShell({
           className="min-w-0 flex-1"
           aria-busy={requiresSignIn && (lacksAccess || isLoading)}
         >
-          {requiresSignIn && (isLoading || lacksAccess) ? (
-            <p role="status" className="rounded-xl border border-border bg-surface p-4 text-sm text-slate-muted">
-              {text("Checking your CivicProof account access…")}
-            </p>
-          ) : children}
+        {requiresSignIn && (isLoading || isUnauthenticated) ? (
+          <p role="status" className="rounded-xl border border-border bg-surface p-4 text-sm text-slate-muted">
+            {text("Checking your CivicProof account access…")}
+          </p>
+        ) : lacksRoleAccess ? (
+          <AccessDeniedPortal
+            language={language}
+            text={text}
+            returnHref={roleHome}
+            returnLabel={returnLabel}
+          />
+        ) : children}
         </main>
       </div>
 

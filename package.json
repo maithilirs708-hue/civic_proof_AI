@@ -2,7 +2,7 @@
   "name": "civicproof-ai",
   "version": "0.1.0",
   "private": true,
-  "description": "CivicProof AI — Civic infrastructure grievance resolution and evidence accountability platform (Moodabidri demonstration)",
+  "description": "CivicProof AI — Civic infrastructure grievance resolution and evidence accountability platform for Karnataka municipalities",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

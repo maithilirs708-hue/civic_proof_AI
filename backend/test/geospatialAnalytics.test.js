@@ -77,13 +77,13 @@ test("keeps explicitly supplied locality identifiers and labels distinct", () =>
 test("warns from stored jurisdiction status without testing coordinates against boundaries", () => {
   assert.match(
     getJurisdictionCaution(
-      "Local Planning Area (Outside Verified TMC Boundary)"
+      "Local Planning Area (Outside Verified Boundary)"
     ),
     /wider Local Planning Area.*Coordinates were not used/
   );
   assert.match(
-    getJurisdictionCaution("Moodabidri TMC (Historical Ward Reference)"),
-    /Historical municipal reference.*boundaries are not verified/
+    getJurisdictionCaution("Jurisdiction verified"),
+    /Municipal jurisdiction requires verification.*no boundary or locality was inferred/
   );
   assert.match(
     getJurisdictionCaution("Jurisdiction verification required"),

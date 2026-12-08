@@ -1,4 +1,5 @@
 import type { Complaint, DiscrepancyFlag } from "@/types";
+import { isJurisdictionVerified } from "@/lib/jurisdiction";
 import type { SubmitResolutionInput } from "@/services/contracts";
 
 export function evaluateResolutionEvidence(
@@ -19,10 +20,7 @@ export function evaluateResolutionEvidence(
     });
   }
 
-  if (
-    complaint.location.jurisdictionStatus !==
-    "Moodabidri TMC (Historical Ward Reference)"
-  ) {
+  if (!isJurisdictionVerified(complaint.location.jurisdictionStatus)) {
     discrepancies.push({
       id: `${idPrefix}-scope`,
       field: "Scope",
@@ -37,7 +35,7 @@ export function evaluateResolutionEvidence(
       id: `${idPrefix}-evidence`,
       field: "Evidence Clarity",
       summary:
-        "No original complaint photograph is available for side-by-side comparison. Image contents are not automatically analyzed.",
+        "No original complaint photograph is available for side-by-side comparison. Uploaded photos may be analyzed by the connected AI vision provider.",
       requiresHumanReview: true,
     });
   }

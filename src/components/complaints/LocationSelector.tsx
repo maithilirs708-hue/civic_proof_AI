@@ -13,16 +13,15 @@ import {
   X,
 } from "lucide-react";
 import {
+  INDIAN_STATES,
+  getDistrictsForState,
+  getMunicipalitiesForDistrict,
+} from "@/data/india-locations";
+import {
+  evaluateJurisdiction,
+  isJurisdictionVerified,
   JURISDICTION_VERIFICATION_WARNING,
-  MOODABIDRI_LOCALITIES,
-  MOODABIDRI_MUNICIPALITY,
-  MOODABIDRI_PLANNING_AREA_SETTLEMENTS,
-  MOODABIDRI_WARDS,
-  getLocalitiesForWard,
-  getLocalityById,
-  getPlanningSettlementById,
-} from "@/data/moodabidri";
-import { evaluateJurisdiction } from "@/lib/jurisdiction";
+} from "@/lib/jurisdiction";
 import { apiClient, type PlaceSearchResult } from "@/services/apiClient";
 import type { ComplaintLocation } from "@/types";
 import { Badge } from "@/components/ui/Badge";
@@ -33,22 +32,6 @@ import { useInterfaceLanguage } from "@/services/interfaceLanguage";
 
 type LocationSource = "gps" | "search" | "map" | "manual";
 
-function distanceFromTownCenterKm(coords: MapCoordinates): number {
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const lat1 = MOODABIDRI_MUNICIPALITY.centerCoordinates.lat;
-  const lng1 = MOODABIDRI_MUNICIPALITY.centerCoordinates.lng;
-  const r = 6371;
-  const dLat = toRad(coords.lat - lat1);
-  const dLng = toRad(coords.lng - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) *
-      Math.cos(toRad(coords.lat)) *
-      Math.sin(dLng / 2) ** 2;
-  return 2 * r * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-const OUTSIDE_THRESHOLD_KM = 4.5;
 const GEOCODE_DEBOUNCE_MS = 350;
 const POOR_GPS_ACCURACY_METERS = 100;
 
@@ -60,17 +43,11 @@ export function buildComplaintLocation(params: {
   address?: string | null;
   coordinates: MapCoordinates | null;
   outsideManualFlag: boolean;
+  stateId: string | null;
+  districtId: string | null;
+  municipalityId: string | null;
 }): ComplaintLocation {
-  const isOutsidePin =
-    params.coordinates !== null &&
-    distanceFromTownCenterKm(params.coordinates) > OUTSIDE_THRESHOLD_KM;
-
-  const isPeripheralSettlement =
-    params.planningAreaSettlementId !== null &&
-    params.planningAreaSettlementId !== "lpa-moodabidri-municipal";
-
-  const outsideVerifiedAreaFlag =
-    params.outsideManualFlag || isOutsidePin || isPeripheralSettlement;
+  const outsideVerifiedAreaFlag = params.outsideManualFlag;
 
   const effectiveWard = outsideVerifiedAreaFlag ? null : params.wardNumber;
   const effectiveLocalityId = outsideVerifiedAreaFlag
@@ -81,27 +58,17 @@ export function buildComplaintLocation(params: {
     wardNumber: effectiveWard,
     localityReferenceId: effectiveLocalityId,
     planningAreaSettlementId: params.planningAreaSettlementId,
-    outsideVerifiedAreaFlag: params.outsideManualFlag || isOutsidePin,
+    stateId: params.stateId,
+    districtId: params.districtId,
+    municipalityId: params.municipalityId,
+    outsideVerifiedAreaFlag: params.outsideManualFlag,
   });
-
-  const locality = effectiveLocalityId
-    ? getLocalityById(effectiveLocalityId)
-    : undefined;
-  const settlement = params.planningAreaSettlementId
-    ? getPlanningSettlementById(params.planningAreaSettlementId)
-    : undefined;
 
   const trimmedLandmark = params.landmarkOrAddress.trim();
   const trimmedAddress = params.address?.trim() || null;
 
   let localityDisplayLabel = "Location pending verification";
-  if (locality) {
-    localityDisplayLabel = `${locality.localityName} (${locality.wardIdentifier} — Historical reference)`;
-  } else if (effectiveWard !== null) {
-    localityDisplayLabel = `Ward ${effectiveWard} (Numbered identifier only)`;
-  } else if (settlement && settlement.id !== "lpa-moodabidri-municipal") {
-    localityDisplayLabel = `${settlement.name} (Local Planning Area)`;
-  } else if (trimmedLandmark) {
+  if (trimmedLandmark) {
     localityDisplayLabel = trimmedLandmark;
   } else if (trimmedAddress) {
     localityDisplayLabel = trimmedAddress;
@@ -117,6 +84,9 @@ export function buildComplaintLocation(params: {
     coordinates: params.coordinates,
     jurisdictionStatus: evaluation.status,
     jurisdictionMessage: evaluation.message,
+    stateId: params.stateId,
+    districtId: params.districtId,
+    municipalityId: params.municipalityId,
   };
 }
 
@@ -148,6 +118,10 @@ export function LocationSelector({
   const [searchResults, setSearchResults] = useState<readonly PlaceSearchResult[] | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
 
+  const [selectedStateId, setSelectedStateId] = useState<string | null>(value.stateId ?? null);
+  const [selectedDistrictId, setSelectedDistrictId] = useState<string | null>(value.districtId ?? null);
+  const [selectedMunicipalityId, setSelectedMunicipalityId] = useState<string | null>(value.municipalityId ?? null);
+
   const latestValueRef = useRef(value);
   const onChangeRef = useRef(onChange);
   const hasManualLandmarkRef = useRef(false);
@@ -173,26 +147,14 @@ export function LocationSelector({
     };
   }, []);
 
-  const isPeripheralSettlement =
-    value.planningAreaSettlementId !== null &&
-    value.planningAreaSettlementId !== "lpa-moodabidri-municipal" &&
-    value.planningAreaSettlementId !== "unsure-outside";
-
-  const isOutsidePin =
-    value.coordinates !== null &&
-    distanceFromTownCenterKm(value.coordinates) > OUTSIDE_THRESHOLD_KM;
-
-  const isUncertainOutsideArea =
-    value.planningAreaSettlementId === "unsure-outside";
-
-  const wardLocalities =
-    value.wardNumber !== null
-      ? getLocalitiesForWard(value.wardNumber)
-      : MOODABIDRI_LOCALITIES;
+  const stateOptions = INDIAN_STATES;
+  const districtOptions =
+    selectedStateId ? getDistrictsForState(selectedStateId) : [];
+  const municipalityOptions =
+    selectedDistrictId ? getMunicipalitiesForDistrict(selectedDistrictId) : [];
 
   const showJurisdictionWarning =
-    value.jurisdictionStatus !==
-    "Moodabidri TMC (Historical Ward Reference)";
+    !isJurisdictionVerified(value.jurisdictionStatus);
 
   const runReverseGeocode = useCallback(
     async (coords: MapCoordinates) => {
@@ -219,7 +181,6 @@ export function LocationSelector({
 
         setIsApproximateAddress(Boolean(result.isApproximate));
 
-        // Preserve exact coordinates untouched; only update readable address metadata.
         onChangeRef.current(
           buildComplaintLocation({
             planningAreaSettlementId: current.planningAreaSettlementId,
@@ -232,6 +193,9 @@ export function LocationSelector({
             coordinates: current.coordinates,
             outsideManualFlag:
               current.planningAreaSettlementId === "unsure-outside",
+            stateId: selectedStateId,
+            districtId: selectedDistrictId,
+            municipalityId: selectedMunicipalityId,
           })
         );
 
@@ -253,7 +217,7 @@ export function LocationSelector({
         }
       }
     },
-    [language, t]
+    [language, t, selectedStateId, selectedDistrictId, selectedMunicipalityId]
   );
 
   const scheduleReverseGeocode = useCallback(
@@ -274,62 +238,59 @@ export function LocationSelector({
     [runReverseGeocode]
   );
 
-  const handleScopeChange = (settlementId: string) => {
-    const nextSettlement = settlementId || null;
+  const handleStateChange = (stateId: string) => {
+    setSelectedStateId(stateId);
+    setSelectedDistrictId(null);
+    setSelectedMunicipalityId(null);
     onChange(
       buildComplaintLocation({
-        planningAreaSettlementId: nextSettlement,
-        wardNumber:
-          nextSettlement === "lpa-moodabidri-municipal"
-            ? value.wardNumber
-            : null,
-        localityReferenceId:
-          nextSettlement === "lpa-moodabidri-municipal"
-            ? value.localityReferenceId
-            : null,
+        planningAreaSettlementId: value.planningAreaSettlementId,
+        wardNumber: value.wardNumber,
+        localityReferenceId: value.localityReferenceId,
         landmarkOrAddress: value.landmarkOrAddress,
         address: value.address,
         coordinates: value.coordinates,
-        outsideManualFlag: settlementId === "unsure-outside",
+        outsideManualFlag: value.planningAreaSettlementId === "unsure-outside",
+        stateId,
+        districtId: null,
+        municipalityId: null,
       })
     );
   };
 
-  const handleWardChange = (rawWard: string) => {
-    const nextWard = rawWard ? Number.parseInt(rawWard, 10) : null;
-    const currentLocality = value.localityReferenceId
-      ? getLocalityById(value.localityReferenceId)
-      : undefined;
-    const keepLocality =
-      nextWard === null ||
-      (currentLocality && currentLocality.wardNumber === nextWard)
-        ? value.localityReferenceId
-        : null;
-
+  const handleDistrictChange = (districtId: string) => {
+    setSelectedDistrictId(districtId);
+    setSelectedMunicipalityId(null);
     onChange(
       buildComplaintLocation({
-        planningAreaSettlementId: "lpa-moodabidri-municipal",
-        wardNumber: nextWard,
-        localityReferenceId: keepLocality,
+        planningAreaSettlementId: value.planningAreaSettlementId,
+        wardNumber: value.wardNumber,
+        localityReferenceId: value.localityReferenceId,
         landmarkOrAddress: value.landmarkOrAddress,
         address: value.address,
         coordinates: value.coordinates,
-        outsideManualFlag: false,
+        outsideManualFlag: value.planningAreaSettlementId === "unsure-outside",
+        stateId: selectedStateId,
+        districtId: selectedDistrictId,
+        municipalityId: null,
       })
     );
   };
 
-  const handleLocalityChange = (localityId: string) => {
-    const locality = localityId ? getLocalityById(localityId) : undefined;
+  const handleMunicipalityChange = (municipalityId: string) => {
+    setSelectedMunicipalityId(municipalityId);
     onChange(
       buildComplaintLocation({
-        planningAreaSettlementId: "lpa-moodabidri-municipal",
-        wardNumber: locality ? locality.wardNumber : value.wardNumber,
-        localityReferenceId: localityId || null,
+        planningAreaSettlementId: null,
+        wardNumber: null,
+        localityReferenceId: null,
         landmarkOrAddress: value.landmarkOrAddress,
         address: value.address,
         coordinates: value.coordinates,
         outsideManualFlag: false,
+        stateId: selectedStateId,
+        districtId: selectedDistrictId,
+        municipalityId,
       })
     );
   };
@@ -362,7 +323,10 @@ export function LocationSelector({
             : "",
           address: null,
           coordinates: null,
-          outsideManualFlag: isUncertainOutsideArea,
+          outsideManualFlag: false,
+          stateId: selectedStateId,
+          districtId: selectedDistrictId,
+          municipalityId: selectedMunicipalityId,
         })
       );
       return;
@@ -377,7 +341,10 @@ export function LocationSelector({
         landmarkOrAddress: value.landmarkOrAddress,
         address: value.address,
         coordinates: coords,
-        outsideManualFlag: isUncertainOutsideArea,
+        outsideManualFlag: false,
+        stateId: selectedStateId,
+        districtId: selectedDistrictId,
+        municipalityId: selectedMunicipalityId,
       })
     );
     scheduleReverseGeocode(coords, immediateGeocode);
@@ -418,8 +385,10 @@ export function LocationSelector({
             landmarkOrAddress: current.landmarkOrAddress,
             address: current.address,
             coordinates: coords,
-            outsideManualFlag:
-              current.planningAreaSettlementId === "unsure-outside",
+            outsideManualFlag: false,
+            stateId: selectedStateId,
+            districtId: selectedDistrictId,
+            municipalityId: selectedMunicipalityId,
           })
         );
         scheduleReverseGeocode(coords, true);
@@ -502,7 +471,10 @@ export function LocationSelector({
             : value.landmarkOrAddress,
         address: nextAddress,
         coordinates: coords,
-        outsideManualFlag: isUncertainOutsideArea,
+        outsideManualFlag: false,
+        stateId: selectedStateId,
+        districtId: selectedDistrictId,
+        municipalityId: selectedMunicipalityId,
       })
     );
   };
@@ -607,132 +579,121 @@ export function LocationSelector({
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <label
-            htmlFor="location-area-scope"
+            htmlFor="location-state"
             className="block text-sm font-medium text-charcoal"
             lang={language}
           >
-            <span lang={language}>{t("location.scope")}</span>
+            <span lang={language}>{t("location.state")}</span>
           </label>
           <select
-            id="location-area-scope"
+            id="location-state"
             lang={language}
-            value={value.planningAreaSettlementId ?? ""}
-            onChange={(event) => handleScopeChange(event.target.value)}
+            value={selectedStateId ?? ""}
+            onChange={(event) => handleStateChange(event.target.value)}
             className="mt-1.5 h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal"
           >
-            <option value="" lang={language}>{t("location.scopePlaceholder")}</option>
-            {MOODABIDRI_PLANNING_AREA_SETTLEMENTS.map((settlement) => (
-              <option key={settlement.id} value={settlement.id} lang={language}>
-                {text(settlement.name)}
+            <option value="" lang={language}>
+              {t("location.statePlaceholder")}
+            </option>
+            {stateOptions.map((state) => (
+              <option key={state.id} value={state.id} lang={language}>
+                {text(state.name)}
               </option>
             ))}
-            <option value="unsure-outside" lang={language}>
-              {text("Unsure / Outside Moodabidri TMC area")}
-            </option>
           </select>
         </div>
-
         <div>
           <label
-            htmlFor="location-ward"
+            htmlFor="location-district"
             className="block text-sm font-medium text-charcoal"
             lang={language}
           >
-            <span lang={language}>{t("location.ward")}</span>
+            <span lang={language}>{t("location.district")}</span>
           </label>
           <select
-            id="location-ward"
+            id="location-district"
             lang={language}
-            disabled={
-              isPeripheralSettlement || isUncertainOutsideArea || isOutsidePin
-            }
-            value={value.wardNumber !== null ? String(value.wardNumber) : ""}
-            onChange={(event) => handleWardChange(event.target.value)}
+            disabled={!selectedStateId}
+            value={selectedDistrictId ?? ""}
+            onChange={(event) => handleDistrictChange(event.target.value)}
             className="mt-1.5 h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70"
           >
             <option value="" lang={language}>
-              {text("Not sure / Leave ward unassigned")}
+              {t("location.districtPlaceholder")}
             </option>
-            {MOODABIDRI_WARDS.map((ward) => (
-              <option key={ward.wardNumber} value={ward.wardNumber} lang={language}>
-                {text(`${ward.identifier} (boundary awaiting verification)`)}
+            {districtOptions.map((district) => (
+              <option key={district.id} value={district.id} lang={language}>
+                {text(district.name)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label
+            htmlFor="location-municipality"
+            className="block text-sm font-medium text-charcoal"
+            lang={language}
+          >
+            <span lang={language}>{t("location.municipality")}</span>
+          </label>
+          <select
+            id="location-municipality"
+            lang={language}
+            disabled={!selectedDistrictId}
+            value={selectedMunicipalityId ?? ""}
+            onChange={(event) => handleMunicipalityChange(event.target.value)}
+            className="mt-1.5 h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70"
+          >
+            <option value="" lang={language}>
+              {t("location.municipalityPlaceholder")}
+            </option>
+            {municipalityOptions.map((municipality) => (
+              <option key={municipality.id} value={municipality.id} lang={language}>
+                {text(municipality.name)}
               </option>
             ))}
           </select>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="location-locality"
-            className="block text-sm font-medium text-charcoal"
-            lang={language}
-          >
-            <span lang={language}>{t("location.locality")}</span>
-          </label>
-          <select
-            id="location-locality"
-            lang={language}
-            disabled={
-              isPeripheralSettlement || isUncertainOutsideArea || isOutsidePin
-            }
-            value={value.localityReferenceId ?? ""}
-            onChange={(event) => handleLocalityChange(event.target.value)}
-            className="mt-1.5 h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70"
-          >
-            <option value="" lang={language}>
-              {value.wardNumber !== null && wardLocalities.length === 0
-                ? text(`No historical locality reference supplied for Ward ${value.wardNumber}`)
-                : text("Select a historical locality reference (if applicable)")}
-            </option>
-            {wardLocalities.map((locality) => (
-              <option key={locality.id} value={locality.id} lang={language}>
-                {text(`${locality.localityName} (${locality.wardIdentifier})`)}
-              </option>
-            ))}
-          </select>
-          <p className="mt-1 text-[11px] text-slate-muted" lang={language}>
-            {text("Historical municipal works references only; not official ward names.")}
-          </p>
-        </div>
-
-        <div>
-          <label
-            htmlFor="location-landmark"
-            className="block text-sm font-medium text-charcoal"
-            lang={language}
-          >
-            <span lang={language}>{t("location.landmark")}</span>
-          </label>
-          <input
-            id="location-landmark"
-            type="text"
-            lang={language}
-            maxLength={300}
-            value={value.landmarkOrAddress}
-            onChange={(event) => {
-              const nextVal = event.target.value;
-              hasManualLandmarkRef.current = nextVal.trim().length > 0;
-              onChange(
-                buildComplaintLocation({
-                  planningAreaSettlementId: value.planningAreaSettlementId,
-                  wardNumber: value.wardNumber,
-                  localityReferenceId: value.localityReferenceId,
-                  landmarkOrAddress: nextVal,
-                  address: value.address,
-                  coordinates: value.coordinates,
-                  outsideManualFlag: isUncertainOutsideArea,
-                })
-              );
-            }}
-            placeholder={t("location.landmarkPlaceholder")}
-            className="mt-1.5 h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal placeholder:text-slate-muted"
-          />
-        </div>
+      <div>
+        <label
+          htmlFor="location-landmark"
+          className="block text-sm font-medium text-charcoal"
+          lang={language}
+        >
+          <span lang={language}>{t("location.landmark")}</span>
+        </label>
+        <input
+          id="location-landmark"
+          type="text"
+          lang={language}
+          maxLength={300}
+          value={value.landmarkOrAddress}
+          onChange={(event) => {
+            const nextVal = event.target.value;
+            hasManualLandmarkRef.current = nextVal.trim().length > 0;
+            onChange(
+              buildComplaintLocation({
+                planningAreaSettlementId: value.planningAreaSettlementId,
+                wardNumber: value.wardNumber,
+                localityReferenceId: value.localityReferenceId,
+                landmarkOrAddress: nextVal,
+                address: value.address,
+                coordinates: value.coordinates,
+                outsideManualFlag: false,
+                stateId: selectedStateId,
+                districtId: selectedDistrictId,
+                municipalityId: selectedMunicipalityId,
+              })
+            );
+          }}
+          placeholder={t("location.landmarkPlaceholder")}
+          className="mt-1.5 h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-charcoal placeholder:text-slate-muted"
+        />
       </div>
 
       {value.address ? (
@@ -788,7 +749,7 @@ export function LocationSelector({
           <div>
             <p className="font-semibold" lang={language}>{text(JURISDICTION_VERIFICATION_WARNING)}</p>
             <p className="mt-0.5 text-charcoal" lang={language}>
-              {text("This location is pending verification or may be outside the verified Moodabidri TMC boundary. It will not be assigned to a Moodabidri TMC ward until confirmed.")}
+              {text("This location requires jurisdiction verification before it can be assigned to a local authority.")}
             </p>
           </div>
         </div>

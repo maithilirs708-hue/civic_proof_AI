@@ -16,10 +16,14 @@ const location = z
     landmarkOrAddress: z.string().trim().max(300),
     address: z.string().trim().max(300).nullable().optional(),
     coordinates: coordinate.nullable(),
+    stateId: z.string().trim().max(100).nullable().optional(),
+    districtId: z.string().trim().max(100).nullable().optional(),
+    municipalityId: z.string().trim().max(100).nullable().optional(),
     jurisdictionStatus: z.enum([
-      "Moodabidri TMC (Historical Ward Reference)",
-      "Local Planning Area (Outside Verified TMC Boundary)",
+      "Jurisdiction verified",
+      "Local Planning Area (Outside Verified Boundary)",
       "Jurisdiction verification required",
+      "Jurisdiction verification pending",
     ]),
     jurisdictionMessage: z.string().max(500),
   })
@@ -54,6 +58,13 @@ const updateComplaintSchema = z
     officerPriority: z.enum(["Routine", "Standard", "High", "Urgent"]).nullable().optional(),
     officerCategoryId: z.string().trim().min(1).max(100).nullable().optional(),
     note: z.string().trim().min(1).max(1000).optional(),
+    jurisdictionStatus: z.enum([
+      "Jurisdiction verified",
+      "Local Planning Area (Outside Verified Boundary)",
+      "Jurisdiction verification required",
+      "Jurisdiction verification pending",
+    ]).optional(),
+    jurisdictionMessage: z.string().max(500).optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, "Provide at least one field to update.");

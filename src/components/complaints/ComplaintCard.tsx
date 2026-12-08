@@ -3,9 +3,10 @@ import Link from "next/link";
 import { ArrowRight, Camera, MapPin, ShieldAlert } from "lucide-react";
 import {
   JURISDICTION_VERIFICATION_WARNING,
-  getCategoryById,
-} from "@/data/moodabidri";
+} from "@/lib/jurisdiction";
+import { getCategoryById } from "@/data/service-categories";
 import { formatShortDate } from "@/lib/formatters";
+import { isJurisdictionVerified } from "@/lib/jurisdiction";
 import type { AIAnalysisResult, Complaint } from "@/types";
 import { Badge } from "@/components/ui/Badge";
 import { AIAnalysisStatusBadge } from "./AIAnalysisStatusBadge";
@@ -25,8 +26,7 @@ export function ComplaintCard({
   const { language, text } = useInterfaceLanguage();
   const category = getCategoryById(complaint.categoryId);
   const needsJurisdictionCheck =
-    complaint.location.jurisdictionStatus !==
-    "Moodabidri TMC (Historical Ward Reference)";
+    !isJurisdictionVerified(complaint.location.jurisdictionStatus);
 
   return (
     <article className="flex flex-col justify-between rounded-xl border border-border bg-surface p-5 shadow-2xs transition-colors hover:border-emerald-deep/40">
@@ -36,9 +36,15 @@ export function ComplaintCard({
             <span className="font-heading text-xs font-semibold text-forest">
               {complaint.referenceNumber}
             </span>
-            <Badge tone="neutral" className="text-[11px]">
-              {text("Synthetic demo")}
-            </Badge>
+            {complaint.isSyntheticDemo ? (
+              <Badge tone="neutral" className="text-[11px]">
+                {text("Synthetic demo")}
+              </Badge>
+            ) : (
+              <Badge tone="emerald" className="text-[11px]">
+                {text("Real complaint")}
+              </Badge>
+            )}
           </div>
           <StatusBadge status={complaint.status} />
         </div>

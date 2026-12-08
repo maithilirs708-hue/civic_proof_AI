@@ -9,7 +9,7 @@ const {
 function complaint(overrides = {}) {
   return {
     id: "complaint-1",
-    referenceNumber: "CP-MDB-TEST-000001",
+    referenceNumber: "CP-KA-TEST-000001",
     title: "Blocked drain near the school",
     description: "The drain has been blocked since yesterday and affects pedestrians.",
     categoryId: "cat-roads-footpaths",
@@ -18,9 +18,9 @@ function complaint(overrides = {}) {
     photoAlts: [],
     location: {
       landmarkOrAddress: "School road",
-      localityDisplayLabel: "Moodabidri",
+      localityDisplayLabel: "Mangaluru",
       coordinates: null,
-      jurisdictionStatus: "Moodabidri TMC (Historical Ward Reference)",
+      jurisdictionStatus: "Jurisdiction verified",
     },
     ...overrides,
   };
@@ -70,9 +70,9 @@ test("uses location and supplied supporting text without claiming image analysis
     categoryId: "cat-other-civic-issues",
     location: {
       landmarkOrAddress: "Beside the stormwater drain",
-      localityDisplayLabel: "Moodabidri",
+      localityDisplayLabel: "Mangaluru",
       coordinates: null,
-      jurisdictionStatus: "Moodabidri TMC (Historical Ward Reference)",
+      jurisdictionStatus: "Jurisdiction verified",
     },
   }));
   assert.equal(locationResult.suggestedCategoryId, "cat-drainage-stormwater");
@@ -85,7 +85,7 @@ test("uses location and supplied supporting text without claiming image analysis
     photoAlts: ["Streetlight pole is not working"],
   }));
   assert.equal(supportingTextResult.suggestedCategoryId, "cat-street-lighting");
-  assert.match(supportingTextResult.evidenceSummary, /does not analyze image contents/);
+  assert.match(supportingTextResult.evidenceSummary, /uploaded photos are analyzed/);
 });
 
 test("ambiguous text remains provisional and requires officer review", () => {
@@ -95,9 +95,9 @@ test("ambiguous text remains provisional and requires officer review", () => {
     categoryId: "cat-roads-footpaths",
     location: {
       landmarkOrAddress: "School junction",
-      localityDisplayLabel: "Moodabidri",
+      localityDisplayLabel: "Mangaluru",
       coordinates: null,
-      jurisdictionStatus: "Moodabidri TMC (Historical Ward Reference)",
+      jurisdictionStatus: "Jurisdiction verified",
     },
   }));
   assert.equal(result.suggestedCategoryId, "cat-roads-footpaths");
@@ -210,7 +210,7 @@ test("reports possible related complaints with reasons without merging them", ()
   });
   const candidate = complaint({
     id: "complaint-2",
-    referenceNumber: "CP-MDB-TEST-000002",
+    referenceNumber: "CP-KA-TEST-000002",
     title: "Road pothole near school",
     description: "Pothole affecting pedestrians near the school.",
     categoryId: "cat-roads-footpaths",

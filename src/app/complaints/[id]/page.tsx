@@ -14,9 +14,10 @@ import {
 } from "lucide-react";
 import {
   JURISDICTION_VERIFICATION_WARNING,
-  getCategoryById,
-} from "@/data/moodabidri";
+} from "@/lib/jurisdiction";
+import { getCategoryById } from "@/data/service-categories";
 import { formatDateTime, formatSlaTarget } from "@/lib/formatters";
+import { isJurisdictionVerified } from "@/lib/jurisdiction";
 import { useDemoStore } from "@/services/demoStore";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
@@ -108,8 +109,7 @@ export default function ComplaintTrackingPage() {
     );
   const resolution = complaintResolutions[0] ?? null;
   const needsJurisdictionCheck =
-    complaint.location.jurisdictionStatus !==
-    "Moodabidri TMC (Historical Ward Reference)";
+    !isJurisdictionVerified(complaint.location.jurisdictionStatus);
   const officerRemarks = [
     ...(aiAnalysis?.officerReviewNote
       ? [
@@ -136,7 +136,7 @@ export default function ComplaintTrackingPage() {
     `Keep synthetic demo reference ${complaint.referenceNumber} for tracking.`,
     ...(needsJurisdictionCheck
       ? [
-          "Verify the location's jurisdiction before assuming it is within Moodabidri TMC; the wider Local Planning Area is distinct.",
+          "Verify the location's jurisdiction before assignment; the wider planning area is distinct from the verified municipal boundary.",
         ]
       : []),
     ...(aiAnalysis?.analysisStatus === "Failed"
@@ -993,7 +993,7 @@ export default function ComplaintTrackingPage() {
                         </section>
 
                         <p className="text-slate-muted">
-                          {text("Evidence checks are deterministic completeness checks. They do not prove the work was completed; no image contents are automatically analyzed.")}
+                          {text("Evidence checks are deterministic completeness checks. They do not prove the work was completed; uploaded photos may be analyzed by the connected AI vision provider.")}
                         </p>
 
                         {item.citizenFeedback ? (
@@ -1025,7 +1025,7 @@ export default function ComplaintTrackingPage() {
                               onChange={setDisputePhotos}
                               maxImages={1}
                               title={text("Attach supporting photograph (optional)")}
-                              description={text("The photo is stored as supporting dispute evidence; it is not automatically analyzed.")}
+                              description={text("The photo is stored as supporting dispute evidence; when connected, it may be analyzed by the AI vision provider.")}
                             />
                             <div className="flex flex-wrap gap-2">
                               <Button

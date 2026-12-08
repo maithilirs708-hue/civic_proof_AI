@@ -18,9 +18,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "CivicProof AI — Moodabidri Civic Grievance & Accountability Platform",
+  title: "CivicProof AI — India's Civic Grievance & Accountability Platform",
   description:
-    "Report a local problem, follow municipal review, and verify resolution evidence for Moodabidri, Karnataka.",
+    "Report a local problem anywhere in India, follow municipal review, and verify resolution evidence.",
 };
 
 export default function RootLayout({

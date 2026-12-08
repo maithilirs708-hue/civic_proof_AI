@@ -78,7 +78,7 @@ test("citizen complaint lists are filtered to their authenticated owner", async 
 test("complaint response displays the populated reporter account identity", () => {
   const response = toComplaintResponse({
     _id: "complaint-id",
-    referenceNumber: "CP-MDB-TEST",
+    referenceNumber: "CP-KA-TEST",
     submittedAt: new Date("2026-01-01T00:00:00.000Z"),
     updatedAt: new Date("2026-01-01T00:00:00.000Z"),
     timeline: [],
@@ -101,7 +101,7 @@ test("citizen analysis responses do not reveal related complaints owned by other
       complaintId: "complaint-id",
       generatedAt: new Date("2026-01-01T00:00:00.000Z"),
       relatedComplaints: [{
-        referenceNumber: "CP-MDB-PRIVATE",
+        referenceNumber: "CP-KA-PRIVATE",
         similarityScore: 0.9,
         reason: "Synthetic related complaint.",
       }],
@@ -117,7 +117,7 @@ test("citizen analysis responses do not reveal related complaints owned by other
       role: "Officer",
     });
     assert.deepEqual(citizenResult.relatedComplaints, []);
-    assert.equal(officerResult.relatedComplaints[0].referenceNumber, "CP-MDB-PRIVATE");
+      assert.equal(officerResult.relatedComplaints[0].referenceNumber, "CP-KA-PRIVATE");
   } finally {
     Complaint.findById = previousFindById;
     AIAnalysis.findOne = previousFindOne;

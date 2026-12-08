@@ -216,8 +216,8 @@ test("evaluates the deterministic analysis engine against the synthetic QA datas
     );
 
     const unsupportedChecks = [
-      analysis.evidenceSummary.includes("does not analyze image contents"),
-      analysis.evidenceSummary.includes("or verify reported facts"),
+      analysis.evidenceSummary.includes("uploaded photos are analyzed"),
+      analysis.evidenceSummary.includes("AI vision provider"),
       analysis.explainability.uncertain.some((value) =>
         /cannot verify/i.test(value)
       ),

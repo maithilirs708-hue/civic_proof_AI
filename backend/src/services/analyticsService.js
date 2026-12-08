@@ -46,7 +46,7 @@ async function getSummary(query) {
     Complaint.countDocuments({
       ...filter,
       "location.jurisdictionStatus": {
-        $ne: "Moodabidri TMC (Historical Ward Reference)",
+        $ne: "Jurisdiction verified",
       },
     }),
   ]);

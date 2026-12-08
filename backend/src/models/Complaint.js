@@ -14,12 +14,16 @@ const locationSchema = new mongoose.Schema(
     landmarkOrAddress: { type: String, default: "" },
     address: { type: String, default: null },
     coordinates: { type: coordinateSchema, default: null },
+    stateId: { type: String, default: null },
+    districtId: { type: String, default: null },
+    municipalityId: { type: String, default: null },
     jurisdictionStatus: {
       type: String,
       enum: [
-        "Moodabidri TMC (Historical Ward Reference)",
-        "Local Planning Area (Outside Verified TMC Boundary)",
+        "Jurisdiction verified",
+        "Local Planning Area (Outside Verified Boundary)",
         "Jurisdiction verification required",
+        "Jurisdiction verification pending",
       ],
       required: true,
     },

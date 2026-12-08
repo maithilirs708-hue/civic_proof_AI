@@ -1,6 +1,6 @@
 # CivicProof AI
 
-CivicProof AI is a civic reporting and accountability prototype set in Moodabidri, Karnataka. The Next.js application uses a separate Express API and MongoDB backend for complaint data. Citizens and officers must use self-hosted accounts in both development and production; there are no role-preview login shortcuts.
+CivicProof AI is a civic reporting and accountability prototype for Karnataka municipalities. The Next.js application uses a separate Express API and MongoDB backend for complaint data. Citizens and officers must use self-hosted accounts in both development and production; there are no role-preview login shortcuts.
 
 ## Run locally
 
@@ -76,7 +76,7 @@ Related-complaint matching compares text, category, and location wording across 
 
 CivicPulse derives its location summaries from complaint records returned by the backend. It groups records only by an explicitly supplied historical locality reference, planning-area settlement identifier, or reported locality label; these groups do not create official locality assignments. Complaint records without valid supplied latitude/longitude remain in locality totals but are excluded from the map and spatial clustering.
 
-Potential hotspot groups use a simple 250 m proximity rule around an actual supplied complaint coordinate, require at least two records, and are visualized as count halos. The anchor is one of the source records, not a calculated coordinate; the grouping is a demonstration heuristic, not an official hotspot, geofence, or boundary. The map uses no ward polygons and does not infer a TMC or Local Planning Area assignment from coordinates. Stored jurisdiction statuses are shown as cautions; historical TMC references do not establish current ward boundaries, and a wider Local Planning Area settlement is not treated as inside Moodabidri TMC.
+Potential hotspot groups use a simple 250 m proximity rule around an actual supplied complaint coordinate, require at least two records, and are visualized as count halos. The anchor is one of the source records, not a calculated coordinate; the grouping is a demonstration heuristic, not an official hotspot, geofence, or boundary. The map uses no ward polygons and does not infer a TMC or Local Planning Area assignment from coordinates. Stored jurisdiction statuses are shown as cautions; historical TMC references do not establish current ward boundaries, and a wider Local Planning Area settlement is not treated as inside a municipal boundary.
 
 ## Frontend integration
 
